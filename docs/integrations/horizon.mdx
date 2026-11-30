@@ -6,6 +6,8 @@ date: 2026-06-02
 
 # Stellar Horizon Integration
 
+> **Source traceability:** Defaults and env placeholders are defined in Nextellar CLI scaffold templates (`.env.example`, `WalletProvider`, hooks) and `src/lib/scaffold.ts` (`{{HORIZON_URL}}`, `{{SOROBAN_URL}}`, network derivation). CLI flags `--horizon-url`/`--soroban-url` are validated by `src/lib/validate.ts`.
+
 Nextellar uses the official `@stellar/stellar-sdk` to interact with Stellar's Horizon API. This integration powers account queries, balance fetching, payment transactions, and transaction history.
 
 ## What is Horizon?
@@ -168,20 +170,27 @@ const transaction = new TransactionBuilder(sourceAccount, {
 
 A payment operation requires a destination account, an asset, and a positive amount. The operation source defaults to the transaction source, which must authorize the transaction. Common failures include `op_underfunded` (not enough balance), `op_no_destination` (the destination account does not exist), and `op_no_trust` or `op_line_full` when the recipient cannot receive an issued asset.
 
+### SEP-29 memo requirement
+
+SEP-29 applies when the destination account sets a `config.memo_required` data entry to `1`, as custodial accounts often do to credit deposits. Before submitting a `PAYMENT`, `PATH_PAYMENT_STRICT_SEND`, `PATH_PAYMENT_STRICT_RECEIVE`, or `MERGE_ACCOUNT` operation to that account, clients should load the destination and check the flag. If it is set, require a memo and prevent submission without one, checking each operation in a transaction with multiple operations. A missing memo is reported as `AccountRequiresMemoError`.
+
 ## Environment Variables
 
-Configure Horizon endpoints via environment variables:
+Scaffolded projects include Horizon and Soroban URL placeholders in `.env.example`. Configure them via environment variables:
 
 ```bash
 ## .env.local
 NEXT_PUBLIC_HORIZON_URL=https://horizon.stellar.org
-NEXT_PUBLIC_NETWORK=PUBLIC
+NEXT_PUBLIC_SOROBAN_URL=https://soroban-rpc.stellar.org
 ```
 
 ```tsx
 // Access in your app
 const horizonUrl = process.env.NEXT_PUBLIC_HORIZON_URL;
+const sorobanUrl = process.env.NEXT_PUBLIC_SOROBAN_URL;
 ```
+
+> **Mainnet switching:** `NEXT_PUBLIC_HORIZON_URL`/`NEXT_PUBLIC_SOROBAN_URL` control endpoint selection in scaffolded code. When switching to mainnet, also update network/passphrase configuration used by your wallet/provider and transaction builders so endpoint and network passphrase match.
 
 ## Error Handling
 
