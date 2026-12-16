@@ -6,138 +6,243 @@ date: 2025-03-12
 
 # Nextellar CLI Flags & Options
 
-This page documents **all available CLI flags**, grouped into categories for clarity. Use this as a reference when customizing how the Nextellar CLI scaffolds your project.
+This page lists scaffold options and the options available on each CLI command. Defaults distinguish parser defaults from effective scaffold behavior where those differ.
 
-You can combine multiple flags in a single command:
+## Scaffold options
+
+Use these options with `nextellar <project-name>`:
+
+| Option                        | Alias | Default                                   | Description                                                                                    |
+| ----------------------------- | ----- | ----------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `--typescript`                | `-t`  | `true`                                    | Generate TypeScript. TypeScript is the default unless `--javascript` is set.                   |
+| `--javascript`                | `-j`  | `false`                                   | Generate JavaScript instead of TypeScript.                                                     |
+| `--template <name>`           | —     | `default`                                 | Select `default`, `minimal`, or `defi`.                                                        |
+| `--horizon-url <url>`         | —     | Unset                                     | Set the Horizon endpoint; otherwise use the configured or prompted network endpoint.           |
+| `--soroban-url <url>`         | —     | Unset                                     | Set the Soroban RPC endpoint; otherwise use the configured or prompted network endpoint.       |
+| `--wallets <list>`            | `-w`  | `freighter,albedo,lobstr`                 | Comma-separated wallet adapters. See [Wallet Configuration](#wallet-configuration---wallets).  |
+| `--defaults`                  | `-d`  | `false`                                   | Skip interactive prompts and use defaults.                                                     |
+| `--yes`                       | `-y`  | `false`                                   | Alias for `--defaults`.                                                                        |
+| `--skip-install`              | —     | `false`                                   | Generate the project without installing dependencies.                                          |
+| `--package-manager <manager>` | —     | Auto-detected or prompted                 | Choose `npm`, `yarn`, `pnpm`, or `bun`.                                                        |
+| `--with-contracts`            | `-c`  | `false`; enabled automatically for `defi` | Add Soroban contract scaffolding.                                                              |
+| `--force`                     | —     | `false`                                   | Overwrite an existing project directory.                                                       |
+| `--no-git`                    | —     | Git initialization enabled                | Skip initializing a Git repository.                                                            |
+| `--git-init`                  | —     | `false`                                   | Registered explicit flag; Git initialization is already enabled unless `--no-git` is passed.   |
+| `--install-timeout <ms>`      | —     | `1200000`                                 | Set the dependency-install timeout. Accepted range: `5000`–`3600000` milliseconds.             |
+| `--no-telemetry`              | —     | `false`                                   | Disable telemetry for this invocation; stored consent and the environment override also apply. |
+
+The CLI also accepts global `-h, --help` and `-v, --version` options. The scaffold command has no `--example` option; use `--template` instead.
+
+## Subcommand options
+
+| Command         | Option                        | Default                                   | Description                                             |
+| --------------- | ----------------------------- | ----------------------------------------- | ------------------------------------------------------- |
+| `doctor`        | `--json`                      | `false`                                   | Print diagnostic results as JSON.                       |
+| `doctor`        | `--fix`                       | `false`                                   | Offer to auto-fix safe or optional check failures.      |
+| `doctor`        | `--horizon-url <url>`         | Project configuration or testnet fallback | Override the Horizon endpoint checked.                  |
+| `doctor`        | `--soroban-url <url>`         | Project configuration or testnet fallback | Override the Soroban RPC endpoint checked.              |
+| `add [feature]` | `--list` (`-l`)               | `false`                                   | List features available to add.                         |
+| `add [feature]` | `--force` (`-f`)              | `false`                                   | Overwrite existing files.                               |
+| `add [feature]` | `--skip-install`              | `false`                                   | Skip dependency installation after adding the feature.  |
+| `add [feature]` | `--package-manager <manager>` | Auto-detected                             | Choose `npm`, `yarn`, or `pnpm`.                        |
+| `upgrade`       | `--dry-run`                   | `false`                                   | Show changes without applying them.                     |
+| `upgrade`       | `--check`                     | `false`                                   | Preview changes with upgrade notes.                     |
+| `upgrade`       | `--yes`                       | `false`                                   | Apply the upgrade without prompting.                    |
+| `deploy`        | `--dry-run`                   | `false`                                   | Validate and preview without producing a deploy bundle. |
+| `deploy`        | `--size-threshold <bytes>`    | `52428800`                                | Set the maximum bundle size in bytes.                   |
+
+`clean` defines no command-specific options. `telemetry` takes a positional action (`status`, `enable`, or `disable`), not flags. Global `-h, --help` is available for commands.
+
+## How to use this table
+
+Most options are used with the primary scaffold command:
 
 ```bash
-npx nextellar my-app --javascript --wallets freighter,xbull --horizon-url https://horizon-testnet.stellar.org
+npx nextellar my-app --wallets freighter,xbull --package-manager pnpm --skip-install
 ```
 
----
-
-## 1. Language Options
-
-These flags determine whether the generated project uses **TypeScript** or **JavaScript**.
-
-| Flag           | Alias | Description                                         |
-| -------------- | ----- | --------------------------------------------------- |
-| `--typescript` | `-t`  | Generate a TypeScript project (default)             |
-| `--javascript` | `-j`  | Generate a JavaScript project instead of TypeScript |
-
-**Examples:**
+Generate a JavaScript project with `-j` or `--javascript`:
 
 ```bash
-npx nextellar my-app --typescript
 npx nextellar my-app --javascript
 ```
 
----
-
-## 2. Network Configuration Flags
-
-Configure the Horizon or Soroban RPC endpoints used inside the generated project.
-
-| Flag                  | Description                               |
-| --------------------- | ----------------------------------------- |
-| `--horizon-url <url>` | Override the default Horizon API endpoint |
-| `--soroban-url <url>` | Override the default Soroban RPC endpoint |
-
-**Examples:**
+Combine the language flag with any supported template:
 
 ```bash
-npx nextellar my-app --horizon-url https://horizon-testnet.stellar.org
-npx nextellar my-app --soroban-url https://rpc-futurenet.stellar.org
+npx nextellar my-app --javascript --template minimal
+npx nextellar my-app --javascript --template defi
 ```
 
----
+See [Scaffolding Templates](/docs/cli/templates) for each template's feature set.
 
-## 3. Wallet Configuration Flags
+Without `--force`, scaffolding into a directory that already exists fails immediately:
 
-Select which wallet adapters to include in the scaffold.
+```bash
+npx nextellar my-app
+## Error: Directory "my-app" already exists.
+```
 
-| Flag               | Alias | Description                               |
-| ------------------ | ----- | ----------------------------------------- |
-| `--wallets <list>` | `-w`  | Commaseparated list of wallets to include |
+Overwrite an existing directory with `--force`:
 
-**Supported Wallets:**
+```bash
+npx nextellar my-app --force
+```
 
-- `freighter`
-- `xbull`
-- `ledger`
+<Note type="warning">
+  `--force` deletes the existing directory before scaffolding — this cannot be
+  undone. In an interactive terminal (both stdin and stdout are a TTY) it asks
+  you to confirm first, unless `--defaults` is also set. In CI, in a non-TTY
+  shell, or when `--defaults` is set, it deletes the directory immediately with
+  no confirmation prompt.
+</Note>
 
-**Example:**
+Feature add options are used with `nextellar add`:
+
+```bash
+## Force-overwrite existing files and choose a package manager
+nextellar add freighter --force --package-manager pnpm
+
+## Add feature files without running install
+nextellar add freighter --skip-install
+
+## Use bun as the package manager
+nextellar add freighter --package-manager bun
+```
+
+Deployment options are used with `nextellar deploy`:
+
+```bash
+nextellar deploy --dry-run
+```
+
+Skip git initialization with `--no-git`:
+
+```bash
+npx nextellar my-app --no-git
+## Scaffolds project without running `git init`
+```
+
+Git is initialized by default. The registered `--git-init` flag does not change that behavior; pass `--no-git` to opt out.
+
+Skip all prompts with `--defaults` (also `-y` / `--yes`):
+
+```bash
+npx nextellar my-app --defaults
+## or equivalently:
+npx nextellar my-app --yes
+npx nextellar my-app -y
+```
+
+Telemetry can be disabled for a single scaffold command:
+
+```bash
+npx nextellar my-app --no-telemetry
+```
+
+Telemetry can also be forced off for an environment with the `NEXTELLAR_TELEMETRY_DISABLED` env var, or managed persistently with `nextellar telemetry status|enable|disable`. See [Telemetry](/docs/cli/commands#nextellar-telemetry) in the CLI Commands reference for the full picture, including what data is sent.
+
+## Wallet Configuration (--wallets)
+
+### Supported Wallet Adapters
+
+The `--wallets` flag accepts a comma-separated list of wallet adapters. The following adapters are **fully supported** by Nextellar:
+
+| Adapter       | Identifier  | Type              | Notes                             |
+| ------------- | ----------- | ----------------- | --------------------------------- |
+| **Freighter** | `freighter` | Browser Extension | Most popular Stellar wallet       |
+| **Albedo**    | `albedo`    | Web-based         | No installation required          |
+| **Lobstr**    | `lobstr`    | Browser Extension | Mobile companion app available    |
+| **xBull**     | `xbull`     | Browser Extension | Advanced features, developer tool |
+| **Hana**      | `hana`      | Browser Extension | Stellar ecosystem wallet          |
+
+### Default Behavior
+
+When `--wallets` is not specified, the CLI includes the default set:
+
+```bash
+freighter,albedo,lobstr
+```
+
+This means your generated project will wire up Freighter, Albedo, and Lobstr wallets by default. To include all supported adapters, explicitly pass them:
+
+```bash
+npx nextellar my-app --wallets freighter,albedo,lobstr,xbull,hana
+```
+
+### Examples
+
+**Default wallets only (no flag needed):**
+
+```bash
+npx nextellar my-app
+## Includes: Freighter, Albedo, Lobstr
+```
+
+**Single wallet:**
+
+```bash
+npx nextellar my-app --wallets freighter
+```
+
+**Specific combination (non-default example):**
 
 ```bash
 npx nextellar my-app --wallets freighter,xbull
+## Note: This is a custom selection, not the default.
+## Includes: Freighter, xBull (Albedo and Lobstr are excluded)
 ```
 
----
-
-## 4. Template Flags
-
-Use an example or template instead of the default scaffold.
-
-| Flag               | Alias | Description                                                                |
-| ------------------ | ----- | -------------------------------------------------------------------------- |
-| `--example <name>` | `-e`  | Generates a project using one of the available Nextellar example templates |
-
-**Example:**
+**All supported wallets:**
 
 ```bash
-npx nextellar my-app --example payments-demo
+npx nextellar my-app --wallets freighter,albedo,lobstr,xbull,hana
 ```
 
----
+## Adapter Identifiers
 
-## 5. Automation & Defaults
-
-These flags control how interactive or automated the CLI should be.
-
-| Flag             | Alias | Description                                     |
-| ---------------- | ----- | ----------------------------------------------- |
-| `--defaults`     | `-d`  | Use all default settings without prompting      |
-| `--skip-install` |       | Generate files but skip dependency installation |
-
-**Example:**
+Use exact lowercase identifiers when specifying wallets. They are case-insensitive, but prefer lowercase for consistency:
 
 ```bash
-npx nextellar my-app --defaults --skip-install
+## Valid (preferred)
+--wallets freighter,albedo,lobstr
+
+## Also valid (case-insensitive)
+--wallets Freighter,Albedo,Lobstr
+
+## Invalid - will not be recognized
+--walletsFreighterWallet,AlbedoWallet
 ```
 
----
+## Unknown or Unrecognized Wallet IDs
 
-## 6. Global Flags
+If you pass an unrecognized wallet identifier, the CLI will:
 
-These flags do not affect scaffolding but control CLI behavior.
+1. **Validate the input** during scaffolding
+2. **Skip unrecognized adapters** silently (they are not added to the wallet kit)
+3. **Continue scaffolding** with only the valid adapters recognized
 
-| Flag        | Alias | Description                               |
-| ----------- | ----- | ----------------------------------------- |
-| `--help`    | `-h`  | Show help text                            |
-| `--version` | `-v`  | Print the installed Nextellar CLI version |
-
-**Examples:**
+For example:
 
 ```bash
-nextellar --help
-nextellar --version
+npx nextellar my-app --wallets freighter,unknown-wallet,albedo
+## Result: Only Freighter and Albedo are included; unknown-wallet is ignored
 ```
 
----
+There is no warning or error for unrecognized adapters—they are simply omitted. If you want to verify which adapters were actually included, check the generated `src/lib/stellar-wallet-kit.ts` file in your project.
 
-## 7. Combining Multiple Flags
+## Why Does Default Matter?
 
-You can combine any number of flags in a single command.
+The default set (`freighter,albedo,lobstr`) was chosen to balance:
 
-```bash
-npx nextellar my-app \
-  --javascript \
-  --wallets freighter,ledger \
-  --horizon-url https://horizon-testnet.stellar.org \
-  --soroban-url https://rpc-futurenet.stellar.org \
-  --skip-install
-```
+- **Coverage**: Three major wallets covering browser extensions (Freighter, Lobstr) and web-based access (Albedo)
+- **Bundle size**: Limiting to three reduces initial bundle size
+- **User choice**: Users who want xBull or Hana can explicitly include them
 
----
+If you want a different default, pass `--wallets` with your preferred adapters when scaffolding.
 
-This page serves as the complete reference for all current Nextellar CLI flags. New flags will be added as Nextellar introduces more templates, generators, and automation tools.
+## Notes
+
+- The `Alias` column shows shorthand forms where supported.
+- Default values are provided when the CLI exposes a standard fallback.
+- Use `--help` or `-h` to confirm available flags in your installed version.

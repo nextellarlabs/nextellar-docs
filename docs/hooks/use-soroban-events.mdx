@@ -1,41 +1,56 @@
 ---
 title: useSorobanEvents
-description: Listen to smart contract events on Stellar
+description: Poll Soroban smart contract events with automatic retry and backoff
+date: 2026-07-28
 ---
 
 # useSorobanEvents
 
-The `useSorobanEvents` hook listens to Soroban smart contract events in real-time, enabling reactive dApp interfaces.
+The `useSorobanEvents` hook polls a Soroban contract for events, retrying transient RPC failures with exponential backoff and continuing at a reduced rate instead of giving up.
+
+<Note>
+  **Ships in:** `default`, `js-template`, and the TypeScript `defi` variant.
+  <br />
+  Check `nextellar add --list` for features available to add to another
+  scaffold.
+</Note>
 
 ## Features
 
-- **Real-Time Events**: Listen to contract events as they happen
-- **Event Filtering**: Filter by event type or topic
-- **Event History**: Query past events
-- **Typed Events**: Type-safe event handling
-- **Auto-Reconnect**: Automatic reconnection on network issues
+- **Polling with retry**: each poll retries up to 3 times with exponential backoff before surfacing an error
+- **Degrades, doesn't stop**: after exhausting retries it keeps polling at a reduced frequency instead of stopping
+- **Auto-recovery**: returns to the normal poll interval as soon as a fetch succeeds
+- **Topic filtering**: optional XDR-encoded topic filters, up to 4 segments
+- **Deduplication**: events already seen (by `id`) are filtered out of new pages
+- **Project-configured RPC**: uses the Soroban RPC URL from your `WalletProvider` config, not a hardcoded endpoint
 
 ## Basic Usage
 
 ```tsx
 import { useSorobanEvents } from '@/hooks/useSorobanEvents';
 
-export default function EventListener() {
-  const { events, listening } = useSorobanEvents({
-    contractId: 'CDLZFC3...',
-    eventTypes: ['transfer', 'mint'],
-  });
+function EventFeed({ contractId }: { contractId: string }) {
+  const { events, loading, error, isRecovering, refresh, stopPolling } =
+    useSorobanEvents(contractId, {
+      pollIntervalMs: 5000,
+      topics: [['AAAADgAAAAh0cmFuc2Zlcg==']],
+    });
 
   return (
     <div>
-      <p>Listening: {listening ? 'Yes' : 'No'}</p>
-      <h3>Recent Events:</h3>
-      {events.map((event, i) => (
-        <div key={i}>
-          <p>Type: {event.type}</p>
-          <p>Data: {JSON.stringify(event.data)}</p>
+      {isRecovering && <p>Connection issue – retrying…</p>}
+      {loading && <p>Fetching events…</p>}
+      {error && (
+        <p>
+          Error: {error.message} <button onClick={refresh}>Retry</button>
+        </p>
+      )}
+      {events.map((e) => (
+        <div key={e.id}>
+          {e.type} @ ledger {e.ledger}
         </div>
       ))}
+      <button onClick={stopPolling}>Stop</button>
     </div>
   );
 }
@@ -43,90 +58,156 @@ export default function EventListener() {
 
 ## API Reference
 
-### Parameters
+### Signature
 
 ```typescript
-useSorobanEvents(options: {
-  contractId: string;
-  eventTypes?: string[];
-  sorobanRpc?: string;
-  network?: 'TESTNET' | 'PUBLIC';
-}): EventsState
+useSorobanEvents(contractId: string, opts?: Options): UseSorobanEventsReturn
 ```
 
-| Parameter    | Type                    | Default      | Description               |
-| ------------ | ----------------------- | ------------ | ------------------------- |
-| `contractId` | `string`                | **Required** | Contract address          |
-| `eventTypes` | `string[]`              | All events   | Event types to listen for |
-| `sorobanRpc` | `string`                | Testnet      | Soroban RPC URL           |
-| `network`    | `'TESTNET' \| 'PUBLIC'` | `'TESTNET'`  | Network                   |
+`contractId` is positional, not part of an options object.
 
-### Return Value
+### Options
+
+| Option           | Type             | Default                                                                               | Description                                                                                                                |
+| ---------------- | ---------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `sorobanRpc`     | `string`         | `WalletProvider`'s configured Soroban URL, else `https://soroban-testnet.stellar.org` | Soroban RPC endpoint                                                                                                       |
+| `fromCursor`     | `string`         | none                                                                                  | Exclusive starting cursor. If omitted, the first request starts at ledger 1; later polls advance using the response cursor |
+| `pollIntervalMs` | `number \| null` | `10000`                                                                               | Poll interval in ms. Pass `null` to disable polling (only the initial fetch runs)                                          |
+| `topics`         | `string[][]`     | none                                                                                  | XDR-encoded topic filters, one array per segment (max 4)                                                                   |
+| `limit`          | `number`         | `100`                                                                                 | Max events per poll                                                                                                        |
+
+### Return value
 
 ```typescript
-interface EventsState {
-  events: ContractEvent[];
-  listening: boolean;
+interface UseSorobanEventsReturn {
+  events: SorobanEvent[];
+  loading: boolean;
+  refresh: () => Promise<void>; // manual fetch, respects retry logic
+  stopPolling: () => void;
   error: Error | null;
-  startListening: () => void;
-  stopListening: () => void;
+  isRecovering: boolean; // true while polling at reduced speed after exhausted retries
+}
+
+interface SorobanEvent {
+  id: string;
+  type: string;
+  ledger: number;
+  ledgerClosedAt: string;
+  contractId: string;
+  topic: string[]; // base64 XDR
+  value: unknown; // base64 XDR
+  txHash: string;
+  inSuccessfulContractCall: boolean;
 }
 ```
 
-## Examples
+## Retry and backoff behavior
 
-### Filter Specific Events
+Each poll attempt calls the RPC up to **3 times** before giving up for that cycle, waiting between attempts with exponential backoff: **1s → 3s → 9s**.
+
+If all 3 attempts fail:
+
+- `error` is set to the last failure and `isRecovering` becomes `true`.
+- Polling continues, but at `pollIntervalMs * 2` (capped at 30s), instead of stopping.
+
+As soon as a later poll succeeds, `error` clears, `isRecovering` returns to `false`, and polling resumes at the normal `pollIntervalMs`.
+
+### Reconnect/Backoff Example
+
+Here's a practical example showing how to build a resilient event feed that handles connection issues gracefully:
 
 ```tsx
-const { events } = useSorobanEvents({
-  contractId,
-  eventTypes: ['transfer'], // Only listen for transfers
-});
-```
+import { useSorobanEvents } from '@/hooks/useSorobanEvents';
 
-### React to Events
+function ResilientEventFeed({ contractId }: { contractId: string }) {
+  const { events, loading, error, isRecovering, refresh, stopPolling } =
+    useSorobanEvents(contractId, {
+      pollIntervalMs: 5000, // Poll every 5 seconds normally
+      topics: [['AAAADgAAAAh0cmFuc2Zlcg==']], // Filter for 'transfer' events
+    });
 
-```tsx
-function EventReactor() {
-  const { events } = useSorobanEvents({ contractId });
+  return (
+    <div className="event-feed">
+      {/* Connection status indicator */}
+      <div className="status-bar">
+        {isRecovering ? (
+          <span className="status-warning">
+            ⚠️ Connection issues – polling at reduced rate
+          </span>
+        ) : loading && events.length === 0 ? (
+          <span className="status-loading">🔄 Loading events...</span>
+        ) : (
+          <span className="status-ok">✅ Connected</span>
+        )}
+      </div>
 
-  useEffect(() => {
-    const latestEvent = events[0];
-    if (latestEvent?.type === 'transfer') {
-      console.log('Transfer detected!', latestEvent.data);
-      // Update UI, show notification, etc.
-    }
-  }, [events]);
+      {/* Error display with manual retry */}
+      {error && (
+        <div className="error-banner">
+          <p>Failed to fetch events: {error.message}</p>
+          <button onClick={refresh} className="retry-button">
+            Retry Now
+          </button>
+        </div>
+      )}
 
-  return <div>Monitoring contract events...</div>;
+      {/* Event list */}
+      <div className="events-list">
+        {events.length === 0 && !loading ? (
+          <p className="empty-state">No events found yet</p>
+        ) : (
+          events.map((event) => (
+            <div key={event.id} className="event-item">
+              <div className="event-header">
+                <span className="event-type">{event.type}</span>
+                <span className="event-ledger">Ledger {event.ledger}</span>
+              </div>
+              <div className="event-time">
+                {new Date(event.ledgerClosedAt).toLocaleString()}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Manual controls */}
+      <div className="controls">
+        <button onClick={refresh} disabled={loading}>
+          Refresh
+        </button>
+        <button onClick={stopPolling} variant="outline">
+          Stop Polling
+        </button>
+      </div>
+    </div>
+  );
 }
 ```
 
-### Manual Control
+**Key patterns in this example:**
 
-```tsx
-const { listening, startListening, stopListening } = useSorobanEvents({
-  contractId,
-});
+1. **Status indicator**: Shows `isRecovering` state to users when the hook is in degraded mode
+2. **Error banner**: Displays the last error with a manual retry button
+3. **Empty state**: Shows a helpful message when no events exist
+4. **Manual controls**: Allows users to force refresh or stop polling entirely
 
-return (
-  <div>
-    {listening ? (
-      <button onClick={stopListening}>Stop Listening</button>
-    ) : (
-      <button onClick={startListening}>Start Listening</button>
-    )}
-  </div>
-);
-```
+The hook's built-in retry logic handles transient failures automatically, but exposing the UI states lets users understand what's happening and take manual action if needed.
 
-## Best Practices
+## RPC endpoint configuration
 
-1. **Filter Events**: Only listen for events you need
-2. **Cleanup**: Stop listening when component unmounts
-3. **Handle Errors**: Implement error boundaries
-4. **Debounce Updates**: Prevent UI thrashing on rapid events
+`sorobanRpc` is **not hardcoded**. If you don't pass it explicitly, the hook reads it from the surrounding `WalletProvider`'s config (set at scaffold time via `--soroban-url` or `NEXT_PUBLIC_SOROBAN_URL`). The literal testnet URL in the table above is only the last-resort fallback when no provider config is present.
+
+## Initial fetch and reconnect behavior
+
+The hook is a polling client, not a server-push subscription. When `contractId` or the resolved RPC URL changes, it resets its cursor to `fromCursor` and immediately fetches. Without a cursor, that first request starts at ledger 1, so provide a saved cursor when resuming a long-running feed.
+
+Each fetch gets up to three attempts with waits of 1, 3, and 9 seconds. If all attempts fail, `error` is set, `isRecovering` becomes `true`, and scheduled polling continues at twice the normal interval, capped at 30 seconds. A successful later poll clears the error and recovery state and returns to the configured interval. This retry-and-poll behavior is the hook's reconnect mechanism; it does not maintain a streaming socket.
+
+## Cleanup
+
+`useSorobanEvents` clears scheduled poll and retry timers on unmount; an in-flight RPC request is not aborted, but its response is ignored after unmount. To stop polling early without unmounting, call `stopPolling()`; `refresh()` performs a fetch and resumes polling when `pollIntervalMs` is enabled.
 
 ## Related Hooks
 
 - [`useSorobanContract`](/docs/hooks/use-soroban-contract) - Call contract functions
+- [Contracts Quick Start](/docs/getting-started/contracts-quick-start) - Scaffold, deploy, and invoke a Soroban contract end to end

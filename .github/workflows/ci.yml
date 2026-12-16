@@ -1,0 +1,168 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  lint-and-test:
+    name: Lint, Type Check, Build & Test
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 9.15.4
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run linter
+        run: pnpm run lint
+        continue-on-error: true
+
+      - name: Build content layer
+        run: pnpm run build:content
+
+      - name: Build documentation
+        run: pnpm run build
+
+      - name: Run unit tests
+        run: pnpm run test:unit
+
+  # Validate sidebar references
+  validate-sidebar:
+    name: Validate Sidebar & TOC
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 9.15.4
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run sidebar validator
+        run: pnpm run validate:sidebar
+
+  # Validate heading hierarchy
+  validate-heading-hierarchy:
+    name: Validate Heading Hierarchy
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 9.15.4
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate heading hierarchy
+        run: node scripts/validate-heading-hierarchy.mjs
+
+  # Validate markdown code fences
+  validate-fences:
+    name: Validate Code Fences
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 9.15.4
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate code fences
+        run: pnpm run validate:fences
+
+  # Diff gate: verify CLI docs are in sync with CLI's --help output
+  verify-cli-docs:
+    name: Verify CLI Docs Match --help Output
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 9.15.4
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Regenerate CLI docs from --help
+        run: pnpm run generate:cli-docs
+        continue-on-error: true
+
+      - name: Check for differences
+        run: |
+          if git diff --quiet docs/cli/commands.mdx; then
+            echo "✓ CLI docs are up-to-date"
+            exit 0
+          else
+            echo "✗ CLI docs are out of sync with --help output"
+            echo ""
+            echo "Diff:"
+            git diff docs/cli/commands.mdx
+            echo ""
+            echo "To fix this, run locally:"
+            echo "  pnpm run generate:cli-docs"
+            echo "Then commit the updated docs/cli/commands.mdx"
+            exit 1
+          fi
+
+      - name: Show generated docs summary
+        if: failure()
+        run: |
+          echo "Generated docs would contain:"
+          head -50 docs/cli/commands.mdx

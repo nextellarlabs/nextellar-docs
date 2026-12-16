@@ -1,198 +1,119 @@
 ---
 title: Deployment
-description: Deploy your Nextellar Stellar dApp to production
+description: How to deploy a scaffolded Nextellar app today, and what the nextellar deploy command actually does.
+date: 2026-06-02
 ---
 
-# Deploy to Production
+# Deploying a Nextellar App
 
-This guide covers deploying your Nextellar application to production environments.
+A Nextellar project is a standard Next.js app with Stellar hooks and wallet integration. Today, the supported way to put it in front of users is the same as for any Next.js app: deploy to Vercel or a self-hosted Node server.
 
-## Prerequisites
+The `nextellar deploy` command does **not** publish your app anywhere yet. It validates the project and produces a local bundle for a future Nextellar Cloud platform. This guide separates the two.
 
-Before deploying:
+## Deploy the app (supported path)
 
-1. Your app builds successfully: `npm run build`
-2. Switch to Stellar Mainnet (if going live with real assets)
-3. Set up environment variables for production
-
----
-
-## Environment Variables
-
-Create production environment variables:
+### 1. Build and test locally
 
 ```bash
-# .env.production
-NEXT_PUBLIC_HORIZON_URL=https://horizon.stellar.org
-NEXT_PUBLIC_NETWORK=PUBLIC
-NEXT_PUBLIC_SOROBAN_RPC=https://soroban-rpc.stellar.org
+npm install
+npm run build
+npm start
 ```
 
-> [!IMPORTANT]
-> For testnet, use:
->
-> - Horizon: `https://horizon-testnet.stellar.org`
-> - Soroban RPC: `https://soroban-testnet.stellar.org`
+### 2. Configure environment variables
 
----
-
-## Vercel (Recommended)
-
-Vercel provides the best Next.js deployment experience.
-
-### One-Click Deploy
-
-1. Push your code to GitHub/GitLab/Bitbucket
-2. Go to [vercel.com](https://vercel.com)
-3. Click **Import Project**
-4. Select your repository
-5. Add environment variables
-6. Deploy!
-
-### Via CLI
+Every scaffold ships an `.env.example`. Copy it to `.env.local`, then fill in the values for your target network:
 
 ```bash
-# Install Vercel CLI
-npm i -g vercel
-
-# Deploy
-vercel
-
-# Deploy to production
-vercel --prod
+cp .env.example .env.local
 ```
 
-### Environment Variables on Vercel
+| Variable                    | Purpose                                             |
+| --------------------------- | --------------------------------------------------- |
+| `NEXT_PUBLIC_HORIZON_URL`   | Horizon endpoint (testnet or public)                |
+| `NEXT_PUBLIC_SOROBAN_URL`   | Soroban RPC endpoint                                |
+| `NEXT_PUBLIC_NETWORK`       | `TESTNET` or `PUBLIC`                               |
+| `NEXT_PUBLIC_WALLETS`       | Optional comma-separated wallet list                |
+| `NEXT_PUBLIC_CONTRACT_ID`   | Optional, added after deploying contracts           |
+| `NEXT_PUBLIC_APP_NAME`      | Display name for the app                            |
 
-Go to **Project Settings �Environment Variables** and add:
+See the [Environment Variables Reference](/docs/cli/env-vars-reference) for the full list. Never commit `.env.local` or secret keys — set production values in your host's environment variable settings.
 
-| Variable                  | Value                         |
-| ------------------------- | ----------------------------- |
-| `NEXT_PUBLIC_HORIZON_URL` | `https://horizon.stellar.org` |
-| `NEXT_PUBLIC_NETWORK`     | `PUBLIC`                      |
+### 3. Deploy to Vercel
 
----
+1. Push the project to a Git repository.
+2. Import it in Vercel; the Next.js preset is detected automatically.
+3. Add the same variables from `.env.local` under **Settings → Environment Variables**.
+4. Deploy. Preview deployments are created for pull requests.
 
-## Netlify
+### 4. Self-host instead
 
-### Deploy
+Build the app (`npm run build`), then run `npm start` on a Node server with the same environment variables. Keep the generated `.next` output in the deployed artifact.
 
-1. Push to GitHub
-2. Connect repository on [netlify.com](https://netlify.com)
-3. Set build command: `npm run build`
-4. Set publish directory: `.next`
-5. Add environment variables
-6. Deploy
+For a longer walkthrough covering custom domains, monitoring and rollback, see [Production Deployment (Vercel + Cloud)](/docs/guides/production-deployment-vercel-nextellar-cloud). The "Nextellar Cloud" sections of that guide describe planned infrastructure, not a currently available upload target.
 
-### netlify.toml
+## What `nextellar deploy` does today
 
-```toml
-[build]
-  command = "npm run build"
-  publish = ".next"
-
-[[plugins]]
-  package = "@netlify/plugin-nextjs"
-```
-
----
-
-## Docker
-
-### Dockerfile
-
-```dockerfile
-FROM node:20-alpine AS builder
-
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci
-COPY . .
-RUN npm run build
-
-FROM node:20-alpine AS runner
-WORKDIR /app
-
-ENV NODE_ENV production
-
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
-
-EXPOSE 3000
-CMD ["node", "server.js"]
-```
-
-### Build and Run
+`nextellar deploy` is a local validation and packaging step. It never uploads or publishes the bundle, and it does not contact a Nextellar service.
 
 ```bash
-docker build -t my-stellar-app .
-docker run -p 3000:3000 my-stellar-app
+npm run build
+nextellar deploy
 ```
 
----
+Prerequisite: the command checks for a production build at `.next/` and fails with `Missing production build (.next). Run 'npm run build' first.` if it is absent.
 
-## Production Checklist
+The command validates that:
 
-### Security
+- `package.json` exists in the current directory (run it from the project root),
+- `next` is listed in `dependencies` or `devDependencies`,
+- `.next/` exists.
 
-- [ ] Remove any `signAndSubmitWithSecret` calls (dev-only)
-- [ ] Use environment variables for all endpoints
-- [ ] Enable HTTPS
+On success it prints the project root and whether a `/contracts` directory was detected, then creates a gzip tarball at:
 
-### Performance
-
-- [ ] Run `npm run build` and check for warnings
-- [ ] Enable caching headers for static assets
-- [ ] Consider CDN for global distribution
-
-### Stellar Network
-
-- [ ] Switch to Mainnet Horizon URL
-- [ ] Test wallet connections with real wallets
-- [ ] Verify transaction submissions on testnet first
-
-### Monitoring
-
-- [ ] Set up error tracking (Sentry, etc.)
-- [ ] Monitor Horizon API rate limits
-- [ ] Log transaction failures
-
----
-
-## Switching Networks
-
-Update your `WalletProvider` for production:
-
-```tsx
-// For Mainnet
-<WalletProvider
-  horizonUrl="https://horizon.stellar.org"
-  network={Networks.PUBLIC}
->
-  <App />
-</WalletProvider>
+```text
+.nextellar/deploy/<project-name>-<timestamp>.tar.gz
 ```
 
-Or use environment variables:
+The bundle contains the project directory with these exclusions:
 
-```tsx
-<WalletProvider
-  horizonUrl={process.env.NEXT_PUBLIC_HORIZON_URL}
-  network={
-    process.env.NEXT_PUBLIC_NETWORK === 'PUBLIC'
-      ? Networks.PUBLIC
-      : Networks.TESTNET
-  }
->
-  <App />
-</WalletProvider>
+- `node_modules`
+- `.git`
+- `.next/cache`
+- `.nextellar/deploy` (so bundles do not accumulate inside each other)
+
+A metadata file is written to `.nextellar/deploy/latest-bundle.json` with the bundle path, size, contract detection and creation time.
+
+Finally the command prints:
+
+```text
+Nextellar Cloud is coming soon. For now, deploy with Vercel: npx vercel
 ```
 
----
+Upload, log streaming and deployment URLs are explicit TODOs in the CLI. Treat the tarball as an artifact for local inspection or for a future platform, not as a deployment.
+
+### Dry run
+
+```bash
+nextellar deploy --dry-run
+```
+
+This runs the same validation and prints the bundle path that would be created plus the exclusion list, but writes no bundle. It is safe to use in CI to check that a project is deployable.
+
+`--dry-run` is the only option the command currently supports; see [CLI Commands](/docs/cli/commands#nextellar-deploy) for the command reference.
+
+## Choosing between the two
+
+| Goal                                  | Use                                  |
+| ------------------------------------- | ------------------------------------ |
+| Put a scaffolded app online today     | Vercel or a self-hosted Node server  |
+| Verify a project is packaged cleanly  | `nextellar deploy --dry-run`         |
+| Produce a local artifact for inspection | `nextellar deploy` after a build  |
+| Upload to Nextellar Cloud             | Not available yet                    |
 
 ## Related
 
-- [CLI Configuration](/docs/cli/configuration) - Build options
-- [WalletProvider](/docs/hooks/wallet-provider) - Network configuration
-- [Quick Start](/docs/getting-started/quick-start) - Development setup
+- [CLI Commands](/docs/cli/commands#nextellar-deploy) - deploy command reference
+- [Environment Variables Reference](/docs/cli/env-vars-reference) - scaffold configuration
+- [Production Deployment (Vercel + Cloud)](/docs/guides/production-deployment-vercel-nextellar-cloud) - extended hosting walkthrough
+- [Installation](/docs/getting-started/installation) - create a scaffold

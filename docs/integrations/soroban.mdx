@@ -1,9 +1,12 @@
 ---
 title: Soroban (Smart Contracts)
 description: How Nextellar integrates with Soroban for smart contract interactions
+date: 2026-06-02
 ---
 
 # Soroban Integration
+
+> **Source traceability:** Defaults and env placeholders are defined in Nextellar CLI scaffold templates (`.env.example`, `WalletProvider`, hooks) and `src/lib/scaffold.ts` (`{{HORIZON_URL}}`, `{{SOROBAN_URL}}`, network derivation). CLI flags `--horizon-url`/`--soroban-url` are validated by `src/lib/validate.ts`.
 
 Nextellar provides full support for Soroban, Stellar's smart contract platform. Through the `useSorobanContract` and `useSorobanEvents` hooks, you can call contract functions, build invocation transactions, and listen to contract events.
 
@@ -11,10 +14,10 @@ Nextellar provides full support for Soroban, Stellar's smart contract platform. 
 
 Soroban is Stellar's smart contract platform that enables:
 
-- Deploying and invoking smart contracts
-- Complex DeFi applications
-- Token creation and management
-- On-chain governance and DAOs
+- Deploying and invoking smart contracts.
+- Complex DeFi applications.
+- Token creation and management.
+- On-chain governance and DAOs.
 
 ## Default Endpoints
 
@@ -23,13 +26,17 @@ Soroban is Stellar's smart contract platform that enables:
 | Testnet | `https://soroban-testnet.stellar.org` |
 | Mainnet | `https://soroban-rpc.stellar.org`     |
 
+## View a Contract on Stellar Expert
+
+Open `https://stellar.expert/explorer/{network}/contract/{contract-id}`, replacing `{network}` with `public` or `testnet` and `{contract-id}` with the full contract address. Contract addresses use the `C`-prefixed Stellar StrKey format; keep the complete address when building the URL.
+
 ## Hooks for Soroban
 
 ### useSorobanContract
 
 The primary hook for contract interaction:
 
-```tsx
+````tsx
 import { useSorobanContract } from '@/hooks/useSorobanContract';
 
 function TokenBalance() {
@@ -45,7 +52,7 @@ function TokenBalance() {
 
   return <button onClick={getBalance}>Check Balance</button>;
 }
-```
+````
 
 ### useSorobanEvents
 
@@ -72,6 +79,10 @@ function EventListener() {
   );
 }
 ```
+
+### Event topic limits
+
+A contract event can have at most **4 topics**. Topic values of type `Vec`, `Map`, or `Bytes` cannot exceed **32 bytes**. Keep topics compact for event identification and filtering; put structured or larger payloads in the event's `data` value, which is also subject to transaction-size limits.
 
 ## Contract Operations
 
@@ -131,13 +142,34 @@ The hook automatically converts between JavaScript and Soroban types:
 ```tsx
 // Automatic conversion
 await callFunction('transfer', [
-  'GABC...', // �ScvAddress
-  1000, // �ScvI128
-  true, // �ScvBool
+  'GABC...', // -> ScvAddress
+  1000, // -> ScvI128
+  true, // -> ScvBool
 ]);
 ```
 
 ## Configuration
+
+### RPC Endpoint Configuration
+
+Configure the Soroban RPC endpoint when scaffolding your project using the `--soroban-url` flag:
+
+```bash
+# Use mainnet Soroban RPC endpoint
+npx nextellar my-app --soroban-url https://soroban-rpc.stellar.org
+
+# Use testnet (default)
+npx nextellar my-app --soroban-url https://soroban-testnet.stellar.org
+
+# Use a custom RPC endpoint
+npx nextellar my-app --soroban-url https://custom-soroban-rpc.example.com
+```
+
+The `--soroban-url` flag sets the default Soroban RPC endpoint for your project. You can verify or check the current endpoint from the CLI using:
+
+```bash
+nextellar doctor --soroban-url https://soroban-rpc.stellar.org
+```
 
 ### With WalletProvider
 
@@ -227,14 +259,20 @@ try {
 
 ## Environment Variables
 
+Scaffolded projects use `NEXT_PUBLIC_SOROBAN_URL` in `.env.example` and read it in `WalletProvider`. Set it to the Soroban RPC endpoint for the same network as your Horizon/passphrase configuration.
+
 ```bash
-# .env.local
-NEXT_PUBLIC_SOROBAN_RPC=https://soroban-rpc.stellar.org
+## .env.local
+NEXT_PUBLIC_SOROBAN_URL=https://soroban-rpc.stellar.org
 NEXT_PUBLIC_NETWORK=PUBLIC
 ```
 
 ## Related
 
+- Previous: [Stellar Horizon](/docs/integrations/horizon)
+- Next: [Testing](/docs/integrations/testing)
 - [useSorobanContract](/docs/hooks/use-soroban-contract) - Full hook documentation
 - [useSorobanEvents](/docs/hooks/use-soroban-events) - Event listening hook
 - [Stellar Horizon](/docs/integrations/horizon) - Standard Stellar operations
+````
+````

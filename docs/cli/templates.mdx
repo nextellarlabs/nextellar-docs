@@ -1,97 +1,64 @@
 ---
 title: Scaffolding Templates
-description: Reference page for template support in the Nextellar CLI.
-date: 2025-03-12
+description: Reference for all six TypeScript and JavaScript scaffold variants and their public CLI options.
+date: 2026-10-17
 ---
 
 # Nextellar CLI Scaffolding Templates
 
-Nextellars CLI includes support for selecting templates using the `--example` flag, but **no official templates have been released yet**.
-
-This page serves as a placeholder and future reference for when templates become available.
-
----
-
-## Current Status
-
-- The `--example` / `-e` flag is implemented in the CLI.
-- **However, no example names are currently shipped**, and attempting to pass a template name will result in an error.
-- The default scaffold is the only available output at this time.
-
----
-
-## Using the Template Flag (When Templates Become Available)
-
-The syntax for selecting a template will be:
+Nextellar has three template families, each available in TypeScript and JavaScript. The CLI's `TEMPLATE_LIST` contains the three selectable family names: `default`, `minimal`, and `defi`. Add `--javascript` to choose the corresponding JavaScript source directory.
 
 ```bash
-npx nextellar my-app --example <template-name>
+npx nextellar my-app --template default
+npx nextellar my-js-app --template default --javascript
 ```
 
-Example (future):
+Omitting `--template` selects `default`; TypeScript is the default language. The JavaScript directory names (`js-template`, `js-minimal`, and `js-defi`) are internal scaffold IDs, not valid values for `--template`.
 
 ```bash
-npx nextellar my-app --example payments-demo
+npx nextellar my-app --template minimal --javascript
+npx nextellar my-app --template defi --javascript
 ```
 
-Until templates are released, this command will not function.
+> **Not sure which template to choose?** See the [Template Comparison](/docs/cli/template-comparison) for a feature-by-feature breakdown.
 
----
+## Six scaffold variants
 
-## Planned Template Categories
+| Variant | Internal directory | Command | What it is for |
+| --- | --- | --- | --- |
+| `default` (TypeScript) | `default` | `nextellar my-app --template default` | Full Stellar starter with wallet and balances, payments, transaction history, trustlines, offer-book access, Soroban contract/event hooks, and network switching. |
+| `default` (JavaScript) | `js-template` | `nextellar my-app --template default --javascript` | The full starter in `.js`/`.jsx`, with the same broad wallet, payment, history, and Soroban use cases. |
+| `minimal` (TypeScript) | `minimal` | `nextellar my-app --template minimal` | A small starting point centered on wallet connection and balances, for apps that will add their own UI and features. |
+| `minimal` (JavaScript) | `js-minimal` | `nextellar my-app --template minimal --javascript` | The minimal starter in `.js`/`.jsx`, without TypeScript configuration or source files. |
+| `defi` (TypeScript) | `defi` | `nextellar my-app --template defi` | A DeFi-oriented starter for swap, liquidity-pool, and price-feed experiences. |
+| `defi` (JavaScript) | `js-defi` | `nextellar my-app --template defi --javascript` | The DeFi starter in `.js`/`.jsx` for teams not using TypeScript. |
 
-The following template categories are planned for future releases:
+The `--template` flag accepts only the three family names in `TEMPLATE_LIST`: `default`, `minimal`, and `defi`. The JavaScript variants are selected by combining one of those values with `--javascript` (or `-j`); passing an internal directory name such as `js-minimal` directly to `--template` is not supported.
 
-### **1. Payments Demo**
+## TypeScript and JavaScript
 
-A starter showing:
-
-- Stellar wallet connection
-- Balance viewer
-- Sending payments
-
-### **2. Soroban Contract Demo**
-
-A scaffold for:
-
-- Reading contract data
-- Writing contract data
-- Interacting with Soroban RPC
-
-### **3. Minimal Starter**
-
-A lightweight version of the default scaffold with fewer UI layers.
-
-These are **not yet available**. Documentation will be expanded once templates are officially released.
-
----
-
-## Template Comparison (Future)
-
-Once templates launch, they will be compared across:
-
-- Wallet support
-- Payment flows
-- Contract interaction
-- UI complexity
-- Recommended use cases
-
-This table will be added once specifications are finalized.
-
----
-
-## Roadmap: Custom Templates
-
-A future Nextellar release will introduce support for **user-defined custom templates**, enabling teams to build internal presets.
-
-Planned command:
+TypeScript is selected by default and generates `.ts`/`.tsx` files with TypeScript configuration. Add `--javascript` or `-j` to generate `.js`/`.jsx` files and JavaScript configuration instead. The language option does not change the template family you select.
 
 ```bash
-nextellar generate template <name>
+npx nextellar my-app --template minimal
+npx nextellar my-js-app --template minimal --javascript
 ```
 
-More details will be provided once the feature is implemented.
+See [Using JavaScript](/docs/getting-started/javascript) for language details and [Create a JavaScript project](/docs/cli/js-template) for the default JavaScript starter.
 
----
+## Add Soroban contracts
 
-This page will be updated as soon as official scaffolding templates are released in Nextellar.
+`--with-contracts` adds a Soroban `hello_world` contract (Rust, under `contracts/`) to the selected template. It also adds `contracts:build` and `contracts:test` scripts and a `NEXT_PUBLIC_HELLO_WORLD_CONTRACT_ID` entry to `.env.example`.
+
+```bash
+npx nextellar my-app --template defi --with-contracts
+```
+
+See the [Contracts Quick Start](/docs/getting-started/contracts-quick-start) for building and invoking the generated contract.
+
+## Related docs
+
+- [CLI Flags & Options](/docs/cli/flags) — full `--template`, `--javascript`, and `--with-contracts` reference
+- [Template Comparison](/docs/cli/template-comparison) — compare template capabilities
+- [Using JavaScript](/docs/getting-started/javascript) — JavaScript scaffold details
+- [Contracts Quick Start](/docs/getting-started/contracts-quick-start) — build and invoke Soroban contracts
