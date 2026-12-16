@@ -22,7 +22,7 @@ Nextellar CLI is a one-command solution that:
 
 ````bash
 npx nextellar my-stellar-app
-```bash
+````
 
 That's it! Your Stellar dApp is ready in under 2 minutes.
 
@@ -57,7 +57,7 @@ No installation required. Run directly:
 
 ```bash
 npx nextellar my-app
-````
+```
 
 **Pros:**
 
@@ -76,7 +76,7 @@ Install once, use everywhere:
 ````bash
 npm install -g nextellar
 nextellar my-app
-```bash
+````
 
 **Pros:**
 
@@ -96,7 +96,7 @@ nextellar my-app
 ```bash
 yarn global add nextellar
 nextellar my-app
-````
+```
 
 **pnpm:**
 
@@ -153,17 +153,17 @@ npx nextellar my-app \
   --package-manager pnpm \
   --horizon-url https://horizon.stellar.org \
   --wallets freighter,xbull
-# Note: freighter,xbull is a custom wallet selection.
-# See [Wallet Configuration](/docs/cli/flags#wallet-configuration-wallets) for defaults and all supported adapters.
+## Note: freighter,xbull is a custom wallet selection.
+## See [Wallet Configuration](/docs/cli/flags#wallet-configuration---wallets) for defaults and all supported adapters.
 ```
 
-### Skip Installation
+## Skip Installation
 
 ````bash
 npx nextellar my-app --skip-install
 cd my-app
 pnpm install  # Install with your preferred package manager
-```css
+````
 
 ### Verify Environment
 
@@ -171,7 +171,7 @@ Before scaffolding, confirm your machine meets the requirements:
 
 ```bash
 npx nextellar doctor
-````
+```
 
 Use `nextellar doctor --json` in CI pipelines. See [CLI Commands](/docs/cli/commands) for full output examples.
 
@@ -190,17 +190,17 @@ Nextellar respects these environment variables:
 
 ````bash
 npx nextellar --version
-# or
+## or
 nextellar -v
-```bash
+````
 
-### Update to Latest
+## Update to Latest
 
 **npx (automatic):**
 
 ```bash
 npx nextellar@latest my-app
-````
+```
 
 **Global install:**
 
@@ -217,42 +217,42 @@ npm update -g nextellar
 **Solution:**
 
 ```bash
-# Use npx instead
+## Use npx instead
 npx nextellar my-app
 
-# Or reinstall globally
+## Or reinstall globally
 npm install -g nextellar
 ```
 
-### Permission Errors
+## Permission Errors
 
 **Issue:** `EACCES: permission denied`
 
 **Solution:**
 
 ```bash
-# Use npx (no permissions needed)
+## Use npx (no permissions needed)
 npx nextellar my-app
 
-# Or fix npm permissions
+## Or fix npm permissions
 sudo chown -R $(whoami) ~/.npm
 ```
 
-### Slow Installation
+## Slow Installation
 
 **Issue:** Installation takes too long
 
 **Solution:**
 
 ````bash
-# Increase timeout
+## Increase timeout
 npx nextellar my-app --install-timeout 3600000
 
-# Or skip and install manually
+## Or skip and install manually
 npx nextellar my-app --skip-install
 cd my-app
 npm install
-```bash
+````
 
 ## Next Steps
 
@@ -299,4 +299,5 @@ npm install
 - [Installation Guide](/docs/getting-started/installation) - Detailed installation instructions
 - [Quick Start](/docs/getting-started/quick-start) - Build your first app
 - [Project Structure](/docs/getting-started/installation#project-structure) - Understand the generated code
+````
 ````
