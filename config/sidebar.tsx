@@ -51,6 +51,10 @@ export const sidebarNav: SidebarSection[] = [
       { title: 'Installation', href: '/docs/getting-started/installation' },
       { title: 'Quick Start', href: '/docs/getting-started/quick-start' },
       {
+        title: 'Project Structure',
+        href: '/docs/getting-started/project-structure',
+      },
+      {
         title: 'Contracts Quick Start',
         href: '/docs/getting-started/contracts-quick-start',
       },
@@ -69,10 +73,26 @@ export const sidebarNav: SidebarSection[] = [
     pages: [
       { title: 'Overview', href: '/docs/cli/overview' },
       { title: 'Commands', href: '/docs/cli/commands' },
+      { title: 'CLI Reference', href: '/docs/cli/reference' },
       { title: 'Cheat Sheet', href: '/docs/cli/cheat-sheet' },
       { title: 'Flags & Options', href: '/docs/cli/flags' },
       { title: 'Scaffolding Templates', href: '/docs/cli/templates' },
       { title: 'Template Comparison', href: '/docs/cli/template-comparison' },
+      { title: 'JavaScript Default Template', href: '/docs/cli/js-template' },
+      {
+        title: 'Verified Template Matrix',
+        href: '/docs/cli/verified-template-matrix',
+      },
+      { title: 'JavaScript DeFi Template', href: '/docs/cli/js-defi' },
+      { title: 'Clean Build Artifacts', href: '/docs/cli/clean' },
+      {
+        title: 'Environment Variables Reference',
+        href: '/docs/cli/env-vars-reference',
+      },
+      {
+        title: 'Exit Codes & CI Integration',
+        href: '/docs/cli/exit-codes-and-ci',
+      },
     ],
   },
 
@@ -99,25 +119,106 @@ export const sidebarNav: SidebarSection[] = [
         href: '/docs/guides/cdn-cache-invalidation',
       },
       { title: 'Deployment', href: '/docs/guides/deployment' },
+      {
+        title: 'Production Deployment (Vercel + Cloud)',
+        href: '/docs/guides/production-deployment-vercel-nextellar-cloud',
+      },
+      {
+        title: 'Observability & Analytics Pipeline',
+        href: '/docs/guides/observability-analytics-guide',
+      },
+      { title: 'Lifecycle Tutorial', href: '/docs/guides/lifecycle-tutorial' },
       { title: 'Migration', href: '/docs/guides/migration' },
+      {
+        title: 'Adoption Guide - Nextellar in Existing Next.js Apps',
+        href: '/docs/guides/adoption-migration-guide',
+      },
       {
         title: 'Transaction Lifecycle',
         href: '/docs/guides/transaction-lifecycle',
+      },
+      {
+        title: 'Transaction Lifecycle End-to-End',
+        href: '/docs/guides/transaction-lifecycle-e2e',
+      },
+      {
+        title: 'Debugging Failed Transactions',
+        href: '/docs/guides/debugging-failed-transactions',
       },
       { title: 'Extending the CLI', href: '/docs/guides/extending-the-cli' },
       { title: 'Feature Flags', href: '/docs/guides/feature-flags' },
       { title: 'Testing', href: '/docs/guides/testing' },
       {
+        title: 'Vitest Setup for Stellar dApps',
+        href: '/docs/guides/vitest-stellar-dapp-setup',
+      },
+      {
+        title: 'Unit Testing Stellar Hooks',
+        href: '/docs/guides/testing-stellar-hooks',
+      },
+      {
         title: 'Testing Horizon & Soroban',
         href: '/docs/guides/testing-horizon-soroban',
+      },
+      {
+        title: 'Local Horizon Integration Testing',
+        href: '/docs/guides/local-horizon-integration-testing',
+      },
+      {
+        title: 'Mocking Horizon in Tests',
+        href: '/docs/guides/mocking-horizon-in-tests',
+      },
+      {
+        title: 'Running a Local Horizon',
+        href: '/docs/guides/running-local-horizon',
+      },
+      {
+        title: 'Docker Compose for Local Stellar Development',
+        href: '/docs/guides/docker-compose-stellar-local',
+      },
+      {
+        title: 'Local Futurenet Setup',
+        href: '/docs/guides/local-futurenet-setup',
+      },
+      {
+        title: 'Stellar Quickstart Image Usage',
+        href: '/docs/guides/stellar-quickstart-image-usage',
       },
       {
         title: 'Testing Transactions on Testnet',
         href: '/docs/guides/testing-transactions-testnet',
       },
       {
+        title: 'Testnet Payment Tutorial',
+        href: '/docs/guides/testnet-payment-tutorial',
+      },
+      {
+        title: 'DeFi dApp Tutorial',
+        href: '/docs/examples/defi-dapp-tutorial',
+      },
+      {
         title: 'Cross-Contract Calls',
         href: '/docs/guides/cross-contract-calls',
+      },
+      {
+        title: 'Invoking a Soroban Contract from React',
+        href: '/docs/guides/invoke-soroban-contract-react',
+      },
+      {
+        title: 'Soroban Guides Index',
+        href: '/docs/guides/soroban-index',
+      },
+      {
+        title: 'Soroban Contract Authoring & Deploy Tutorial',
+        href: '/docs/guides/soroban-authoring-deploy-tutorial',
+      },
+      {
+        title: 'Soroban Resources Consolidated Guide',
+        href: '/docs/guides/soroban-resources-consolidated-guide',
+      },
+      {
+        title: 'Error Handling Patterns',
+        href: '/docs/guides/error-handling-patterns',
       },
       {
         title: 'Hook Error Handling',
@@ -128,8 +229,52 @@ export const sidebarNav: SidebarSection[] = [
         href: '/docs/guides/wallet-ux-patterns',
       },
       {
+        title: 'Wallet Balance Widget',
+        href: '/docs/guides/wallet-balance-widget',
+      },
+      {
+        title: 'Filter Balances by Asset Code',
+        href: '/docs/guides/filter-balances-by-asset-code',
+      },
+      {
+        title: 'Currency Localization',
+        href: '/docs/guides/currency-localization',
+      },
+      {
+        title: 'Loading State Patterns for Stellar Hooks',
+        href: '/docs/guides/loading-state-patterns-stellar-hooks',
+      },
+      {
+        title: 'Empty State UX Patterns for Wallet Flows',
+        href: '/docs/guides/empty-state-ux-wallet-flows',
+      },
+      {
+        title: 'Optimistic UI for Payment Submissions',
+        href: '/docs/guides/optimistic-ui-payment-submissions',
+      },
+      {
+        title: 'Race Conditions in Wallet Driven Flows',
+        href: '/docs/guides/race-conditions-wallet-flows',
+      },
+      {
+        title: 'Wallet Integration Deep-Dive',
+        href: '/docs/guides/wallet-integration-deep-dive',
+      },
+      {
         title: 'Custom Hook Authoring',
         href: '/docs/guides/custom-hook-authoring-playbook',
+      },
+      {
+        title: 'Adding & Authoring Custom Hooks',
+        href: '/docs/guides/custom-hook-with-add',
+      },
+      {
+        title: 'Using Custom Endpoints',
+        href: '/docs/guides/custom-endpoints',
+      },
+      {
+        title: 'Package Managers & Lockfiles',
+        href: '/docs/guides/package-managers-and-lockfiles',
       },
       {
         title: 'Optimizing Transaction Sizes',
@@ -149,6 +294,10 @@ export const sidebarNav: SidebarSection[] = [
       },
       { title: 'Claimable Balances', href: '/docs/guides/claimable-balances' },
       {
+        title: 'Revoking Trust for an Asset',
+        href: '/docs/guides/revoking-trust-for-asset',
+      },
+      {
         title: 'Time Locked Transactions',
         href: '/docs/guides/time-locked-transactions',
       },
@@ -161,14 +310,17 @@ export const sidebarNav: SidebarSection[] = [
         href: '/docs/guides/asset-auth-flags',
       },
       {
+        title: 'Formatting Asset Amounts',
+        href: '/docs/guides/formatting-asset-amounts',
+      },
+      {
         title: 'Creating and Managing DEX Offers',
         href: '/docs/guides/offer-creation-management',
       },
+      { title: 'Documentation Roadmap', href: '/docs/guides/roadmap' },
       {
-        title: 'Documentation Roadmap',
-        href: '/docs/guides/roadmap',
-        title: 'Security Policy',
-        href: '/docs/guides/security-policy',
+        title: 'Security Hardening',
+        href: '/docs/guides/security-hardening',
       },
       { title: 'Security Policy', href: '/docs/guides/security-policy' },
       { title: 'Glossary', href: '/docs/guides/glossary' },
@@ -183,7 +335,7 @@ export const sidebarNav: SidebarSection[] = [
     icon: <Database className="h-5 w-5" />,
     defaultOpen: true,
     pages: [
-      { title: 'API Explorer', href: '/docs/api/explorer' },
+      { title: 'Hosted API (Roadmap)', href: '/docs/api' },
       { title: 'Overview', href: '/docs/sdk/overview' },
       { title: 'API Reference', href: '/docs/sdk/api-reference' },
       { title: 'Wallet Integration', href: '/docs/sdk/wallet-integration' },
@@ -198,6 +350,7 @@ export const sidebarNav: SidebarSection[] = [
     icon: <Component className="h-5 w-5" />,
     defaultOpen: false,
     pages: [
+      { title: 'Hooks Cookbook', href: '/docs/hooks/cookbook' },
       { title: 'useStellarWallet', href: '/docs/hooks/use-stellar-wallet' },
       { title: 'useStellarBalances', href: '/docs/hooks/use-stellar-balances' },
       { title: 'useStellarPayment', href: '/docs/hooks/use-stellar-payment' },
@@ -321,6 +474,10 @@ export const sidebarNav: SidebarSection[] = [
       },
       { title: 'Claimable Balances', href: '/docs/guides/claimable-balances' },
       {
+        title: 'Revoking Trust for an Asset',
+        href: '/docs/guides/revoking-trust-for-asset',
+      },
+      {
         title: 'Time Locked Transactions',
         href: '/docs/guides/time-locked-transactions',
       },
@@ -329,10 +486,12 @@ export const sidebarNav: SidebarSection[] = [
         href: '/docs/guides/horizon-vs-soroban-rpc',
       },
       {
-        title: 'Security Policy',
-        href: '/docs/guides/security-policy',
-        title: 'Internationalization',
-        href: '/docs/guides/internationalization',
+        title: 'Accessibility Guide',
+        href: '/docs/guides/accessibility-guide',
+      },
+      {
+        title: 'Internationalization Guide',
+        href: '/docs/guides/internationalization-guide',
       },
     ],
   },
@@ -346,10 +505,9 @@ export const sidebarNav: SidebarSection[] = [
     defaultOpen: false,
     pages: [
       {
-        title: 'ConnectWalletButton',
+        title: 'WalletConnectButton',
         href: '/docs/components/connect-wallet-button',
       },
-      { title: 'useWindowSize', href: '/docs/components/use-window-size' },
     ],
   },
 ];

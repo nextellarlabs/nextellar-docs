@@ -8,6 +8,8 @@ date: 2026-06-02
 
 Nextellar uses [@creit.tech/stellar-wallets-kit](https://github.com/AhaLabs/stellar-wallets-kit) to provide seamless multi-wallet support. This integration enables connecting to Freighter, Albedo, Lobstr, and other Stellar wallets.
 
+> **CLI Configuration:** For details on configuring wallet adapters during project scaffolding with the `--wallets` flag (including defaults and supported adapters), see [Wallet Configuration](/docs/cli/flags#wallet-configuration---wallets) in the CLI Flags reference.
+
 ## Supported Wallets
 
 Out of the box, Nextellar supports:
@@ -20,13 +22,45 @@ Out of the box, Nextellar supports:
 | **xBull**     | Browser Extension | Advanced features           |
 | **Hana**      | Browser Extension | Stellar ecosystem wallet    |
 
+## Albedo
+
+[Albedo](https://albedo.link) is a security-centric, developer-friendly web signer and keystore for Stellar. It is not a traditional full wallet. An app can ask Albedo to sign a transaction or verify identity, and the user's secret key never leaves Albedo.
+
+Use Albedo when someone wants a lightweight signer with no install, or only a browser extension. It fits quick approvals, SSO-style logins, and users who prefer not to install a full extension wallet.
+
+## Set Up xBull
+
+1. Install xBull from the [official xBull site](https://xbull.app/) and unlock
+   the extension.
+2. Create a wallet or import an existing account. Back up the recovery phrase
+   offline and never share it with your app.
+3. In xBull, select the same network your Nextellar app uses. New Nextellar
+   projects use Stellar Testnet by default.
+4. Include the xBull adapter when scaffolding your project:
+
+   ```bash
+   npx nextellar my-app --wallets freighter,xbull
+   ```
+
+   In an existing project, confirm that `xBullModule` is imported and included
+   in the `modules` array shown below.
+
+5. Start the app, choose **Connect Wallet**, select **xBull**, and approve the
+   site's connection request in the extension.
+6. Verify that the public key shown by the app matches the active xBull account.
+   Before signing a test transaction, also confirm that the app and xBull both
+   show the same network.
+
+If a new Testnet account has no balance, fund it with the steps in
+[Testing (MSW)](/docs/integrations/testing#fund-a-stellar-testnet-account).
+
 ## How It Works
 
 ### Wallet Kit Configuration
 
 The wallet kit is configured in `src/lib/stellar-wallet-kit.ts`:
 
-````typescript
+```typescript
 import {
   StellarWalletsKit,
   FREIGHTER_ID,
@@ -49,7 +83,7 @@ const kit = new StellarWalletsKit({
     new HanaModule(),
   ],
 });
-```
+````
 
 ### Connection Flow
 
@@ -273,11 +307,28 @@ interface WalletState {
 
 ## Freighter-Specific Notes
 
-Freighter is the most popular Stellar wallet. Some specific notes:
+Freighter is the most popular Stellar wallet.
+
+### Installing Freighter
+
+1. Download the extension from the [official Freighter website](https://www.freighter.app/).
+2. Create a new wallet or import an existing recovery phrase, and store the phrase securely offline.
+3. Open Freighter settings and switch the network to **Testnet** (matching Nextellar's default) or **Mainnet** to align with your app.
+
+**Browser support:** Freighter is officially supported as a browser extension on **Chrome**, **Firefox**, and Chromium-based browsers such as **Brave** and **Microsoft Edge**.
+
+### Usage Notes
 
 - **Network**: Ensure Freighter is set to the same network (testnet/mainnet) as your app
 - **Permissions**: Users may need to allow your site in Freighter settings
 - **Multiple Accounts**: Freighter supports multiple accounts - the active one is used
+
+## LOBSTR Mobile Wallet
+
+For mobile users, [LOBSTR](https://lobstr.co/) provides a dedicated Stellar mobile wallet alongside its web and browser extension experience.
+
+- **Platform availability:** Available on **iOS** ([Apple App Store](https://apps.apple.com/app/id1404357892)) and **Android** ([Google Play Store](https://play.google.com/store/apps/details?id=com.lobstr.client)), as well as via the web app at [lobstr.co](https://lobstr.co/).
+- **Connecting to Nextellar dApps:** Mobile users can connect their LOBSTR wallet to a Nextellar app using [WalletConnect](/docs/integrations/walletconnect) or the LOBSTR browser extension on desktop.
 
 ## Related
 
