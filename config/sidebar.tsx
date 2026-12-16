@@ -281,6 +281,10 @@ export const sidebarNav: SidebarSection[] = [
         href: '/docs/guides/optimizing-transaction-sizes',
       },
       {
+        title: 'Stellar Memo Best Practices',
+        href: '/docs/guides/stellar-memo-best-practices',
+      },
+      {
         title: 'Transaction Batching',
         href: '/docs/guides/transaction-batching',
       },
@@ -441,6 +445,14 @@ export const sidebarNav: SidebarSection[] = [
       {
         title: 'Diagram & Image Style',
         href: '/docs/guides/diagram-image-style',
+      },
+      {
+        title: 'Stellar Memo Best Practices',
+        href: '/docs/guides/stellar-memo-best-practices',
+      },
+      {
+        title: 'Optimizing Transaction Sizes',
+        href: '/docs/guides/optimizing-transaction-sizes',
       },
       {
         title: 'Screenshot Workflow',
