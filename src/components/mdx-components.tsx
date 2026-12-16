@@ -1,6 +1,7 @@
 'use client';
-import React from 'react';
-import { useMDXComponent } from 'next-contentlayer2/hooks';
+import * as React from 'react';
+import * as jsxRuntime from 'react/jsx-runtime';
+import { runSync } from '@mdx-js/mdx';
 import clsx from 'clsx';
 import SearchButton from '@/components/search-button';
 import Preview from '@/components/preview';
@@ -83,6 +84,16 @@ import { Checkbox } from '@/components/checkbox';
 import { Label } from '@/components/label';
 import { Input } from '@/components/input';
 
+// Helper function to determine if a link is external
+const isExternalLink = (href?: string): boolean => {
+  if (!href) return false;
+  return (
+    href.startsWith('http://') ||
+    href.startsWith('https://') ||
+    href.startsWith('//')
+  );
+};
+
 const components = {
   h1: ({ className, ...children }: React.HTMLAttributes<HTMLElement>) => (
     <h1
@@ -127,12 +138,23 @@ const components = {
   p: ({ className, ...children }: React.HTMLAttributes<HTMLElement>) => (
     <p className={`my-4 leading-7 ${className}`} {...children} />
   ),
-  a: ({ className, ...children }: React.HTMLAttributes<HTMLElement>) => (
-    <a
-      className={`text-foreground hover:opacity-70 underline underline-offset-4 ${className}`}
-      {...children}
-    />
-  ),
+  a: ({
+    className,
+    href,
+    ...children
+  }: React.HTMLAttributes<HTMLElement> & { href?: string }) => {
+    // Check if this is an external link
+    const external = isExternalLink(href);
+
+    return (
+      <a
+        href={href}
+        className={`text-foreground hover:opacity-70 underline underline-offset-4 ${className}`}
+        {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
+        {...children}
+      />
+    );
+  },
   ul: ({ className, ...children }: React.HTMLAttributes<HTMLElement>) => (
     <ul className={`list-disc pl-6 my-4 ${className}`} {...children} />
   ),
@@ -323,18 +345,29 @@ const components = {
   Mermaid,
 };
 
-interface Mdxchildren {
+interface MdxProps {
   code: string;
 }
 
-export function Mdx({ code }: Mdxchildren) {
-  const Component = useMDXComponent(code, {
-    style: 'default',
-  });
+type MdxModule = {
+  default: React.ComponentType<{ components?: Record<string, unknown> }>;
+};
+
+function getMdxComponent(code: string): MdxModule['default'] {
+  const mod = runSync(code, {
+    ...jsxRuntime,
+    baseUrl: import.meta.url,
+    Fragment: React.Fragment,
+  }) as MdxModule;
+  return mod.default;
+}
+
+export function Mdx({ code }: MdxProps) {
+  const Component = React.useMemo(() => getMdxComponent(code), [code]);
 
   return (
     <div className="mdx">
-      <Component components={components} />
+      <Component components={components as any} />
     </div>
   );
 }

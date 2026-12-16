@@ -1,0 +1,379 @@
+---
+title: Complete Hooks API Reference
+description: Source-aligned API reference for the nine hooks in the default TypeScript scaffold.
+date: 2026-09-24
+---
+
+# Complete Hooks API Reference
+
+The default TypeScript scaffold ships nine hooks for wallet access, Horizon data, Soroban interactions, and clipboard actions. JavaScript and minimal variants contain different subsets; use the template comparison for availability by variant.
+
+This page records the shipped signatures and return values for those hooks.
+
+---
+
+## Hooks Summary Matrix
+
+| #   | Hook                                                | Category        | Description                                                     |
+| --- | --------------------------------------------------- | --------------- | --------------------------------------------------------------- |
+| 1   | [`useStellarWallet`](#1-usestellarwallet)           | Wallet          | Connects wallets and exposes account/payment state.             |
+| 2   | [`useStellarBalances`](#2-usestellarbalances)       | Account         | Fetches XLM and issued-asset balances from Horizon.             |
+| 3   | [`useStellarPayment`](#3-usestellarpayment)         | Payments        | Builds, simulates, and submits classic Stellar payments.        |
+| 4   | [`useTrustlines`](#4-usetrustlines)                 | Account         | Reads trustlines and builds change-trust transactions.          |
+| 5   | [`useTransactionHistory`](#5-usetransactionhistory) | Account         | Loads and paginates Horizon operations or payments.             |
+| 6   | [`useOfferBook`](#6-useofferbook)                   | DEX             | Queries bids and asks for one Stellar DEX asset pair.           |
+| 7   | [`useSorobanContract`](#7-usesorobancontract)       | Smart Contracts | Simulates calls and builds Soroban invocation XDR.              |
+| 8   | [`useSorobanEvents`](#8-usesorobanevents)           | Smart Contracts | Polls Soroban contract events with retry and recovery behavior. |
+| 9   | [`useClipboard`](#9-useclipboard)                   | UI Utility      | Copies text and exposes copied/error state.                     |
+
+---
+
+## 1. `useStellarWallet`
+
+Manages wallet connection, account balances, and classic payment submission.
+
+### Signature
+
+```typescript
+function useStellarWallet(
+  horizonUrl?: string,
+  network?: string
+): StellarWalletState;
+```
+
+### Parameters
+
+| Parameter    | Type     | Default                               | Description                                           |
+| ------------ | -------- | ------------------------------------- | ----------------------------------------------------- |
+| `horizonUrl` | `string` | `https://horizon-testnet.stellar.org` | Horizon URL for account and balance requests.         |
+| `network`    | `string` | `Networks.TESTNET`                    | Network passphrase used to build and submit payments. |
+
+### Return Values (`StellarWalletState`)
+
+| Property          | Type                                                                                             | Description                           |
+| ----------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------- |
+| `connected`       | `boolean`                                                                                        | Whether a wallet is connected.        |
+| `publicKey`       | `string \| undefined`                                                                            | Connected account address.            |
+| `walletName`      | `string \| undefined`                                                                            | Selected wallet name.                 |
+| `balances`        | `Balance[]`                                                                                      | Account balances loaded from Horizon. |
+| `connect`         | `() => Promise<void>`                                                                            | Opens the configured wallet selector. |
+| `disconnect`      | `() => void`                                                                                     | Disconnects and clears wallet state.  |
+| `refreshBalances` | `() => Promise<void>`                                                                            | Refreshes account balances.           |
+| `sendPayment`     | `((opts: PaymentOptions) => Promise<Horizon.HorizonApi.SubmitTransactionResponse>) \| undefined` | Available only while connected.       |
+
+### Errors
+
+- `WalletNotInstalledError`: The requested wallet extension is not installed in the browser.
+- `UserRejectedError`: The user rejected the connection or signature request in the wallet modal.
+- `NetworkMismatchError`: The wallet network does not match the application configuration.
+
+### Example
+
+```tsx
+import { useStellarWallet } from '@/hooks/useStellarWallet';
+
+export function WalletConnect() {
+  const { connected, publicKey, connect, disconnect } = useStellarWallet();
+
+  if (connected) {
+    return (
+      <button onClick={() => disconnect()}>
+        Disconnect ({publicKey?.slice(0, 4)}...)
+      </button>
+    );
+  }
+
+  return (
+    <div>
+      <button onClick={() => void connect()}>Connect Wallet</button>
+    </div>
+  );
+}
+```
+
+---
+
+## 2. `useStellarBalances`
+
+Retrieves account balances for native XLM and all issued assets.
+
+### Signature
+
+```typescript
+function useStellarBalances(
+  address: string | null,
+  options?: BalancesOptions
+): UseStellarBalancesReturn;
+```
+
+### Parameters
+
+| Parameter                 | Type             | Default            | Description                                       |
+| ------------------------- | ---------------- | ------------------ | ------------------------------------------------- |
+| `address`                 | `string \| null` | Required           | Stellar public address (`G...`).                  |
+| `options.pollingInterval` | `number`         | `0` (disabled)     | Milliseconds between automated balance refetches. |
+| `options.horizonUrl`      | `string`         | Configured default | Custom Horizon endpoint URL.                      |
+
+### Return Values
+
+| Property        | Type                  | Description                                                                         |
+| --------------- | --------------------- | ----------------------------------------------------------------------------------- |
+| `balances`      | `BalanceLine[]`       | Array of balance objects (asset code, issuer, balance, buying/selling liabilities). |
+| `nativeBalance` | `string \| null`      | Formatted native XLM balance string.                                                |
+| `loading`       | `boolean`             | `true` during initial load or refresh.                                              |
+| `error`         | `Error \| null`       | Error object if the Horizon query fails.                                            |
+| `refetch`       | `() => Promise<void>` | Manually triggers a balance update.                                                 |
+
+### Errors
+
+- `AccountNotFoundError`: The target account is not yet funded or active on the network.
+- `HorizonNetworkError`: Failed to reach the Horizon API endpoint.
+
+---
+
+## 3. `useStellarPayment`
+
+Builds and executes one-click payment transactions on Stellar.
+
+### Signature
+
+```typescript
+function useStellarPayment(options?: PaymentOptions): UseStellarPaymentReturn;
+```
+
+### Parameters (`PaymentParams` passed to `submitPayment`)
+
+| Parameter     | Type     | Default     | Description                                               |
+| ------------- | -------- | ----------- | --------------------------------------------------------- |
+| `destination` | `string` | Required    | Valid recipient public address (`G...`).                  |
+| `amount`      | `string` | Required    | Payment amount as decimal string (e.g. `'10.5'`).         |
+| `assetCode`   | `string` | `'XLM'`     | Asset code to transfer.                                   |
+| `assetIssuer` | `string` | `undefined` | Asset issuer public key (required for non-native assets). |
+| `memo`        | `string` | `undefined` | Optional transaction memo text (max 28 bytes).            |
+
+### Return Values
+
+| Property          | Type                                                | Description                                             |
+| ----------------- | --------------------------------------------------- | ------------------------------------------------------- |
+| `submitPayment`   | `(params: PaymentParams) => Promise<PaymentResult>` | Builds, signs with wallet, and submits to Horizon.      |
+| `buildPaymentXDR` | `(params: PaymentParams) => Promise<string>`        | Builds raw unsigned transaction XDR string.             |
+| `isSubmitting`    | `boolean`                                           | `true` while signing or submitting transaction.         |
+| `txHash`          | `string \| null`                                    | Confirmed transaction hash on success.                  |
+| `error`           | `Error \| null`                                     | Captured submission error.                              |
+| `reset`           | `() => void`                                        | Resets submission state and clears previous hash/error. |
+
+### Errors
+
+- `UnderfundedError`: Insufficient account balance to cover payment amount plus network reserve.
+- `InvalidDestinationError`: Destination address is malformed or invalid checksum.
+- `TransactionFailedError`: Submission rejected by Horizon (e.g. `op_no_trust`, `tx_bad_seq`).
+
+---
+
+## 4. `useTrustlines`
+
+Inspects existing asset trustlines and generates change-trust transaction envelopes.
+
+### Signature
+
+```typescript
+function useTrustlines(
+  address: string | null,
+  options?: TrustlinesOptions
+): UseTrustlinesReturn;
+```
+
+### Parameters
+
+| Parameter            | Type             | Default            | Description                |
+| -------------------- | ---------------- | ------------------ | -------------------------- |
+| `address`            | `string \| null` | Required           | Target account address.    |
+| `options.horizonUrl` | `string`         | Configured default | Custom Horizon server URL. |
+
+### Return Values
+
+| Property              | Type                                             | Description                                              |
+| --------------------- | ------------------------------------------------ | -------------------------------------------------------- |
+| `trustlines`          | `TrustlineInfo[]`                                | Array of existing trustlines on the account.             |
+| `hasTrustline`        | `(assetCode: string, issuer: string) => boolean` | Helper function to check if a specific trustline exists. |
+| `buildChangeTrustXDR` | `(params: ChangeTrustParams) => Promise<string>` | Constructs an XDR envelope to add or adjust trust limit. |
+| `loading`             | `boolean`                                        | `true` while querying account trustlines.                |
+| `error`               | `Error \| null`                                  | Error object if trustline fetch fails.                   |
+
+---
+
+## 5. `useTransactionHistory`
+
+Fetches paginated transactions and payment operations for an account.
+
+### Signature
+
+```typescript
+function useTransactionHistory(
+  address: string | null,
+  options?: HistoryOptions
+): UseTransactionHistoryReturn;
+```
+
+### Parameters
+
+| Parameter       | Type              | Default  | Description                           |
+| --------------- | ----------------- | -------- | ------------------------------------- |
+| `address`       | `string \| null`  | Required | Stellar account address.              |
+| `options.limit` | `number`          | `10`     | Number of records per page (max 200). |
+| `options.order` | `'asc' \| 'desc'` | `'desc'` | Sort order by ledger close time.      |
+
+### Return Values
+
+| Property       | Type                  | Description                                  |
+| -------------- | --------------------- | -------------------------------------------- |
+| `transactions` | `TransactionRecord[]` | Array of completed transaction summaries.    |
+| `loading`      | `boolean`             | `true` while loading records.                |
+| `hasMore`      | `boolean`             | `true` if next pagination page is available. |
+| `nextPage`     | `() => Promise<void>` | Loads the next page of transactions.         |
+| `error`        | `Error \| null`       | Captured API error.                          |
+
+---
+
+## 6. `useOfferBook`
+
+Streams and polls order book bids, asks, and spreads from the Stellar decentralized exchange.
+
+### Signature
+
+```typescript
+function useOfferBook(params: OfferBookParams): UseOfferBookReturn;
+```
+
+### Parameters (`OfferBookParams`)
+
+| Parameter         | Type             | Default        | Description                                                  |
+| ----------------- | ---------------- | -------------- | ------------------------------------------------------------ |
+| `sellingAsset`    | `AssetSpecifier` | Required       | Selling asset definition (`{ code: 'XLM' }`).                |
+| `buyingAsset`     | `AssetSpecifier` | Required       | Buying asset definition (`{ code: 'USDC', issuer: '...' }`). |
+| `pollingInterval` | `number`         | `0` (disabled) | Periodic refresh interval in milliseconds.                   |
+
+### Return Values
+
+| Property  | Type             | Description                                               |
+| --------- | ---------------- | --------------------------------------------------------- |
+| `bids`    | `OrderEntry[]`   | Array of buy orders sorted by price descending.           |
+| `asks`    | `OrderEntry[]`   | Array of sell orders sorted by price ascending.           |
+| `spread`  | `string \| null` | Calculated difference between lowest ask and highest bid. |
+| `loading` | `boolean`        | `true` during fetch operations.                           |
+| `error`   | `Error \| null`  | Network or parsing error.                                 |
+
+---
+
+## 7. `useSorobanContract`
+
+Provides pre-flight simulation, argument encoding, and transaction execution for Soroban smart contracts.
+
+### Signature
+
+```typescript
+function useSorobanContract(
+  contractId: string,
+  options?: SorobanContractOptions
+): UseSorobanContractReturn;
+```
+
+### Parameters
+
+| Parameter        | Type     | Default            | Description                                 |
+| ---------------- | -------- | ------------------ | ------------------------------------------- |
+| `contractId`     | `string` | Required           | Deployed Soroban contract address (`C...`). |
+| `options.rpcUrl` | `string` | Configured default | Soroban JSON-RPC endpoint.                  |
+
+### Return Values
+
+| Property         | Type                                                        | Description                                          |
+| ---------------- | ----------------------------------------------------------- | ---------------------------------------------------- |
+| `simulate`       | `(method: string, args?: any[]) => Promise<SimulateResult>` | Executes read-only contract simulation.              |
+| `invokeContract` | `(params: InvokeParams) => Promise<InvokeResult>`           | Simulates, signs via wallet, and submits invocation. |
+| `isSimulating`   | `boolean`                                                   | `true` while awaiting RPC simulation.                |
+| `isSubmitting`   | `boolean`                                                   | `true` while awaiting on-chain ledger inclusion.     |
+| `error`          | `Error \| null`                                             | Simulation or execution error.                       |
+
+---
+
+## 8. `useSorobanEvents`
+
+Subscribes to and polls ledger events emitted by Soroban smart contracts.
+
+### Signature
+
+```typescript
+function useSorobanEvents(
+  options: SorobanEventsOptions
+): UseSorobanEventsReturn;
+```
+
+### Parameters
+
+| Parameter         | Type         | Default  | Description                                |
+| ----------------- | ------------ | -------- | ------------------------------------------ |
+| `contractIds`     | `string[]`   | Required | List of contract IDs to filter events for. |
+| `topics`          | `string[][]` | `[]`     | Topic filters for matching events.         |
+| `pollingInterval` | `number`     | `5000`   | Polling interval in milliseconds.          |
+
+### Return Values
+
+| Property       | Type                   | Description                             |
+| -------------- | ---------------------- | --------------------------------------- |
+| `events`       | `SorobanEventRecord[]` | Array of parsed contract event records. |
+| `latestLedger` | `number`               | Latest ledger sequence scanned.         |
+| `loading`      | `boolean`              | `true` during event polling.            |
+| `error`        | `Error \| null`        | Captured RPC error.                     |
+
+---
+
+## 9. `useClipboard`
+
+Copies text through the browser Clipboard API and returns copied/error state.
+
+### Signature and return values
+
+```typescript
+function useClipboard(options?: UseClipboardOptions): UseClipboardResult;
+
+interface UseClipboardOptions {
+  resetDelayMs?: number;
+}
+
+interface UseClipboardResult {
+  copied: boolean;
+  error: Error | null;
+  copy: (text: string) => Promise<boolean>;
+}
+```
+
+`resetDelayMs` defaults to 2000 ms. `copy()` resolves to `true` on success and `false` when the clipboard API is unavailable, input is empty, or the write fails.
+
+### Example
+
+```tsx
+import { useClipboard } from '@/hooks/useClipboard';
+
+export function CopyAddress({ address }: { address: string }) {
+  const { copied, error, copy } = useClipboard();
+
+  return (
+    <div>
+      <button type="button" onClick={() => void copy(address)}>
+        {copied ? 'Copied' : 'Copy address'}
+      </button>
+      {error && <p role="alert">{error.message}</p>}
+    </div>
+  );
+}
+```
+
+---
+
+## Related Resources
+
+- [Hooks Overview](/docs/hooks) — Architectural guide to Nextellar hooks
+- [Wallet Provider Configuration](/docs/hooks/wallet-provider) — Global provider setup
+- [Hook Edge Cases](/docs/hooks/hook-reference-edge-cases) — Deep dive into unmounts and race conditions
+- [Testing Guide](/docs/guides/testing) — Unit testing custom hooks with Vitest

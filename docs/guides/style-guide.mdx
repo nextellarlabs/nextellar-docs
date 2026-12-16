@@ -34,8 +34,8 @@ Use this guide when adding or revising documentation pages. The goal is consiste
 
 ### Example outline
 
-```mdx
-# Page Title
+```markdown
+## Page Title
 
 Short intro paragraph.
 
@@ -60,7 +60,7 @@ Short intro paragraph.
 
 ### Example
 
-```mdx
+```markdown
 1. Update the page content.
 2. Add the page to navigation.
 3. Verify the rendered output.
@@ -80,6 +80,7 @@ Short intro paragraph.
 - Internal links resolve to real pages.
 - The page has no unexplained jargon.
 - The content answers the user question without requiring extra context.
+- Code fences pass `pnpm run validate:fences` (balanced fences and no language-tagged closing fences).
 
 ## Related
 
