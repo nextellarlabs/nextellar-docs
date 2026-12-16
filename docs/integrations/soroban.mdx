@@ -6,6 +6,8 @@ date: 2026-06-02
 
 # Soroban Integration
 
+> **Source traceability:** Defaults and env placeholders are defined in Nextellar CLI scaffold templates (`.env.example`, `WalletProvider`, hooks) and `src/lib/scaffold.ts` (`{{HORIZON_URL}}`, `{{SOROBAN_URL}}`, network derivation). CLI flags `--horizon-url`/`--soroban-url` are validated by `src/lib/validate.ts`.
+
 Nextellar provides full support for Soroban, Stellar's smart contract platform. Through the `useSorobanContract` and `useSorobanEvents` hooks, you can call contract functions, build invocation transactions, and listen to contract events.
 
 ## What is Soroban?
@@ -50,7 +52,7 @@ function TokenBalance() {
 
   return <button onClick={getBalance}>Check Balance</button>;
 }
-```
+````
 
 ### useSorobanEvents
 
@@ -273,6 +275,8 @@ try {
 ```
 
 ## Environment Variables
+
+Scaffolded projects use `NEXT_PUBLIC_SOROBAN_URL` in `.env.example` and read it in `WalletProvider`. Set it to the Soroban RPC endpoint for the same network as your Horizon/passphrase configuration.
 
 ```bash
 ## .env.local
