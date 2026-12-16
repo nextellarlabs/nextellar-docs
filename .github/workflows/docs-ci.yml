@@ -167,6 +167,31 @@ jobs:
       - name: Validate Mermaid diagrams
         run: pnpm run check:mermaid
 
+  # Validate the Contentlayer frontmatter schema across all documentation.
+  validate-frontmatter:
+    name: Validate Frontmatter Schema
+    runs-on: ubuntu-latest
+    needs: setup
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 9.15.4
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate documentation frontmatter
+        run: pnpm run validate:frontmatter
+
   # Job 7: Spellcheck documentation
   spellcheck:
     name: Spellcheck Documentation
@@ -329,6 +354,51 @@ jobs:
       - name: Validate sidebar configuration
         run: pnpm run validate:sidebar
 
+  validate-fences:
+    name: Validate Code Fences
+    runs-on: ubuntu-latest
+    needs: setup
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 9.15.4
+
+      - name: Get pnpm cache directory
+        id: pnpm-cache
+        shell: bash
+        run: echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_OUTPUT
+
+      - name: Restore pnpm cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-cache.outputs.STORE_PATH }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
+
+      - name: Restore node_modules cache
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-modules-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-node-modules-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate code fences
+        run: pnpm run validate:fences
+
   # Job 6: Vale prose linting
   vale:
     name: Vale Prose Lint
@@ -374,8 +444,23 @@ jobs:
 
   # Job 8: Link validation (requires built docs)
   # Job 7: Link validation (requires built docs)
+  check-anchors:
+    name: Validate Documentation Heading Anchors
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Check documentation heading anchors
+        run: node scripts/check-links.cjs --anchors-only
+
   check-links:
-    name: Validate Documentation Links
+    name: Validate Documentation Links and Anchors
     runs-on: ubuntu-latest
     needs: build
     steps:
@@ -437,7 +522,7 @@ jobs:
         env:
           CI: true
 
-      - name: Check documentation links
+      - name: Check documentation links and heading anchors
         run: pnpm run check:links
 
   # Job 7: Hooks documentation verification
@@ -561,7 +646,19 @@ jobs:
   all-checks:
     name: All Checks Passed
     runs-on: ubuntu-latest
-    needs: [build, lint, format, validate-sidebar, check-links, verify-hooks-docs, test-a11y]
+    needs:
+      [
+        build,
+        lint,
+        format,
+        validate-frontmatter,
+        validate-sidebar,
+        validate-fences,
+        check-anchors,
+        check-links,
+        verify-hooks-docs,
+        test-a11y,
+      ]
     if: always()
     steps:
       - name: Check job statuses
@@ -578,12 +675,20 @@ jobs:
             echo "❌ Format check failed"
             exit 1
           fi
+          if [ "${{ needs.validate-frontmatter.result }}" != "success" ]; then
+            echo "❌ Frontmatter schema validation failed"
+            exit 1
+          fi
           if [ "${{ needs.mdx-lint.result }}" != "success" ]; then
             echo "❌ MDX lint check failed"
             exit 1
           fi
           if [ "${{ needs.validate-sidebar.result }}" != "success" ]; then
             echo "❌ Sidebar validation failed"
+            exit 1
+          fi
+          if [ "${{ needs.validate-fences.result }}" != "success" ]; then
+            echo "❌ Code fence validation failed"
             exit 1
           fi
           if [ "${{ needs.vale.result }}" != "success" ]; then
@@ -598,12 +703,18 @@ jobs:
             echo "❌ Link validation failed"
             exit 1
           fi
+          if [ "${{ needs.check-anchors.result }}" != "success" ]; then
+            echo "❌ Heading anchor validation failed"
+            exit 1
+          fi
           if [ "${{ needs.verify-hooks-docs.result }}" != "success" ]; then
             echo "❌ Hooks docs verification failed"
             exit 1
           fi
           if [ "${{ needs.test-a11y.result }}" != "success" ]; then
             echo "❌ Accessibility testing failed"
+            exit 1
+          fi
           if [ "${{ needs.spellcheck.result }}" != "success" ]; then
             echo "❌ Spellcheck failed"
             exit 1
