@@ -27,7 +27,7 @@ A single Stellar transaction can carry up to 100 operations. Batching groups log
 
 When creating a new account you often need to fund it, open trustlines, and set options in the same step. Batching these avoids a race condition where another transaction could observe the account in a half-configured state.
 
-```
+```text
 createAccount → changeTrust (USDC) → changeTrust (yXLM) → setOptions
 ```
 
@@ -35,7 +35,7 @@ createAccount → changeTrust (USDC) → changeTrust (yXLM) → setOptions
 
 Sending the same asset to many recipients in one envelope is more efficient than separate transactions. Up to 100 payment operations can be packed into a single submission.
 
-```
+```text
 payment → payment → payment → ... (up to 100)
 ```
 
@@ -43,7 +43,7 @@ payment → payment → payment → ... (up to 100)
 
 A common pattern for onboarding: open the trustline for an asset and immediately send the first deposit in the same transaction. The recipient never needs to take an intermediate step.
 
-```
+```text
 changeTrust (asset) → payment (asset)
 ```
 
@@ -55,14 +55,14 @@ Chain a `pathPaymentStrictSend` or `pathPaymentStrictReceive` with a `payment` t
 
 ## Limits
 
-| Limit                      | Value                   | Notes                                                    |
-| -------------------------- | ----------------------- | -------------------------------------------------------- |
-| Operations per transaction | 100                     | Hard limit enforced by validators                        |
-| Base fee per operation     | 100 stroops             | Total fee = 100 × operation count (minimum)              |
-| XDR envelope size          | ~71 KB                  | Keep well under this; most real batches are a few KB     |
-| Signatures                 | One per required signer | Each adds ~64 bytes; minimize co-signers                 |
-| Sequence number            | 1 per transaction       | Parallel batch submissions need separate source accounts |
-| Timeout                    | Configurable (seconds)  | Set `setTimeout` to avoid stuck pending transactions     |
+| Limit                      | Value                   | Notes                                                          |
+| -------------------------- | ----------------------- | -------------------------------------------------------------- |
+| Operations per transaction | 100                     | Hard limit enforced by validators                              |
+| Base fee per operation     | 100 stroops             | Total fee = 100 × operation count (minimum)                    |
+| XDR envelope size          | 132,096 bytes (~129 KB) | Network `txMaxSizeBytes` limit; most real batches are a few KB |
+| Signatures                 | One per required signer | Each adds ~64 bytes; minimize co-signers                       |
+| Sequence number            | 1 per transaction       | Parallel batch submissions need separate source accounts       |
+| Timeout                    | Configurable (seconds)  | Set `setTimeout` to avoid stuck pending transactions           |
 
 > If any single operation in the batch fails validation or execution, **the entire transaction is rejected**. Validate all inputs before building the envelope.
 
