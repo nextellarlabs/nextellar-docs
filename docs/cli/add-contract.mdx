@@ -1,0 +1,249 @@
+---
+title: nextellar add-contract
+description: Scaffold a Soroban smart contract crate, TypeScript bindings and a React hook into an existing Nextellar project, with --kind, --dry-run and --verbose
+date: 2026-12-17
+---
+
+# nextellar add-contract
+
+`nextellar add-contract` scaffolds a new Soroban smart contract into an existing Nextellar project. In one step it creates a Rust crate under `contracts/`, registers it in a Cargo workspace, writes a typed TypeScript bindings client, and generates a React hook that wraps [`useSorobanContract`](/docs/hooks/use-soroban-contract) for that contract.
+
+<Note>
+  **Availability:** TypeScript projects only. The command refuses to run when it
+  finds `jsconfig.json` without `tsconfig.json`, so it does not work in
+  `js-template` or `js-defi` projects. It does not depend on which TypeScript
+  template you scaffolded, but the generated hook imports
+  `@/hooks/useSorobanContract`, which ships in the `default` template and is
+  added to other templates by `nextellar add contracts`.
+</Note>
+
+## Synopsis
+
+```bash
+nextellar add-contract <name> [options]
+```
+
+Run it from the project root, the directory that contains `package.json`.
+
+## Arguments and options
+
+| Argument / flag     | Default | Description                                                                                                                                |
+| ------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `<name>`            | none    | **Required.** The contract name in snake_case, for example `my_token`.                                                                     |
+| `-k, --kind <kind>` | `hello` | Contract template to scaffold. One of `hello` or `counter`.                                                                                |
+| `--dry-run`         | `false` | Print the files that would be created and write nothing.                                                                                   |
+| `--verbose`         | `false` | Documented as printing diagnostics for unexpected failures. See [`--verbose` does nothing](#verbose-and---debug-currently-have-no-effect). |
+| `--debug`           | `false` | Alias for `--verbose`.                                                                                                                     |
+
+### Contract names
+
+The name is used as the crate name, the directory name and, converted to PascalCase, the name of the generated TypeScript files. A name is rejected unless it:
+
+- starts with a lowercase letter and contains only lowercase letters, digits and underscores (`^[a-z][a-z0-9_]*$`)
+- is at most 64 characters long
+- has no leading or trailing whitespace
+- does not end with an underscore and contains no double underscore (`__`)
+- is not a Rust keyword such as `fn`, `match` or `type`
+
+`my_token` becomes `MyToken` (`src/lib/bindings/MyToken.ts`, `useMyTokenContract`).
+
+### Kinds
+
+| Kind      | Exported functions                         | Use it for                                        |
+| --------- | ------------------------------------------ | ------------------------------------------------- |
+| `hello`   | `hello(to: Symbol) -> Vec<Symbol>`         | A minimal starting point that returns a greeting. |
+| `counter` | `increment() -> u32`, `get_count() -> u32` | A contract with persistent state.                 |
+
+## Example
+
+```bash
+nextellar add-contract my_token
+```
+
+Output:
+
+```text
+✔ Contract "my_token" added.
+
+Created:
+  contracts/my_token/Cargo.toml
+  contracts/my_token/src/lib.rs
+  contracts/my_token/spec.json
+  contracts/my_token/README.md
+  src/lib/bindings/MyToken.ts
+  src/hooks/useMyTokenContract.ts
+  contracts/Cargo.toml
+  .nextellar/config.json
+
+Updated:
+  package.json
+
+The generated hook needs useSorobanContract. Run: nextellar add contracts
+```
+
+The exit code is `0`. This output is from a project with no `contracts/` directory yet, so `contracts/Cargo.toml` and `.nextellar/config.json` appear under **Created**. In a project that already has them, they appear under **Updated**, and `package.json` is only listed when a script was actually added.
+
+The last line is printed whenever `src/hooks/useSorobanContract.ts` does not exist. Run `nextellar add contracts` to add it. It is a reminder, not an error, and the exit code stays `0`.
+
+### Choose a kind
+
+```bash
+nextellar add-contract ticker --kind counter
+```
+
+```text
+✔ Contract "ticker" added.
+
+Created:
+  contracts/ticker/Cargo.toml
+  contracts/ticker/src/lib.rs
+  contracts/ticker/spec.json
+  contracts/ticker/README.md
+  src/lib/bindings/Ticker.ts
+  src/hooks/useTickerContract.ts
+
+Updated:
+  contracts/Cargo.toml
+  .nextellar/config.json
+
+The generated hook needs useSorobanContract. Run: nextellar add contracts
+```
+
+### Preview with `--dry-run`
+
+```bash
+nextellar add-contract my_token --dry-run
+```
+
+```text
+[dry-run] Simulating addition of contract "my_token". No files written.
+
+Files that would be created:
+  contracts/my_token/Cargo.toml
+  contracts/my_token/src/lib.rs
+  contracts/my_token/spec.json
+  contracts/my_token/README.md
+  src/lib/bindings/MyToken.ts
+  src/hooks/useMyTokenContract.ts
+  contracts/Cargo.toml
+  .nextellar/config.json
+
+The generated hook needs useSorobanContract. Run: nextellar add contracts
+```
+
+With `--dry-run`:
+
+- The same validation and duplicate checks run, so a bad name or an existing contract still fails with exit code `1`.
+- Nothing is written, no audit event is recorded, and the exit code is `0` on success.
+- The list always includes `contracts/Cargo.toml` and `.nextellar/config.json` as files that would be created or updated, and never lists `package.json`, even though a real run may add scripts to it.
+
+## Generated files
+
+For `add-contract my_token`:
+
+| Path                              | Purpose                                                                                                                                                  |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `contracts/my_token/Cargo.toml`   | The crate manifest. It depends on `soroban-sdk` `22.0.0`.                                                                                                |
+| `contracts/my_token/src/lib.rs`   | The contract source, with a unit test, for the chosen kind.                                                                                              |
+| `contracts/my_token/spec.json`    | A JSON description of the contract's functions, inputs and outputs. The README the command generates lists it as the contract's interface specification. |
+| `contracts/my_token/README.md`    | Build and test instructions for the contract.                                                                                                            |
+| `src/lib/bindings/MyToken.ts`     | A typed `MyTokenClient` class that wraps `useSorobanContract`.                                                                                           |
+| `src/hooks/useMyTokenContract.ts` | A hook that returns everything `useSorobanContract` returns plus a `client`.                                                                             |
+| `contracts/Cargo.toml`            | The workspace manifest. Created with `resolver = "2"` and optimized release profiles if missing, otherwise `my_token` is appended to `members`.          |
+| `.nextellar/config.json`          | Created if missing, otherwise the contract is appended to its `contracts` array.                                                                         |
+| `package.json`                    | Gets `contracts:build` and `contracts:test` scripts if they are missing. Existing scripts are never overwritten.                                         |
+
+The config entry for each contract records its `name`, `path`, `bindings`, `hook`, `docs`, `template` (the kind) and `addedAt`:
+
+```json
+{
+  "name": "my_token",
+  "path": "contracts/my_token",
+  "bindings": "src/lib/bindings/MyToken.ts",
+  "hook": "src/hooks/useMyTokenContract.ts",
+  "docs": "contracts/my_token/README.md",
+  "template": "hello",
+  "addedAt": "2026-12-17T19:24:12.184Z"
+}
+```
+
+A newly created `.nextellar/config.json` also carries `schemaVersion: 1`, `nextellarVersion`, `template` and `createdAt`. A real run also records an `add-contract` audit event through the CLI's audit log. `--dry-run` does not.
+
+The scripts added to `package.json`:
+
+```json
+{
+  "scripts": {
+    "contracts:build": "cd contracts && stellar contract build",
+    "contracts:test": "cd contracts && cargo test"
+  }
+}
+```
+
+### The generated hook
+
+```tsx
+import { useMyTokenContract } from '@/hooks/useMyTokenContract';
+
+const { client } = useMyTokenContract();
+```
+
+The hook resolves the contract ID in this order:
+
+1. `options.contractId`
+2. `NEXT_PUBLIC_<NAME_IN_UPPERCASE>_CONTRACT_ID`, for example `NEXT_PUBLIC_MY_TOKEN_CONTRACT_ID`
+3. The placeholder `C_REPLACE_WITH_YOUR_CONTRACT_ID`
+
+Set the environment variable after you deploy the contract. All other options are passed to `useSorobanContract` unchanged.
+
+## Failure cases and exit behavior
+
+Every failure prints one line to stderr beginning with `❌` and exits with code `1`. Nothing is written when validation fails. A successful run, including `--dry-run`, exits with `0`.
+
+| Cause                                                                                     | Message                                                                                                                                                          |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Name is not snake_case                                                                    | `Invalid contract name "MyToken": must start with a lowercase letter and contain only lowercase letters, digits, and underscores (snake_case, e.g. "my_token").` |
+| Name is a Rust keyword                                                                    | `Invalid contract name "fn": "fn" is a reserved Rust keyword.`                                                                                                   |
+| Unknown `--kind`                                                                          | `Unknown contract template "token". Available templates: hello, counter.`                                                                                        |
+| No `package.json` in the current directory                                                | `No package.json found in the current directory. Run this from your Nextellar project root.`                                                                     |
+| JavaScript project                                                                        | `add-contract currently supports TypeScript projects only; this looks like a JavaScript project.`                                                                |
+| `contracts/<name>` already exists                                                         | `Contract directory "contracts/my_token" already exists.`                                                                                                        |
+| Already a member of the workspace                                                         | `Contract "my_token" is already registered in contracts/Cargo.toml.`                                                                                             |
+| Already listed in `.nextellar/config.json`                                                | `Contract "my_token" is already registered in .nextellar/config.json.`                                                                                           |
+| Bindings file already exists                                                              | `Bindings file "src/lib/bindings/MyToken.ts" already exists.`                                                                                                    |
+| Hook file already exists                                                                  | `Hook file "src/hooks/useMyTokenContract.ts" already exists.`                                                                                                    |
+| Unexpected error while writing, such as a permissions problem or `contracts` being a file | `Add contract failed: ENOTDIR: not a directory, mkdir '…/contracts/boom/src'`                                                                                    |
+
+`add-contract` never overwrites. There is no `--force`; to regenerate a contract, delete its directory, bindings, hook and its entries in `contracts/Cargo.toml` and `.nextellar/config.json`, then run the command again.
+
+The bindings and hook checks run before anything is written, so a collision with files you created by hand fails cleanly instead of overwriting them.
+
+### `--verbose` and `--debug` currently have no effect
+
+`--verbose` is meant to print a `[verbose] diagnostic details:` block (the stack trace, plus any captured `stderr`, `stdout` and exit code) after the normal error message when the command throws an unexpected error. At the pinned nextellar commit it has no visible effect on `add-contract`:
+
+```bash
+nextellar add-contract boom --verbose
+```
+
+```text
+❌ Add contract failed: ENOTDIR: not a directory, mkdir '/path/to/project/contracts/boom/src'
+```
+
+The output is the same with and without the flag. The root `nextellar` program defines its own `--verbose` and `--debug` options, and Commander assigns the flag to the root program instead of to the `add-contract` subcommand, so the diagnostics switch is never turned on. Validation failures (invalid name, duplicates, missing `package.json`) never print diagnostics even when the switch works, because they are reported as ordinary failures and not as thrown errors.
+
+To see more detail today, rely on the error message itself, which includes the underlying system error code.
+
+## After scaffolding
+
+1. Build and test the contract with `npm run contracts:build` and `npm run contracts:test`. These need the Rust toolchain and the [Stellar CLI](https://developers.stellar.org/docs/tools/cli).
+2. Deploy the contract, then set `NEXT_PUBLIC_<NAME>_CONTRACT_ID` in your environment file.
+3. If the final message told you `useSorobanContract` is missing, run `nextellar add contracts`.
+4. Use `useMyTokenContract()` in your components.
+
+## Related pages
+
+- [CLI commands](/docs/cli/commands)
+- [useSorobanContract](/docs/hooks/use-soroban-contract)
+- [Exit codes & CI integration](/docs/cli/exit-codes-and-ci)
+- [Configuration](/docs/cli/configuration)
