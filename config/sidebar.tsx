@@ -535,6 +535,18 @@ export const sidebarNav: SidebarSection[] = [
         title: 'WalletConnectButton',
         href: '/docs/components/connect-wallet-button',
       },
+      {
+        title: 'NetworkMismatchBanner & NetworkStatusIndicator',
+        href: '/docs/components/network-status',
+      },
+      {
+        title: 'Sep24InteractiveFrame',
+        href: '/docs/components/sep24-interactive-frame',
+      },
+      {
+        title: 'LoadingBoundary & EmptyState',
+        href: '/docs/components/loading-and-empty-states',
+      },
     ],
   },
 ];
