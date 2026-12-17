@@ -1,0 +1,65 @@
+---
+title: nextellar init
+description: Interactively reconfigure Stellar network and wallet adapter settings in an existing project's .nextellar/config.json
+date: 2026-12-17
+---
+
+# nextellar init
+
+Use `nextellar init` to revisit and update the network and wallet adapter settings in an existing project's `.nextellar/config.json` without re-scaffolding template files or reinstalling dependencies.
+
+## Synopsis
+
+```bash
+nextellar init [options]
+```
+
+## Options
+
+| Flag             | Default | Description                                                                                                                    |
+| ---------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `-d, --defaults` | `false` | Skip interactive prompts and apply defaults (Testnet URLs and `["freighter"]` if not already set in `.nextellar/config.json`). |
+
+## Interactive Prompts
+
+When run without `--defaults` inside a Nextellar project root:
+
+1. **Stellar network**: Choose `Testnet` (`https://horizon-testnet.stellar.org`, `https://soroban-testnet.stellar.org`), `Mainnet` (`https://horizon.stellar.org`, `https://soroban.stellar.org`), or `Custom URLs` (validated as HTTP/HTTPS URLs). Initial selection reflects the existing `horizonUrl` in `.nextellar/config.json`.
+2. **Wallet adapters**: Multi-select from `freighter`, `albedo`, `lobstr`, `xbull`, `hana`, `ledger` (default template), and `walletconnect` (default template). If none are selected, defaults to `["freighter"]`.
+
+## Non-Interactive (`--defaults`) Example & Output
+
+```bash
+nextellar init --defaults
+```
+
+Example output:
+
+```text
+✔️  Updated /path/to/my-app/.nextellar/config.json
+```
+
+Updated `.nextellar/config.json`:
+
+```json
+{
+  "schemaVersion": 1,
+  "horizonUrl": "https://horizon-testnet.stellar.org",
+  "sorobanUrl": "https://soroban-testnet.stellar.org",
+  "wallets": ["freighter"]
+}
+```
+
+If `.nextellar/config.json` already contains `horizonUrl`, `sorobanUrl`, or a non-empty `wallets` array, `--defaults` preserves those existing values instead of overwriting them.
+
+## Failure Cases & Exit Behavior
+
+- **Missing `.nextellar/config.json`**: Throws `Not a Nextellar project: missing .nextellar/config.json`, prints `Failed to run init: ...`, and exits with code `1`.
+- **Invalid existing config**: If `schemaVersion` is present in `.nextellar/config.json` and `validateProjectConfig` fails, the command prints the error and exits with code `1`.
+- **User cancellation (`Ctrl+C` / Esc)**: Prints `Cancelled`, leaves `.nextellar/config.json` untouched, and exits with code `0`.
+
+## Related pages
+
+- [CLI overview](/docs/cli/overview)
+- [CLI commands](/docs/cli/commands)
+- [Configuration](/docs/cli/configuration)
