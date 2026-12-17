@@ -28,11 +28,11 @@ The global `--help` (`-h`) and `--version` (`-v`) options are also available.
 
 Generate a TypeScript project (default).
 
-````bash
+```bash
 nextellar my-app --typescript
 ## or
 nextellar my-app -t
-````
+```
 
 **Default:** `true`
 **Type:** Boolean
@@ -143,10 +143,10 @@ nextellar my-app --skip-install
 
 **After Skipping:**
 
-````bash
+```bash
 cd my-app
 npm install  # or yarn install, pnpm install
-````
+```
 
 ### --package-manager
 
@@ -242,7 +242,7 @@ git remote add origin git@github.com:you/my-app.git
 
 ## Other Scaffold Options
 
-### --template <name>
+### `--template <name>`
 
 Choose one of the three template families. The default is `default`; `--javascript` selects the JavaScript variant of the chosen family.
 
@@ -568,11 +568,11 @@ nextellar deploy --dry-run --size-threshold 20971520
 
 Display CLI version.
 
-````bash
+```bash
 nextellar --version
 ## or
 nextellar -v
-````
+```
 
 **Output:** Version number (e.g., `1.0.4`)
 
