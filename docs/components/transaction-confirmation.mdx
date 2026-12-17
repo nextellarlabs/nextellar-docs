@@ -1,0 +1,87 @@
+---
+title: TransactionConfirmModal & FeeSelector
+description: Accessible transaction review modal and Horizon-backed fee preset radio selector
+date: 2026-12-17
+---
+
+# TransactionConfirmModal & FeeSelector
+
+`TransactionConfirmModal` presents operation summaries and estimated fees before signing, while `FeeSelector` lets users pick `low`, `standard`, or `high` Horizon fee presets.
+
+## Template Availability
+
+| Symbol                    | Source Path                                  | Available Templates |
+| ------------------------- | -------------------------------------------- | ------------------- |
+| `TransactionConfirmModal` | `src/components/TransactionConfirmModal.tsx` | `default`           |
+| `FeeSelector`             | `src/components/FeeSelector.tsx`             | `default`           |
+
+---
+
+## TransactionConfirmModal
+
+### Props (`TransactionConfirmModalProps`)
+
+| Prop         | Type                                 | Default   | Description                                                                     |
+| ------------ | ------------------------------------ | --------- | ------------------------------------------------------------------------------- |
+| `open`       | `boolean`                            | —         | Controls modal visibility.                                                      |
+| `operations` | `TransactionOperationSummary[]`      | —         | List of `{ type, summary, details?: { label, value }[] }` operations to review. |
+| `fee`        | `{ amount: string; asset?: string }` | —         | Estimated fee amount and optional asset label.                                  |
+| `onConfirm`  | `() => void`                         | —         | Invoked when the user confirms signing.                                         |
+| `onCancel`   | `() => void`                         | —         | Invoked on cancel button, backdrop click, or `Escape`.                          |
+| `theme`      | `'light' \| 'dark'`                  | `'light'` | Visual surface theme.                                                           |
+
+### Accessibility
+
+- Uses `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, and `aria-describedby`.
+- Focuses Cancel on open, traps `Tab`/`Shift+Tab` between Cancel and Confirm, closes on `Escape` or backdrop click, and restores focus on close.
+
+---
+
+## FeeSelector
+
+### Props (`FeeSelectorProps`)
+
+| Prop             | Type                              | Default                      | Description                                           |
+| ---------------- | --------------------------------- | ---------------------------- | ----------------------------------------------------- |
+| `id`             | `string`                          | Auto-generated via `useId()` | `id` attribute for the `role="radiogroup"` container. |
+| `selectedPreset` | `FeePresetName`                   | —                            | Active preset (`'low' \| 'standard' \| 'high'`).      |
+| `onPresetChange` | `(preset: FeePresetName) => void` | —                            | Called when a preset radio button is clicked.         |
+| `disabled`       | `boolean`                         | `false`                      | Disables all preset buttons.                          |
+| `className`      | `string`                          | `''`                         | Extra wrapper classes.                                |
+| `horizonUrl`     | `string`                          | `undefined`                  | Optional Horizon URL passed to `useFeeEstimate`.      |
+| `network`        | `'TESTNET' \| 'PUBLIC'`           | `undefined`                  | Optional network passed to `useFeeEstimate`.          |
+
+### Loading & Accessibility
+
+- Renders a `role="radiogroup"` with `role="radio"` and `aria-checked` buttons displaying stroops and estimated XLM cost via `stroopsToXlm`.
+- Buttons are disabled while `useFeeEstimate` is `loading` or when `disabled` is `true`.
+
+## Usage
+
+```tsx
+import { useState } from 'react';
+import TransactionConfirmModal from '@/components/TransactionConfirmModal';
+import { FeeSelector } from '@/components/FeeSelector';
+import type { FeePresetName } from '@/hooks/useFeeEstimate';
+
+export function ReviewFlow() {
+  const [preset, setPreset] = useState<FeePresetName>('standard');
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="space-y-4">
+      <FeeSelector selectedPreset={preset} onPresetChange={setPreset} />
+      <button type="button" onClick={() => setOpen(true)}>
+        Review Transaction
+      </button>
+      <TransactionConfirmModal
+        open={open}
+        operations={[{ type: 'payment', summary: 'Send 10 XLM' }]}
+        fee={{ amount: '0.00001', asset: 'XLM' }}
+        onCancel={() => setOpen(false)}
+        onConfirm={() => setOpen(false)}
+      />
+    </div>
+  );
+}
+```

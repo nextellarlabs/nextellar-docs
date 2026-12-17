@@ -1,0 +1,117 @@
+---
+title: AddressInput, AssetPicker & MemoInput
+description: Validated Stellar address input, trustline-aware asset selector, and memo input components
+date: 2026-12-17
+---
+
+# AddressInput, AssetPicker & MemoInput
+
+Form primitives shipped in the `default` template for entering Stellar addresses, selecting assets from wallet trustlines, and configuring transaction memos.
+
+## Template Availability
+
+| Symbol                                                              | Source Path                       | Available Templates |
+| ------------------------------------------------------------------- | --------------------------------- | ------------------- |
+| `AddressInput`, `validateStellarAddress`, `normalizeStellarAddress` | `src/components/AddressInput.tsx` | `default`           |
+| `AssetPicker`                                                       | `src/components/AssetPicker.tsx`  | `default`           |
+| `MemoInput`                                                         | `src/components/MemoInput.tsx`    | `default`           |
+
+---
+
+## AddressInput
+
+Validates `G...` (classic account), `M...` (muxed account), and `C...` (Soroban contract) addresses using `@stellar/stellar-sdk` `StrKey` CRC16 checksum verification, normalizing lowercase/padded inputs to canonical uppercase.
+
+### Props (`AddressInputProps`)
+
+| Prop               | Type                                                                     | Default                              | Description                                                         |
+| ------------------ | ------------------------------------------------------------------------ | ------------------------------------ | ------------------------------------------------------------------- |
+| `value`            | `string`                                                                 | `undefined`                          | Controlled input value. Omit for uncontrolled mode.                 |
+| `defaultValue`     | `string`                                                                 | `''`                                 | Initial value in uncontrolled mode.                                 |
+| `onChange`         | `(normalizedValue: string, validation: AddressValidationResult) => void` | `undefined`                          | Called with normalized address and full `StrKey` validation result. |
+| `onValidityChange` | `(isValid: boolean, validation: AddressValidationResult) => void`        | `undefined`                          | Called whenever validity changes.                                   |
+| `allowedTypes`     | `ReadonlyArray<'G' \| 'M' \| 'C'>`                                       | `['G', 'M', 'C']`                    | Permitted Stellar StrKey prefixes.                                  |
+| `required`         | `boolean`                                                                | `false`                              | Marks field required and shows an inline error on blur when empty.  |
+| `disabled`         | `boolean`                                                                | `false`                              | Disables the input and action buttons.                              |
+| `readOnly`         | `boolean`                                                                | `false`                              | Makes the input read-only.                                          |
+| `id`               | `string`                                                                 | Auto-generated via `useId()`         | Custom HTML `id` for the `<input>`.                                 |
+| `name`             | `string`                                                                 | `undefined`                          | Form field `name`.                                                  |
+| `label`            | `string`                                                                 | Localized `addressInput.label`       | Custom field label.                                                 |
+| `placeholder`      | `string`                                                                 | Localized `addressInput.placeholder` | Custom input placeholder.                                           |
+| `helperText`       | `string`                                                                 | `undefined`                          | Optional helper text rendered below the input.                      |
+| `showCopyButton`   | `boolean`                                                                | `true`                               | Shows copy-to-clipboard button.                                     |
+| `showPasteButton`  | `boolean`                                                                | `true`                               | Shows paste-from-clipboard button.                                  |
+| `showClearButton`  | `boolean`                                                                | `true`                               | Shows clear button.                                                 |
+| `className`        | `string`                                                                 | `''`                                 | Extra wrapper classes.                                              |
+
+---
+
+## AssetPicker
+
+Controlled searchable selector collecting native `XLM`, `credit_alphanum4`/`credit_alphanum12` wallet trustlines from `balances`, and custom `assets`.
+
+### Props (`AssetPickerProps`)
+
+| Prop       | Type                           | Default | Description                                                     |
+| ---------- | ------------------------------ | ------- | --------------------------------------------------------------- |
+| `value`    | `PickerAsset \| null`          | —       | Currently selected asset (`{ code: string; issuer?: string }`). |
+| `onChange` | `(asset: PickerAsset) => void` | —       | Callback invoked when an asset is selected.                     |
+| `balances` | `readonly Trustline[]`         | `[]`    | Connected account balances/trustlines to include in options.    |
+| `assets`   | `readonly PickerAsset[]`       | `[]`    | Additional known assets with `issuer`.                          |
+
+Supports `ArrowDown`/`ArrowUp` keyboard navigation and `scrollIntoView` for the active option.
+
+---
+
+## MemoInput
+
+Selects a Stellar memo type (`none`, `text`, `id`, `hash`, `return`) and validates the memo value via `validateMemo`.
+
+### Props (`MemoInputProps`)
+
+| Prop                | Type                       | Default                      | Description                                                                 |
+| ------------------- | -------------------------- | ---------------------------- | --------------------------------------------------------------------------- |
+| `id`                | `string`                   | Auto-generated via `useId()` | Base ID prefix for select, input, error, and locked elements.               |
+| `memoType`          | `MemoType`                 | —                            | Active memo type (`'none' \| 'text' \| 'id' \| 'hash' \| 'return'`).        |
+| `memoValue`         | `string`                   | —                            | Controlled memo input value.                                                |
+| `onMemoTypeChange`  | `(type: MemoType) => void` | —                            | Called when memo type changes.                                              |
+| `onMemoValueChange` | `(value: string) => void`  | —                            | Called when memo value changes.                                             |
+| `disabled`          | `boolean`                  | `false`                      | Disables memo inputs.                                                       |
+| `readOnly`          | `boolean`                  | `false`                      | Makes memo inputs read-only.                                                |
+| `lockedReason`      | `string`                   | `undefined`                  | Optional explanation shown when memo is locked.                             |
+| `error`             | `string \| null`           | `undefined`                  | External error override; falls back to `validateMemo(memoType, memoValue)`. |
+| `className`         | `string`                   | `''`                         | Extra wrapper classes.                                                      |
+
+## Usage
+
+```tsx
+import { useState } from 'react';
+import AddressInput from '@/components/AddressInput';
+import { AssetPicker, type PickerAsset } from '@/components/AssetPicker';
+import { MemoInput } from '@/components/MemoInput';
+import type { MemoType } from '@/lib/memo';
+
+export function PaymentFields() {
+  const [recipient, setRecipient] = useState('');
+  const [asset, setAsset] = useState<PickerAsset | null>({ code: 'XLM' });
+  const [memoType, setMemoType] = useState<MemoType>('none');
+  const [memoValue, setMemoValue] = useState('');
+
+  return (
+    <div className="space-y-4">
+      <AddressInput
+        value={recipient}
+        onChange={(val) => setRecipient(val)}
+        required
+      />
+      <AssetPicker value={asset} onChange={setAsset} />
+      <MemoInput
+        memoType={memoType}
+        memoValue={memoValue}
+        onMemoTypeChange={setMemoType}
+        onMemoValueChange={setMemoValue}
+      />
+    </div>
+  );
+}
+```

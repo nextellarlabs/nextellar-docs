@@ -525,6 +525,22 @@ export const sidebarNav: SidebarSection[] = [
         title: 'WalletConnectButton',
         href: '/docs/components/connect-wallet-button',
       },
+      {
+        title: 'AccountSwitcher & DisconnectConfirmDialog',
+        href: '/docs/components/account-management',
+      },
+      {
+        title: 'AddressInput, AssetPicker & MemoInput',
+        href: '/docs/components/stellar-inputs',
+      },
+      {
+        title: 'TransactionConfirmModal & FeeSelector',
+        href: '/docs/components/transaction-confirmation',
+      },
+      {
+        title: 'ToastProvider',
+        href: '/docs/components/toast-provider',
+      },
     ],
   },
 ];
