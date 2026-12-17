@@ -1,0 +1,99 @@
+---
+title: AccountSwitcher & DisconnectConfirmDialog
+description: Multi-account wallet switcher dropdown and accessible disconnect confirmation alertdialog
+date: 2026-12-17
+---
+
+# AccountSwitcher & DisconnectConfirmDialog
+
+Nextellar provides `AccountSwitcher` for switching between connected Stellar accounts and `DisconnectConfirmDialog` for confirming wallet disconnection before clearing session state.
+
+## Template Availability
+
+| Symbol                    | Source Path                                  | Available Templates                                    |
+| ------------------------- | -------------------------------------------- | ------------------------------------------------------ |
+| `AccountSwitcher`         | `src/components/AccountSwitcher.tsx`         | `default`, `full`, `js-full`, `js-template`, `minimal` |
+| `DisconnectConfirmDialog` | `src/components/DisconnectConfirmDialog.tsx` | `default`                                              |
+
+---
+
+## AccountSwitcher
+
+Displays a dropdown menu of connected accounts from `WalletProvider` and switches the active account via `switchAccount(address)`.
+
+### Props
+
+`AccountSwitcher` accepts **no props** (default export). It reads `connected`, `accounts`, `currentAccountIndex`, `switchAccount`, and `publicKey` from `useWallet()`.
+
+### States & Accessibility
+
+- **Hidden (`null`)**: Rendered when `connected` is `false` or `accounts.length === 0`.
+- **Keyboard & Focus Trap**: When open, `Tab`/`Shift+Tab` cycle inside the menu, `Escape` closes the menu and restores focus to the trigger button, and clicking outside dismisses the menu.
+
+### Usage
+
+```tsx
+import AccountSwitcher from '@/components/AccountSwitcher';
+
+export function WalletBar() {
+  return (
+    <div className="flex items-center gap-3">
+      <AccountSwitcher />
+    </div>
+  );
+}
+```
+
+---
+
+## DisconnectConfirmDialog
+
+An accessible `role="alertdialog"` confirmation modal shown before disconnecting a wallet.
+
+### Props (`DisconnectConfirmDialogProps`)
+
+| Prop         | Type                               | Default                             | Description                                                                   |
+| ------------ | ---------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------- |
+| `open`       | `boolean`                          | —                                   | Controls whether the dialog is rendered.                                      |
+| `walletName` | `string`                           | `'wallet'`                          | Wallet name interpolated into the default title (`Disconnect <walletName>?`). |
+| `onConfirm`  | `() => void`                       | —                                   | Callback invoked when the user confirms disconnection.                        |
+| `onCancel`   | `() => void`                       | —                                   | Callback invoked on cancel button click or `Escape`.                          |
+| `theme`      | `'light' \| 'dark'`                | `'light'`                           | Visual surface theme.                                                         |
+| `labels`     | `Partial<DisconnectConfirmLabels>` | `DEFAULT_DISCONNECT_CONFIRM_LABELS` | Overrides for `title(walletName)`, `body`, `confirm`, and `cancel`.           |
+
+### Accessibility
+
+- Uses `role="alertdialog"`, `aria-modal="true"`, `aria-labelledby`, and `aria-describedby`.
+- Focuses the **Cancel** button first on open so accidental `Enter` presses preserve the session, traps `Tab` between Cancel and Confirm, and restores focus to the previously focused element on close.
+
+### Usage
+
+```tsx
+import { useState } from 'react';
+import DisconnectConfirmDialog from '@/components/DisconnectConfirmDialog';
+
+export function DisconnectButton({
+  onDisconnect,
+}: {
+  onDisconnect: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Disconnect
+      </button>
+      <DisconnectConfirmDialog
+        open={open}
+        walletName="Freighter"
+        onCancel={() => setOpen(false)}
+        onConfirm={() => {
+          setOpen(false);
+          onDisconnect();
+        }}
+      />
+    </>
+  );
+}
+```

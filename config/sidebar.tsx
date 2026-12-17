@@ -527,16 +527,20 @@ export const sidebarNav: SidebarSection[] = [
         href: '/docs/components/connect-wallet-button',
       },
       {
-        title: 'NetworkMismatchBanner & NetworkStatusIndicator',
-        href: '/docs/components/network-status',
+        title: 'AccountSwitcher & DisconnectConfirmDialog',
+        href: '/docs/components/account-management',
       },
       {
-        title: 'Sep24InteractiveFrame',
-        href: '/docs/components/sep24-interactive-frame',
+        title: 'AddressInput, AssetPicker & MemoInput',
+        href: '/docs/components/stellar-inputs',
       },
       {
-        title: 'LoadingBoundary & EmptyState',
-        href: '/docs/components/loading-and-empty-states',
+        title: 'TransactionConfirmModal & FeeSelector',
+        href: '/docs/components/transaction-confirmation',
+      },
+      {
+        title: 'ToastProvider',
+        href: '/docs/components/toast-provider',
       },
     ],
   },
