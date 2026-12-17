@@ -1,0 +1,97 @@
+---
+title: Preview templates without scaffolding
+description: Use nextellar templates to print each template's description and file tree, or machine-readable JSON, without creating a project.
+date: 2026-12-18
+---
+
+# Preview templates without scaffolding
+
+`nextellar templates` prints each template's description and file tree so you can compare starters before running `npx nextellar my-app`. It writes nothing to disk and needs no network access beyond the installed CLI.
+
+This page was checked against `nextellarlabs/nextellar` at commit `3900007ec81e258dc3516e2cbd493f9383d47456`, built from source and run locally. Releases older than that commit may not accept the `[name]` argument.
+
+## Usage
+
+```bash
+nextellar templates [name] [--json]
+```
+
+| Argument / flag | Default | Description |
+| --- | --- | --- |
+| `[name]` | all templates | Preview only this template. One of `default`, `minimal`, `defi`, `full`. |
+| `--json` | off | Print the preview data as JSON instead of the formatted tree. |
+| `-h, --help` | | Show help. |
+
+The template is a positional argument, not `--template`. The root command already defines `--template` for scaffolding, and a subcommand would never receive it.
+
+## What is shown
+
+For each template the command shows one entry per language variant that exists: TypeScript first, then JavaScript. All four built-in templates currently have both variants.
+
+The tree skips `node_modules`, `.git`, `.next`, `.turbo`, `dist`, `coverage` and any name starting with a dot. Directories are listed first, then files, alphabetically. Depth is capped at 4 levels below the template root.
+
+## Example
+
+```bash
+nextellar templates minimal
+```
+
+```text
+minimal (typescript)
+bare starter: wallet connection only, no extra UI
+
+├── public/
+│   ├── dark-mode-bg.svg
+│   ├── dark-mode-logo.svg
+│   ├── darkmodeui.svg
+│   ├── deploy.svg
+│   ├── example.svg
+│   ├── file.svg
+│   ├── globe.svg
+│   ├── library.svg
+│   ├── light-mode-logo.svg
+…
+```
+
+The output is truncated here; the real command prints the whole tree, then a blank line and the `minimal (javascript)` entry.
+
+## JSON output
+
+```bash
+nextellar templates default --json
+```
+
+Prints a JSON array. Each element has:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `name` | string | Template name. |
+| `description` | string | One-line description. |
+| `language` | `"typescript"` or `"javascript"` | Variant. |
+| `dir` | string | Absolute path of the template directory on the machine running the command. |
+| `tree` | string[] | Rendered tree lines (without terminal colors when stdout is not a color terminal). |
+
+Running `nextellar templates --json` with no name returns eight entries: `default`, `minimal`, `defi` and `full`, each in `typescript` and `javascript`.
+
+## Failure cases and exit codes
+
+| Situation | Output | Exit code |
+| --- | --- | --- |
+| Success, including `--json` | Preview on stdout | `0` |
+| Unknown template name | `Unknown template "nope". Available templates: default, minimal, defi, full.` on stderr | `1` |
+| Unexpected error | `Failed to preview templates: <message>` | `1` |
+
+```bash
+nextellar templates nope
+echo $?
+```
+
+```text
+Unknown template "nope". Available templates: default, minimal, defi, full.
+1
+```
+
+## Notes
+
+- The `full` template reuses the `default` directory plus overlay files, so its preview tree is the base tree and may not show every overlay file.
+- To scaffold a template, see [Scaffolding Templates](/docs/cli/templates). To compare them side by side, see [Template Comparison](/docs/cli/template-comparison).
