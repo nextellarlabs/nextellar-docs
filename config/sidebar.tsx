@@ -96,6 +96,7 @@ export const sidebarNav: SidebarSection[] = [
       },
       { title: 'JavaScript DeFi Template', href: '/docs/cli/js-defi' },
       { title: 'Clean Build Artifacts', href: '/docs/cli/clean' },
+      { title: 'Add Contract', href: '/docs/cli/add-contract' },
       {
         title: 'Environment Variables Reference',
         href: '/docs/cli/env-vars-reference',
@@ -370,6 +371,12 @@ export const sidebarNav: SidebarSection[] = [
         href: '/docs/hooks/use-transaction-history',
       },
       { title: 'useTrustlines', href: '/docs/hooks/use-trustlines' },
+      { title: 'useStellarAccount', href: '/docs/hooks/use-stellar-account' },
+      { title: 'useSignerAccount', href: '/docs/hooks/use-signer-account' },
+      {
+        title: 'useSponsoredReserves',
+        href: '/docs/hooks/use-sponsored-reserves',
+      },
       {
         title: 'useClaimableBalances',
         href: '/docs/hooks/use-claimable-balances',
