@@ -72,11 +72,20 @@ export const sidebarNav: SidebarSection[] = [
     defaultOpen: true,
     pages: [
       { title: 'Overview', href: '/docs/cli/overview' },
-      { title: 'Init Configuration', href: '/docs/cli/init' },
+      { title: 'Config Command', href: '/docs/cli/config' },
       { title: 'Commands', href: '/docs/cli/commands' },
       { title: 'CLI Reference', href: '/docs/cli/reference' },
       { title: 'Cheat Sheet', href: '/docs/cli/cheat-sheet' },
       { title: 'Flags & Options', href: '/docs/cli/flags' },
+      {
+        title: 'Dev Container (--with-devcontainer)',
+        href: '/docs/cli/devcontainer',
+      },
+      { title: 'PWA Overlay (--with-pwa)', href: '/docs/cli/pwa' },
+      {
+        title: 'Monorepo Workspaces (--workspace)',
+        href: '/docs/cli/workspace',
+      },
       { title: 'Scaffolding Templates', href: '/docs/cli/templates' },
       { title: 'Template Comparison', href: '/docs/cli/template-comparison' },
       { title: 'JavaScript Default Template', href: '/docs/cli/js-template' },

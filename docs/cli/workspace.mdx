@@ -1,0 +1,53 @@
+---
+title: Monorepo Workspaces (--workspace & --workspace-root)
+description: Scaffold a Nextellar app directly inside an existing npm, yarn, pnpm, or bun workspace
+date: 2026-12-17
+---
+
+# Monorepo Workspaces (`--workspace` & `--workspace-root`)
+
+Use `--workspace` or `--workspace-root <dir>` to scaffold a new Nextellar application inside an existing monorepo workspace (including Turborepo).
+
+## Flags & Defaults
+
+| Flag                     | Default     | Description                                                                                           |
+| ------------------------ | ----------- | ----------------------------------------------------------------------------------------------------- |
+| `--workspace`            | `false`     | Detect the nearest npm, yarn, pnpm, or bun workspace root above `process.cwd()` and scaffold into it. |
+| `--workspace-root <dir>` | `undefined` | Explicit path to the workspace root directory. Implies `--workspace`.                                 |
+
+## How Workspace Detection & Wiring Works
+
+1. **Root detection**: Searches upward from `process.cwd()` (or uses `--workspace-root <dir>`) for `pnpm-workspace.yaml` or a `package.json` containing a `workspaces` field. Detects Turborepo when `turbo.json` is present at the root.
+2. **Package manager**: Uses the workspace root's lockfile (`pnpm-lock.yaml`, `yarn.lock`, `bun.lockb`, `bun.lock`, `package-lock.json`) so root installs link the new package cleanly.
+3. **Target placement**: Resolves `<appName>` as a workspace-relative path (or places bare names under `apps/` or `packages/` matching the workspace patterns) and updates `pnpm-workspace.yaml` / `package.json` `workspaces` if needed.
+4. **Lockfile hygiene**: Strips nested lockfiles (`NESTED_LOCKFILES`) from the scaffolded app so the workspace root lockfile remains the single source of truth.
+5. **Contracts wiring**: When combined with `--with-contracts` (`-c`), `wireWorkspaceContracts` links the generated contracts package into the workspace.
+
+## Example & Output
+
+```bash
+cd my-monorepo
+npx nextellar web --defaults --workspace
+```
+
+```text
+✔ Detected pnpm workspace at /path/to/my-monorepo
+✔ Scaffolded apps/web inside workspace
+```
+
+To target a specific workspace root from outside the monorepo:
+
+```bash
+npx nextellar web --defaults --workspace-root /path/to/my-monorepo
+```
+
+## Failure Cases & Exit Behavior
+
+- **No workspace found**: If `--workspace` is passed outside any `package.json` (`workspaces`) or `pnpm-workspace.yaml` tree, or `--workspace-root <dir>` does not point to a valid workspace root, the CLI reports an error and exits with code `1`.
+- **Target exists**: If the resolved workspace app directory already exists without `--force`, scaffolding aborts with exit code `1`.
+
+## Related pages
+
+- [CLI options](/docs/cli/options)
+- [CLI commands](/docs/cli/commands)
+- [Contracts Quick Start](/docs/getting-started/contracts-quick-start)

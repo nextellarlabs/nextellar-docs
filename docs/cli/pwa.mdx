@@ -1,0 +1,59 @@
+---
+title: Progressive Web App (--with-pwa)
+description: Add a web app manifest, icons, offline shell, and service worker registration when scaffolding a project
+date: 2026-12-17
+---
+
+# Progressive Web App (`--with-pwa`)
+
+Pass `--with-pwa` when scaffolding a project to add a web app manifest, icon set, offline fallback page, service worker, and client registration component.
+
+## Flag & Default
+
+| Flag         | Default | Description                                                                                  |
+| ------------ | ------- | -------------------------------------------------------------------------------------------- |
+| `--with-pwa` | `false` | Apply the `pwa-template` overlay and wire `PwaRegistration` into the App Router root layout. |
+
+## Template Availability
+
+`--with-pwa` composes with every Nextellar starter template (`default`, `minimal`, `defi`, `full`, and their JavaScript variants). It emits `PwaRegistration.tsx` for TypeScript projects and `PwaRegistration.jsx` for JavaScript projects.
+
+## Files Created & Modified
+
+| Path                                                | Purpose                                                                                                                                                                                                                |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `public/manifest.webmanifest`                       | Web app manifest customized with `name` (`appName`) and `short_name` (truncated to 12 chars via `toShortName`).                                                                                                        |
+| `public/offline.html`                               | Offline fallback shell served when the network is unavailable.                                                                                                                                                         |
+| `public/sw.js`                                      | Service worker script registered in production builds.                                                                                                                                                                 |
+| `public/icons/apple-touch-icon.png`                 | Apple touch icon referenced in `<head>`.                                                                                                                                                                               |
+| `public/icons/icon-192.png`                         | 192×192 PWA icon.                                                                                                                                                                                                      |
+| `public/icons/icon-512.png`                         | 512×512 PWA icon.                                                                                                                                                                                                      |
+| `public/icons/icon-maskable-512.png`                | 512×512 maskable PWA icon.                                                                                                                                                                                             |
+| `src/components/PwaRegistration.tsx` (`.jsx` in JS) | Client component registering `/sw.js` on `window` `load`.                                                                                                                                                              |
+| `src/app/layout.tsx` (or `.jsx`)                    | Updated with `<link rel="manifest" href="/manifest.webmanifest" />`, `<meta name="theme-color" content="#0b1020" />`, `<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />`, and `<PwaRegistration />`. |
+
+## Production-Only Service Worker Registration
+
+`PwaRegistration` only registers `/sw.js` when `process.env.NODE_ENV === 'production'` and `'serviceWorker' in navigator`. During `next dev`, registration is skipped so the service worker does not intercept hot-reload assets.
+
+## Example & Output
+
+```bash
+npx nextellar my-pwa-app --defaults --with-pwa --skip-install
+```
+
+```text
+    + (pwa overlay)
+✔ Scaffolded my-pwa-app (template: default)
+```
+
+## Failure Cases & Exit Behavior
+
+- If the target directory already exists (without `--force`) or fails project-name validation, scaffolding exits with code `1` before applying the PWA overlay.
+- Layout injection (`injectPwaIntoLayout`) is idempotent: if `PwaRegistration` is already imported in the layout, the layout is left unchanged.
+
+## Related pages
+
+- [CLI options](/docs/cli/options)
+- [Scaffolding templates](/docs/cli/templates)
+- [Project structure](/docs/getting-started/project-structure)
