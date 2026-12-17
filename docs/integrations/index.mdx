@@ -54,6 +54,27 @@ Read the integrations section in this order when you are adding Stellar support 
 </a>
 
 <a
+  href="/docs/integrations/horizon-proxy"
+  className="block p-4 border rounded-lg hover:border-primary no-underline"
+>
+  <h4 className="font-semibold">Horizon Proxy</h4>
+  <span className="text-sm text-muted-foreground block">
+    Route Horizon reads through a same-origin proxy to keep provider keys
+    server-side
+  </span>
+</a>
+
+<a
+  href="/docs/integrations/horizon-rate-limiter"
+  className="block p-4 border rounded-lg hover:border-primary no-underline"
+>
+  <h4 className="font-semibold">Horizon Rate Limiter</h4>
+  <span className="text-sm text-muted-foreground block">
+    Built-in client-side request budgeting, 429 cooldowns, and retry backoff
+  </span>
+</a>
+
+<a
   href="/docs/integrations/soroban"
   className="block p-4 border rounded-lg hover:border-primary no-underline"
 >
@@ -89,7 +110,7 @@ Nextellar integrations are powered by these libraries:
 
 ## Architecture Overview
 
-````text
+```text
 
                   Your Application
 
@@ -106,7 +127,7 @@ WalletConnectButton            useStellarWallet
 
                  Stellar Network
        Horizon API            Soroban RPC
-````
+```
 
 ---
 
@@ -185,5 +206,7 @@ function TokenBalance({ contractId }) {
 - [SDK Overview](/docs/sdk/overview) - Full SDK documentation
 - [Hooks Reference](/docs/hooks) - All 8 production hooks
 - [Components](/docs/components/connect-wallet-button) - UI components
-````
-````
+
+```
+
+```

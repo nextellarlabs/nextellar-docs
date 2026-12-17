@@ -380,6 +380,11 @@ export const sidebarNav: SidebarSection[] = [
       },
       { title: 'WalletConnect', href: '/docs/integrations/walletconnect' },
       { title: 'Stellar Horizon', href: '/docs/integrations/horizon' },
+      { title: 'Horizon Proxy', href: '/docs/integrations/horizon-proxy' },
+      {
+        title: 'Horizon Rate Limiter',
+        href: '/docs/integrations/horizon-rate-limiter',
+      },
       {
         title: 'Soroban (Smart Contracts)',
         href: '/docs/integrations/soroban',

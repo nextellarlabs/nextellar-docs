@@ -8,6 +8,8 @@ date: 2026-06-24
 
 Horizon enforces per-IP request limits on both testnet and mainnet. Hitting those limits returns an HTTP `429 Too Many Requests` response and stalls your app. This guide describes the known limits, how to reduce request volume through batching and caching, and how to recover gracefully when a limit is reached.
 
+> **Default template:** Scaffolded Nextellar apps also include a built-in client-side limiter and `horizonFetch()` wrapper. See [Horizon Rate Limiter](/docs/integrations/horizon-rate-limiter) for the template API and configuration.
+
 ---
 
 ## Known limits
