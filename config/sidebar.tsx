@@ -72,6 +72,7 @@ export const sidebarNav: SidebarSection[] = [
     defaultOpen: true,
     pages: [
       { title: 'Overview', href: '/docs/cli/overview' },
+      { title: 'Init Configuration', href: '/docs/cli/init' },
       { title: 'Commands', href: '/docs/cli/commands' },
       { title: 'CLI Reference', href: '/docs/cli/reference' },
       { title: 'Cheat Sheet', href: '/docs/cli/cheat-sheet' },
@@ -524,6 +525,18 @@ export const sidebarNav: SidebarSection[] = [
       {
         title: 'WalletConnectButton',
         href: '/docs/components/connect-wallet-button',
+      },
+      {
+        title: 'NetworkMismatchBanner & NetworkStatusIndicator',
+        href: '/docs/components/network-status',
+      },
+      {
+        title: 'Sep24InteractiveFrame',
+        href: '/docs/components/sep24-interactive-frame',
+      },
+      {
+        title: 'LoadingBoundary & EmptyState',
+        href: '/docs/components/loading-and-empty-states',
       },
     ],
   },
