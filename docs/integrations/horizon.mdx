@@ -62,7 +62,7 @@ npx nextellar doctor --horizon-url https://horizon.example.com
 Use the Horizon server's base URL without an endpoint suffix such as
 `/accounts`. If the server requires authentication headers, route requests
 through a server-side proxy rather than exposing credentials in a
-`NEXT_PUBLIC_` variable.
+`NEXT_PUBLIC_` variable. For the default template's same-origin proxy option, see [Horizon Proxy](/docs/integrations/horizon-proxy).
 
 ### Hooks That Use Horizon
 
@@ -226,6 +226,8 @@ Stellar's public Horizon servers have rate limits. For production:
 1. **Use polling sparingly** - Set `pollIntervalMs` to 10+ seconds
 2. **Consider self-hosting** - Run your own Horizon instance
 3. **Use caching** - Implement client-side caching
+
+The default template also ships a client-side limiter and retry wrapper. See [Horizon Rate Limiter](/docs/integrations/horizon-rate-limiter).
 
 ```tsx
 const { balances } = useStellarBalances(publicKey, {
