@@ -1,0 +1,262 @@
+---
+title: useCreateClaimableBalance
+description: Build, sign and submit Stellar createClaimableBalance transactions with multiple claimants and composable predicates
+date: 2026-12-17
+---
+
+# useCreateClaimableBalance
+
+The `useCreateClaimableBalance` hook creates Stellar [claimable balances](/docs/guides/claimable-balances). It validates the input, builds an unsigned `createClaimableBalance` transaction for wallet signing, and submits the signed XDR to Horizon. A secret-key path is included for local testing only.
+
+<Note>
+  **Ships in:** default
+  <br />
+  Source: `src/hooks/useCreateClaimableBalance.ts`
+</Note>
+
+## Features
+
+- **Multiple claimants**: up to 10 claimants per balance, each with its own predicate.
+- **Composable predicates**: `unconditional`, `absBefore`, `relBefore`, `not`, `and` and `or`, nested to any depth.
+- **XLM or issued assets**: `'XLM'` or `{ code, issuer }`.
+- **Validation before network calls**: addresses, asset, amount (up to 7 decimals), claimants, predicates and memo are checked before the source account is loaded.
+- **Decoded failures**: when a submit fails, Horizon result codes are turned into a readable reason.
+- **Auto-consume config**: `horizonUrl` falls back to `WalletProvider`.
+
+## Basic Usage
+
+```tsx
+'use client';
+
+import { useState } from 'react';
+import { useWallet } from '@/contexts';
+import { signTransaction } from '@/lib/stellar-wallet-kit';
+import { useCreateClaimableBalance } from '@/hooks/useCreateClaimableBalance';
+
+export default function SendClaimable({ recipient }: { recipient: string }) {
+  const { publicKey } = useWallet();
+  const { loading, error, buildCreateClaimableBalanceXDR, submitSignedXDR } =
+    useCreateClaimableBalance({ network: 'TESTNET' });
+  const [txHash, setTxHash] = useState<string | null>(null);
+
+  const send = async () => {
+    if (!publicKey) return;
+    try {
+      // 1. Build an unsigned transaction: 10 XLM that the recipient can claim
+      //    within 7 days, and that the sender can reclaim after that.
+      const sevenDays = 7 * 24 * 60 * 60;
+      const xdr = await buildCreateClaimableBalanceXDR({
+        source: publicKey,
+        asset: 'XLM',
+        amount: '10',
+        claimants: [
+          { destination: recipient, predicate: { type: 'relBefore', seconds: sevenDays } },
+          {
+            destination: publicKey,
+            predicate: { type: 'not', predicate: { type: 'relBefore', seconds: sevenDays } },
+          },
+        ],
+        memo: 'Gift',
+      });
+
+      // 2. Sign with the connected wallet.
+      const signedXdr = await signTransaction({ unsignedTransaction: xdr, address: publicKey });
+
+      // 3. Submit. This never throws; check `success`.
+      const result = await submitSignedXDR(signedXdr);
+      if (result.success) setTxHash(result.txHash ?? null);
+    } catch {
+      // Validation and build errors throw; `error` holds the message.
+    }
+  };
+
+  return (
+    <div>
+      <button onClick={send} disabled={loading || !publicKey}>
+        {loading ? 'Working…' : 'Send 10 XLM as a claimable balance'}
+      </button>
+      {error && <p role="alert">{error.message}</p>}
+      {txHash && <p>Created in {txHash}</p>}
+    </div>
+  );
+}
+```
+
+Step 2 uses the same wallet-kit signer that the template's claim hooks use. Any wallet that returns a signed base64 XDR works.
+
+## API Reference
+
+### Signature
+
+```typescript
+useCreateClaimableBalance(
+  options?: UseCreateClaimableBalanceOptions,
+): UseCreateClaimableBalanceReturn
+```
+
+### Options
+
+```typescript
+interface UseCreateClaimableBalanceOptions {
+  horizonUrl?: string;
+  network?: 'TESTNET' | 'PUBLIC';
+}
+```
+
+| Option       | Type                    | Default                                                        | Description                                            |
+| ------------ | ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------ |
+| `horizonUrl` | `string`                | `WalletProvider` config, then `https://horizon-testnet.stellar.org` | Horizon server used to load the source account and submit |
+| `network`    | `'TESTNET' \| 'PUBLIC'` | `'TESTNET'`                                                    | Network passphrase used to build and parse transactions |
+
+`horizonUrl` falls back to `WalletProvider`. `network` does **not**: it defaults to `'TESTNET'` unless you pass it. Pass `network: 'PUBLIC'` together with a mainnet `horizonUrl` for mainnet.
+
+### Return Value
+
+```typescript
+interface UseCreateClaimableBalanceReturn {
+  loading: boolean;
+  error: Error | null;
+  buildCreateClaimableBalanceXDR: (params: CreateClaimableBalanceParams) => Promise<string>;
+  submitSignedXDR: (signedXdrBase64: string) => Promise<CreateClaimableBalanceResult>;
+  signAndSubmitWithSecret: (
+    params: CreateClaimableBalanceParams & { secret: string },
+  ) => Promise<CreateClaimableBalanceResult>;
+  reset: () => void;
+}
+```
+
+| Field                            | Description                                                                                                  |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `loading`                        | `true` while building or submitting.                                                                         |
+| `error`                          | Last error, or `null`.                                                                                       |
+| `buildCreateClaimableBalanceXDR` | Validates `params`, loads the source account and returns an unsigned transaction XDR (30-second timeout). **Throws** on failure. |
+| `submitSignedXDR`                | Submits a signed XDR. **Never throws**: returns a result with `success: false` instead.                     |
+| `signAndSubmitWithSecret`        | Builds, signs with a secret key and submits. **Development only**: never handle real secret keys in a browser. |
+| `reset`                          | Clears `error`.                                                                                              |
+
+### Parameters for building
+
+```typescript
+interface CreateClaimableBalanceParams {
+  source: string;                 // account that funds the balance
+  asset?: ClaimableBalanceAsset;  // default 'XLM'
+  amount: string;                 // e.g. '10' or '0.0000001'
+  claimants: ClaimantInput[];     // 1 to 10, no duplicate destinations
+  memo?: string;                  // text memo, max 28 characters
+  fee?: number | string;          // in stroops, default BASE_FEE
+}
+
+type ClaimableBalanceAsset = 'XLM' | { code: string; issuer: string };
+
+interface ClaimantInput {
+  destination: string;
+  predicate?: ClaimPredicate;     // default: unconditional
+}
+
+type ClaimPredicate =
+  | { type: 'unconditional' }
+  | { type: 'absBefore'; timestamp: number | string | Date } // epoch seconds or Date
+  | { type: 'relBefore'; seconds: number | string }          // seconds after creation
+  | { type: 'not'; predicate: ClaimPredicate }
+  | { type: 'and'; left: ClaimPredicate; right: ClaimPredicate }
+  | { type: 'or'; left: ClaimPredicate; right: ClaimPredicate };
+```
+
+### Submit result
+
+```typescript
+interface CreateClaimableBalanceResult {
+  success: boolean;
+  txHash?: string;
+  raw?: unknown;  // Horizon response, or error body on failure
+  error?: string;
+  resultCodes?: { transaction?: string; operations?: string[] };
+}
+```
+
+### `buildClaimPredicate`
+
+```typescript
+buildClaimPredicate(predicate?: ClaimPredicate): xdr.ClaimPredicate
+```
+
+Exported helper that turns a `ClaimPredicate` into the SDK's `xdr.ClaimPredicate`. Use it if you build `Claimant`s yourself. If `predicate` is omitted, it returns an unconditional predicate.
+
+## Errors
+
+### Validation (thrown by `buildCreateClaimableBalanceXDR`, before any network call)
+
+| Message                                                                                          | Cause                                              |
+| ------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| `Invalid source address: must be a valid Stellar public key`                                     | `source` is not a `G…` address                     |
+| `Invalid asset code: must be 1-12 alphanumeric characters`                                       | Bad `asset.code`                                   |
+| `Invalid asset issuer: must be a valid Stellar public key`                                       | Bad `asset.issuer`                                 |
+| `Invalid amount: must be a positive number with up to 7 decimal places within Stellar limits`    | Zero, negative, too many decimals, or too large    |
+| `At least one claimant is required`                                                              | Empty `claimants`                                  |
+| `Cannot specify more than 10 claimants`                                                          | More than 10 claimants                             |
+| `Invalid claimant address at index <i>: must be a valid Stellar public key`                      | Bad claimant `destination`                         |
+| `Duplicate claimant address: <address>`                                                          | The same destination appears twice                 |
+| `Invalid absBefore timestamp: …` / `Invalid relBefore seconds: …`                                | Negative, non-integer or unparseable time value    |
+| `Memo text cannot exceed 28 characters`                                                          | `memo` is too long                                 |
+
+### Horizon (thrown by `buildCreateClaimableBalanceXDR`)
+
+| Message                                                   | Cause                                   |
+| --------------------------------------------------------- | --------------------------------------- |
+| `Account <source> not found. Account may need funding.`   | Source account does not exist (404)     |
+| `Invalid request: <message>`                              | Other 4xx                               |
+| `Horizon server error: <message>`                         | 5xx                                     |
+| `Horizon server not initialized` / `Invalid Horizon URL: <url>` | Bad `horizonUrl`                  |
+
+### Submission (returned by `submitSignedXDR`)
+
+`success` is `false` and `error` holds one of:
+
+- A readable reason decoded from Horizon's `result_codes` (also returned in `resultCodes`), for example when the source is underfunded or a trustline is missing.
+- `Invalid signed transaction XDR. The wallet may have returned a corrupted response.`: the XDR is empty, too short or not base64.
+- `Invalid transaction format or content` for a 400 without result codes, or `Horizon server error during submission` for a 5xx.
+
+`signAndSubmitWithSecret` also returns `Invalid secret key format` or `Secret key does not match source address` without contacting Horizon. It returns build errors as `{ success: false, error }` rather than throwing.
+
+## Examples
+
+### Issued asset with a fixed deadline
+
+```ts
+const xdr = await buildCreateClaimableBalanceXDR({
+  source: publicKey,
+  asset: { code: 'USDC', issuer: 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5' },
+  amount: '25.5',
+  claimants: [
+    // Claimable until 31 Dec 2026, 23:59:59 UTC
+    { destination: recipient, predicate: { type: 'absBefore', timestamp: new Date('2026-12-31T23:59:59Z') } },
+  ],
+});
+```
+
+The source account needs a trustline and enough balance for the asset.
+
+### Several unconditional claimants
+
+```ts
+await buildCreateClaimableBalanceXDR({
+  source: publicKey,
+  amount: '5',
+  claimants: [{ destination: alice }, { destination: bob }], // whoever claims first gets it
+});
+```
+
+### Handle a failed submit
+
+```ts
+const result = await submitSignedXDR(signedXdr);
+if (!result.success) {
+  console.error(result.error, result.resultCodes?.operations);
+}
+```
+
+## Related
+
+- [`useClaimableBalances`](/docs/hooks/use-claimable-balances): list and claim the connected wallet's balances
+- [`useClaimableBalanceList`](/docs/hooks/use-claimable-balance-list): list and claim balances for any account
+- [Claimable balances guide](/docs/guides/claimable-balances)

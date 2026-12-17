@@ -1,0 +1,218 @@
+---
+title: useClaimableBalances
+description: List the connected wallet's Stellar claimable balances, check claim predicates and claim eligible balances
+date: 2026-12-17
+---
+
+# useClaimableBalances
+
+The `useClaimableBalances` hook loads every [claimable balance](/docs/guides/claimable-balances) on Horizon that lists the connected wallet as a claimant. It works out whether each balance can be claimed right now, and claims a balance by asking the wallet to sign a `claimClaimableBalance` transaction.
+
+<Note>
+  **Ships in:** default
+  <br />
+  Source: `src/hooks/useClaimableBalances.ts`
+</Note>
+
+## Features
+
+- **Wallet-aware**: follows the connected wallet from `WalletProvider`. The list loads automatically when a wallet connects and clears when it disconnects.
+- **Predicate evaluation**: checks `unconditional`, `abs_before`, `abs_before_epoch`, `rel_before`, `and`, `or` and `not` predicates on the client and sets `isClaimable` on each balance and claimant.
+- **Asset parsing**: splits Horizon's `CODE:ISSUER` asset string into `asset_type`, `asset_code` and `asset_issuer`.
+- **One-call claim**: `claimBalance` builds, signs (through the wallet kit), submits and refreshes.
+- **Auto-consume config**: uses `WalletProvider`'s `horizonUrl` and `network` when no options are passed.
+
+## Basic Usage
+
+```tsx
+'use client';
+
+import { useClaimableBalances } from '@/hooks/useClaimableBalances';
+
+export default function ClaimableBalances() {
+  const { balances, loading, error, refresh, claimBalance } = useClaimableBalances();
+
+  if (loading) return <p>Loading claimable balances...</p>;
+  if (error) return <p role="alert">Error: {error.message}</p>;
+  if (balances.length === 0) return <p>Nothing to claim.</p>;
+
+  return (
+    <div>
+      <button onClick={() => refresh()}>Refresh</button>
+      <ul>
+        {balances.map((balance) => (
+          <li key={balance.id}>
+            {balance.amount} {balance.asset_type === 'native' ? 'XLM' : balance.asset_code}
+            <button
+              disabled={!balance.isClaimable}
+              onClick={async () => {
+                try {
+                  const result = await claimBalance(balance.id);
+                  console.log('Claimed in transaction', result.hash);
+                } catch (err) {
+                  console.error(err);
+                }
+              }}
+            >
+              {balance.isClaimable ? 'Claim' : 'Not claimable yet'}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+```
+
+The component must be rendered inside `WalletProvider`, because the hook reads the connected account from `useWallet()`.
+
+## API Reference
+
+### Signature
+
+```typescript
+useClaimableBalances(options?: UseClaimableBalancesOptions): ClaimableBalancesState
+```
+
+### Options
+
+```typescript
+interface UseClaimableBalancesOptions {
+  horizonUrl?: string;
+  network?: 'TESTNET' | 'PUBLIC';
+}
+```
+
+| Option       | Type                    | Default                                                        | Description                                                  |
+| ------------ | ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------ |
+| `horizonUrl` | `string`                | `WalletProvider` config, then `https://horizon-testnet.stellar.org` | Horizon server used to load and submit                       |
+| `network`    | `'TESTNET' \| 'PUBLIC'` | `WalletProvider` network, then `TESTNET`                       | Network passphrase used to build the claim transaction       |
+
+Both options fall back to `WalletProvider`: when `network` is not passed, the provider's network passphrase is used.
+
+### Return Value
+
+```typescript
+interface ClaimableBalancesState {
+  balances: ClaimableBalance[];
+  loading: boolean;
+  error: Error | null;
+  refresh: () => Promise<void>;
+  claimBalance: (balanceId: string) => Promise<Horizon.HorizonApi.SubmitTransactionResponse>;
+}
+```
+
+| Field          | Description                                                                                                  |
+| -------------- | ------------------------------------------------------------------------------------------------------------ |
+| `balances`     | Claimable balances where the connected wallet is a claimant. Empty when no wallet is connected.             |
+| `loading`      | `true` while the list is being fetched.                                                                      |
+| `error`        | Last load or claim error, or `null`.                                                                         |
+| `refresh`      | Re-fetches the list. A call made while a request is already in flight is ignored.                            |
+| `claimBalance` | Claims a balance by ID and resolves with Horizon's submit response. Refreshes the list after success.       |
+
+### Types
+
+```typescript
+interface ClaimableBalance {
+  id: string;
+  asset: string; // 'native' or 'CODE:ISSUER'
+  asset_type: 'native' | 'credit_alphanum4' | 'credit_alphanum12' | 'unknown';
+  asset_code?: string;
+  asset_issuer?: string;
+  amount: string;
+  sponsor?: string;
+  last_modified_time?: string;
+  claimants: ClaimableBalanceClaimant[];
+  isClaimable: boolean; // true when the connected wallet can claim it now
+}
+
+interface ClaimableBalanceClaimant {
+  destination: string;
+  predicate: ClaimableBalancePredicate;
+  isClaimable: boolean; // only ever true for the connected wallet's own claimant entry
+}
+
+type ClaimableBalancePredicate = {
+  unconditional?: boolean;
+  abs_before?: string;
+  abs_before_epoch?: number | string;
+  rel_before?: string;
+  and?: ClaimableBalancePredicate[];
+  or?: ClaimableBalancePredicate[];
+  not?: ClaimableBalancePredicate;
+};
+```
+
+### How predicates are evaluated
+
+`isClaimable` is computed once, when the list loads, using the current time:
+
+| Predicate                          | Claimable when                                                                 |
+| ---------------------------------- | ------------------------------------------------------------------------------ |
+| `unconditional` or empty predicate | Always                                                                         |
+| `abs_before_epoch` / `abs_before`  | Now is before the deadline (epoch seconds or an ISO date)                       |
+| `rel_before`                       | Now is before `last_modified_time` + `rel_before` seconds                       |
+| `and` / `or` / `not`               | Combined from the nested predicates                                            |
+| anything else                      | Never (unknown predicates are treated as not claimable)                        |
+
+`rel_before` is measured from the balance's `last_modified_time`. `claimBalance` checks the predicate again at claim time, so a deadline that passes after loading is caught before anything is signed.
+
+## Errors
+
+### Loading
+
+| Situation                         | Result                                                                            |
+| --------------------------------- | --------------------------------------------------------------------------------- |
+| No wallet connected               | `balances` is `[]`, `error` is `null`; nothing is fetched                         |
+| Horizon returns 404               | Treated as no balances: `balances` is `[]`, `error` is `null`                     |
+| Other 4xx                         | `error`: `Client error: <message> (Status: <code>)`                               |
+| 5xx or a failed `fetch`           | `error`: `Network error: <message>`                                               |
+| Invalid `horizonUrl`              | `error`: `Invalid Horizon URL: <url>`                                             |
+| Rendered on the server            | `error`: `Browser environment required`                                           |
+
+### Claiming
+
+`claimBalance` **throws**, so wrap it in `try`/`catch`:
+
+| Message                                          | Cause                                                              |
+| ------------------------------------------------ | ------------------------------------------------------------------ |
+| `Wallet not connected`                           | No connected wallet                                                |
+| `Horizon server not initialized`                 | The Horizon client could not be created                            |
+| `Claimable balance not found`                    | The ID is not in the current `balances` list (try `refresh()`)     |
+| `Claimable balance is not currently claimable`   | The connected wallet's predicate is not satisfied right now        |
+| Wallet or Horizon error                          | Signing was rejected, or the submit failed; also stored in `error` |
+
+## Examples
+
+### Claim and show the transaction hash
+
+```tsx
+const { balances, claimBalance } = useClaimableBalances({ network: 'TESTNET' });
+const [message, setMessage] = useState<string | null>(null);
+
+async function claim(id: string) {
+  try {
+    const result = await claimBalance(id);
+    setMessage(`Claimed in ${result.hash}`);
+  } catch (err) {
+    setMessage(err instanceof Error ? err.message : 'Claim failed');
+  }
+}
+```
+
+### Show who else can claim
+
+```tsx
+{balance.claimants.map((claimant) => (
+  <span key={claimant.destination}>
+    {claimant.destination.slice(0, 6)}…{claimant.isClaimable ? ' (you, claimable)' : ''}
+  </span>
+))}
+```
+
+## Related
+
+- [`useClaimableBalanceList`](/docs/hooks/use-claimable-balance-list): a variant for any account, with per-claim progress state
+- [`useCreateClaimableBalance`](/docs/hooks/use-create-claimable-balance): create claimable balances
+- [Claimable balances guide](/docs/guides/claimable-balances)
+- [`WalletProvider`](/docs/hooks/wallet-provider)
