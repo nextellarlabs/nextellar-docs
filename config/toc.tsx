@@ -259,6 +259,43 @@ export const TocData: TocData = {
       ],
     },
   ],
+  'hooks/use-claimable-balances': [
+    {
+      title: 'useClaimableBalances',
+      href: '/docs/hooks/use-claimable-balances#useclaimablebalances',
+      pages: [
+        { title: 'Basic Usage', href: '/docs/hooks/use-claimable-balances#basic-usage' },
+        { title: 'API Reference', href: '/docs/hooks/use-claimable-balances#api-reference' },
+        { title: 'Errors', href: '/docs/hooks/use-claimable-balances#errors' },
+        { title: 'Examples', href: '/docs/hooks/use-claimable-balances#examples' },
+      ],
+    },
+  ],
+  'hooks/use-claimable-balance-list': [
+    {
+      title: 'useClaimableBalanceList',
+      href: '/docs/hooks/use-claimable-balance-list#useclaimablebalancelist',
+      pages: [
+        { title: 'When to use it', href: '/docs/hooks/use-claimable-balance-list#when-to-use-it' },
+        { title: 'Basic Usage', href: '/docs/hooks/use-claimable-balance-list#basic-usage' },
+        { title: 'API Reference', href: '/docs/hooks/use-claimable-balance-list#api-reference' },
+        { title: 'Errors', href: '/docs/hooks/use-claimable-balance-list#errors' },
+        { title: 'Testing with Storybook', href: '/docs/hooks/use-claimable-balance-list#testing-with-storybook' },
+      ],
+    },
+  ],
+  'hooks/use-create-claimable-balance': [
+    {
+      title: 'useCreateClaimableBalance',
+      href: '/docs/hooks/use-create-claimable-balance#usecreateclaimablebalance',
+      pages: [
+        { title: 'Basic Usage', href: '/docs/hooks/use-create-claimable-balance#basic-usage' },
+        { title: 'API Reference', href: '/docs/hooks/use-create-claimable-balance#api-reference' },
+        { title: 'Errors', href: '/docs/hooks/use-create-claimable-balance#errors' },
+        { title: 'Examples', href: '/docs/hooks/use-create-claimable-balance#examples' },
+      ],
+    },
+  ],
   'hooks/use-offer-book': [
     {
       title: 'Orderbook / Offer Book',

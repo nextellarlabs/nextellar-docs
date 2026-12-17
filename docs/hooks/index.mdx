@@ -47,6 +47,9 @@ A quick reference of every hook, its category, and what it does. Click a hook na
 | [`useStellarWallet`](/docs/hooks/use-stellar-wallet)           | Wallet      | Connect, disconnect, and sign with Freighter, Albedo, Lobstr, xBull, or Hana wallets. |
 | [`useStellarBalances`](/docs/hooks/use-stellar-balances)       | Account     | Fetch and poll XLM and custom asset balances, handling unfunded accounts gracefully.  |
 | [`useTrustlines`](/docs/hooks/use-trustlines)                  | Account     | Query an account's trustlines and build change-trust XDRs to add or remove them.      |
+| [`useClaimableBalances`](/docs/hooks/use-claimable-balances) | Account | List the connected wallet's claimable balances and claim eligible ones. |
+| [`useClaimableBalanceList`](/docs/hooks/use-claimable-balance-list) | Account | Load every claimable balance for an account and claim with per-claim progress state. |
+| [`useCreateClaimableBalance`](/docs/hooks/use-create-claimable-balance) | Transaction | Build and submit createClaimableBalance transactions with multiple claimants and predicates. |
 | [`useTransactionHistory`](/docs/hooks/use-transaction-history) | Account     | Load and paginate an account's transaction and operation history with cursors.        |
 | [`useStellarPayment`](/docs/hooks/use-stellar-payment)         | Transaction | Build payment XDRs for wallet signing and submit signed payments to Horizon.          |
 | [`useOfferBook`](/docs/hooks/use-offer-book)                   | DEX         | Query Stellar DEX orderbook bids and asks for an asset pair with optional polling.    |
@@ -75,6 +78,14 @@ Manage asset trustlines - query existing trustlines and build change-trust trans
 
 Load and paginate account transaction/operation history with cursor-based pagination.
 
+### [useClaimableBalances](/docs/hooks/use-claimable-balances)
+
+List the connected wallet's claimable balances, evaluate claim predicates and claim eligible balances with a wallet signature.
+
+### [useClaimableBalanceList](/docs/hooks/use-claimable-balance-list)
+
+Load every claimable balance for any account, with fail-closed predicate checks and per-claim progress state.
+
 ---
 
 ## **Transaction Hooks**
@@ -86,6 +97,10 @@ Build and submit Stellar payment transactions. Provides XDR building for wallet 
 ### [useOfferBook](/docs/hooks/use-offer-book)
 
 Query Stellar DEX orderbook data for asset pairs (bids/asks) with optional polling.
+
+### [useCreateClaimableBalance](/docs/hooks/use-create-claimable-balance)
+
+Build, sign and submit `createClaimableBalance` transactions with multiple claimants and composable predicates.
 
 ---
 

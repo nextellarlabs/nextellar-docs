@@ -359,6 +359,18 @@ export const sidebarNav: SidebarSection[] = [
         href: '/docs/hooks/use-transaction-history',
       },
       { title: 'useTrustlines', href: '/docs/hooks/use-trustlines' },
+      {
+        title: 'useClaimableBalances',
+        href: '/docs/hooks/use-claimable-balances',
+      },
+      {
+        title: 'useClaimableBalanceList',
+        href: '/docs/hooks/use-claimable-balance-list',
+      },
+      {
+        title: 'useCreateClaimableBalance',
+        href: '/docs/hooks/use-create-claimable-balance',
+      },
       { title: 'useOfferBook', href: '/docs/hooks/use-offer-book' },
       { title: 'useSorobanContract', href: '/docs/hooks/use-soroban-contract' },
       { title: 'useSorobanEvents', href: '/docs/hooks/use-soroban-events' },
