@@ -1,0 +1,50 @@
+---
+title: Dev Container (--with-devcontainer)
+description: Add a VS Code Dev Container and local Stellar network Docker Compose setup when scaffolding a project
+date: 2026-12-17
+---
+
+# Dev Container (`--with-devcontainer`)
+
+Pass `--with-devcontainer` when scaffolding a project to include a VS Code Dev Container configuration and a local Stellar Docker Compose file.
+
+## Flag & Default
+
+| Flag                  | Default | Description                                                                |
+| --------------------- | ------- | -------------------------------------------------------------------------- |
+| `--with-devcontainer` | `false` | Copy the `devcontainer-template` overlay into the scaffolded project root. |
+
+## Template Availability
+
+`--with-devcontainer` works with every Nextellar starter template (`default`, `minimal`, `defi`, `full`, and their JavaScript variants).
+
+## Files Created
+
+| File                               | Purpose                                                                                |
+| ---------------------------------- | -------------------------------------------------------------------------------------- |
+| `.devcontainer/Dockerfile`         | Container image definition for local Nextellar & Stellar development.                  |
+| `.devcontainer/devcontainer.json`  | VS Code Dev Container configuration referencing the Dockerfile and workspace settings. |
+| `docker-compose.local-stellar.yml` | Local Stellar network service definition for isolated development and testing.         |
+
+## Example & Output
+
+```bash
+npx nextellar my-app --defaults --with-devcontainer --skip-install
+```
+
+```text
+✔ Scaffolded my-app (template: default)
+  + .devcontainer/Dockerfile
+  + .devcontainer/devcontainer.json
+  + docker-compose.local-stellar.yml
+```
+
+## Failure Cases & Exit Behavior
+
+- If the `devcontainer-template` directory is missing from the CLI's templates root, scaffolding fails with `Devcontainer template is missing from <templateRoot>.` and exits with code `1`.
+
+## Related pages
+
+- [CLI options](/docs/cli/options)
+- [Stellar Quickstart image usage](/docs/guides/stellar-quickstart-image-usage)
+- [Contracts Quick Start](/docs/getting-started/contracts-quick-start)

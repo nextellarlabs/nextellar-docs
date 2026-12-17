@@ -1,0 +1,116 @@
+---
+title: nextellar config
+description: Read and update .nextellar/config.json with dotted key paths and JSON output
+date: 2026-12-17
+---
+
+# nextellar config
+
+Use `nextellar config` to inspect or update `.nextellar/config.json` in an existing Nextellar project.
+
+## Synopsis
+
+```bash
+nextellar config <action> [key] [value] [options]
+```
+
+## Arguments
+
+| Argument   | Required                     | Description                                                                                      |
+| ---------- | ---------------------------- | ------------------------------------------------------------------------------------------------ |
+| `<action>` | Yes                          | One of `get`, `set`, or `list`.                                                                  |
+| `[key]`    | Required for `get` and `set` | Top-level key or dotted path (e.g. `horizonUrl`).                                                |
+| `[value]`  | Required for `set`           | New value. Parsed as JSON if valid (e.g. `true`, `["freighter"]`), otherwise stored as a string. |
+
+## Options
+
+| Flag     | Default | Description                                                                       |
+| -------- | ------- | --------------------------------------------------------------------------------- |
+| `--json` | `false` | Print machine-readable JSON to stdout (and JSON `{ "error": "..." }` on failure). |
+
+## Supported Keys
+
+`READ_ONLY_KEYS` (`schemaVersion`, `nextellarVersion`) are managed by Nextellar and cannot be modified via `set` (use `nextellar upgrade` instead).
+
+| Key                | Mutable | Type / Validation                      | Description                                                         |
+| ------------------ | ------- | -------------------------------------- | ------------------------------------------------------------------- |
+| `schemaVersion`    | No      | `number`                               | Schema version of `.nextellar/config.json`.                         |
+| `nextellarVersion` | No      | `string`                               | Nextellar CLI version that scaffolded or last upgraded the project. |
+| `template`         | Yes     | Non-empty `string`                     | Starter template name (`default`, `minimal`, `defi`, `full`, etc.). |
+| `createdAt`        | Yes     | ISO 8601 `string`                      | Timestamp when `.nextellar/config.json` was created.                |
+| `horizonUrl`       | Yes     | `http://` or `https://` URL            | Stellar Horizon endpoint URL.                                       |
+| `sorobanUrl`       | Yes     | `http://` or `https://` URL            | Soroban RPC endpoint URL.                                           |
+| `wallets`          | Yes     | `string[]` (or comma-separated string) | Enabled wallet adapters (e.g. `freighter,xbull`).                   |
+
+Custom keys are only editable if the top-level key already exists in `.nextellar/config.json`. Prototype-polluting path segments (`__proto__`, `constructor`, `prototype`) and empty segments are rejected.
+
+## Examples & Output
+
+### List all config entries
+
+```bash
+nextellar config list
+```
+
+```text
+schemaVersion: 1
+nextellarVersion: 1.0.0
+template: default
+horizonUrl: https://horizon-testnet.stellar.org
+sorobanUrl: https://soroban-testnet.stellar.org
+wallets: ["freighter"]
+```
+
+### Read a single key
+
+```bash
+nextellar config get horizonUrl --json
+```
+
+```json
+{ "key": "horizonUrl", "value": "https://horizon-testnet.stellar.org" }
+```
+
+### Update a key
+
+`set` validates the full config with `validateProjectConfig` and writes atomically via a temporary file rename:
+
+```bash
+nextellar config set wallets freighter,xbull
+```
+
+```text
+✔️  wallets = ["freighter","xbull"]
+```
+
+With `--json`:
+
+```bash
+nextellar config set horizonUrl https://horizon.stellar.org --json
+```
+
+```json
+{
+  "key": "horizonUrl",
+  "value": "https://horizon.stellar.org",
+  "previous": "https://horizon-testnet.stellar.org"
+}
+```
+
+## Failure Cases & Exit Behavior
+
+On any error, `nextellar config` exits with code `1`. When `--json` is passed, errors are printed to stdout as `{"error":"<message>"}`; otherwise they are printed to stderr as `❌ Error: <message>`.
+
+- **Invalid action**: `Unknown config action "<action>". Use get, set or list.`
+- **Missing key or value**: `A key is required: nextellar config <action> <key>` or `A value is required: nextellar config set <key> <value>`.
+- **Missing config file**: `No .nextellar/config.json found. Run this from a Nextellar project (or run \`nextellar init\`).`
+- **Read-only key**: `"<key>" is managed by nextellar and cannot be set; run \`nextellar upgrade\` to change it`.
+- **Unknown top-level key**: `Unknown config key "<top>". Known keys: schemaVersion, nextellarVersion, template, createdAt, horizonUrl, sorobanUrl, wallets`.
+- **Missing key on `get`**: `Config key "<key>" is not set`.
+- **Invalid value**: Fails validation (e.g. non-HTTP(S) URL for `horizonUrl`/`sorobanUrl`) before touching `.nextellar/config.json`.
+
+## Related pages
+
+- [nextellar init](/docs/cli/init)
+- [Configuration](/docs/cli/configuration)
+- [CLI commands](/docs/cli/commands)
