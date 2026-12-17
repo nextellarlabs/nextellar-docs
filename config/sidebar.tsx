@@ -87,6 +87,7 @@ export const sidebarNav: SidebarSection[] = [
         href: '/docs/cli/workspace',
       },
       { title: 'Scaffolding Templates', href: '/docs/cli/templates' },
+      { title: 'Preview Templates', href: '/docs/cli/preview-templates' },
       { title: 'Template Comparison', href: '/docs/cli/template-comparison' },
       { title: 'JavaScript Default Template', href: '/docs/cli/js-template' },
       {
