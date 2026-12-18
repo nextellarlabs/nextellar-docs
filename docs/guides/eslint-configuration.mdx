@@ -1,0 +1,101 @@
+---
+title: ESLint Configuration
+description: The state of ESLint in the Nextellar docs repository, the lint rules in use, how to run them, and editor integration.
+date: 2026-12-18
+---
+
+# ESLint Configuration
+
+This page describes linting in the documentation repository (`nextellar-docs`) and in projects scaffolded by the Nextellar CLI.
+
+## Current State in This Repository
+
+<Note type="warning">
+  The repository has no ESLint configuration file, so no project-specific ESLint
+  rules are in effect. `pnpm lint` also fails, as described below.
+</Note>
+
+`package.json` installs these packages, but nothing configures them:
+
+| Package               | Version   |
+| --------------------- | --------- |
+| `eslint`              | `^8.56.0` |
+| `eslint-config-next`  | `16.1.3`  |
+| `eslint-plugin-react` | `^7.37.5` |
+
+The `lint` script runs `next lint`. Next.js 16 removed that command, so it reads `lint` as a directory name and exits with an error:
+
+```text
+Invalid project directory provided, no such directory: .../nextellar-docs/lint
+```
+
+In CI, the **ESLint Check** job in `.github/workflows/docs-ci.yml` fails for this reason. The lint step in `.github/workflows/ci.yml` sets `continue-on-error: true`, so that workflow can pass without linting anything.
+
+Fixing this needs a configuration file and a new `lint` script that calls ESLint directly.
+
+## Rules in Use
+
+The checks that do have configuration cover the documentation content.
+
+| Tool       | Configuration    | What it checks                                                             | Command             |
+| ---------- | ---------------- | -------------------------------------------------------------------------- | ------------------- |
+| remark     | `.remarkrc.json` | Markdown and MDX structure, with `remark-preset-lint-recommended`          | `pnpm lint:mdx`     |
+| Vale       | `.vale.ini`      | Prose, with the Google style (headings, parentheses, and quotes rules off) | `pnpm lint:vale`    |
+| Prettier   | `.prettierrc`    | Formatting: single quotes, ES5 trailing commas, two-space indentation      | `pnpm format:check` |
+| TypeScript | `tsconfig.json`  | Types, during the production build                                         | `pnpm build`        |
+
+`pnpm lint:vale` runs Vale in Docker, so Docker must be running.
+
+On commit, the Husky `pre-commit` hook runs `lint-staged`, which formats staged files with Prettier. It does not run ESLint.
+
+## How to Run Lint
+
+Before you open a pull request, run:
+
+```bash
+pnpm format:check
+pnpm lint:mdx
+pnpm lint:vale
+```
+
+To fix formatting problems, run `pnpm format`.
+
+## Scaffolded Projects
+
+Projects created from the `default` template include an `eslint.config.mjs` that extends two Next.js rule sets:
+
+```javascript
+const eslintConfig = [
+  ...compat.extends('next/core-web-vitals', 'next/typescript'),
+];
+```
+
+- `next/core-web-vitals` covers React, React Hooks, and Next.js rules, and treats rules that affect Core Web Vitals as errors.
+- `next/typescript` adds the recommended TypeScript rules.
+
+The template's `lint` script also runs `next lint` while depending on Next.js 16. Run ESLint directly instead:
+
+```bash
+npx eslint .
+```
+
+## Editor Integration
+
+For VS Code, install the [ESLint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint) and [Prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode) extensions, then add these settings to your workspace:
+
+```json
+{
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  }
+}
+```
+
+The ESLint settings take effect in scaffolded projects. In this repository, the extension has no rules to apply until a configuration file is added.
+
+## Related
+
+- [Recommended Editor Setup](/docs/guides/editor-setup)
+- [Testing Docs Changes](/docs/guides/testing-docs-changes)

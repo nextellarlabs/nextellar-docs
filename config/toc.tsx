@@ -296,6 +296,19 @@ export const TocData: TocData = {
       ],
     },
   ],
+  'guides/eslint-configuration': [
+    {
+      title: 'ESLint Configuration',
+      href: '/docs/guides/eslint-configuration#eslint-configuration',
+      pages: [
+        { title: 'Current State in This Repository', href: '/docs/guides/eslint-configuration#current-state-in-this-repository' },
+        { title: 'Rules in Use', href: '/docs/guides/eslint-configuration#rules-in-use' },
+        { title: 'How to Run Lint', href: '/docs/guides/eslint-configuration#how-to-run-lint' },
+        { title: 'Scaffolded Projects', href: '/docs/guides/eslint-configuration#scaffolded-projects' },
+        { title: 'Editor Integration', href: '/docs/guides/eslint-configuration#editor-integration' },
+      ],
+    },
+  ],
   'hooks/use-offer-book': [
     {
       title: 'Orderbook / Offer Book',

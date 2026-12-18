@@ -467,6 +467,10 @@ export const sidebarNav: SidebarSection[] = [
       },
       { title: 'Editor Setup', href: '/docs/guides/editor-setup' },
       {
+        title: 'ESLint Configuration',
+        href: '/docs/guides/eslint-configuration',
+      },
+      {
         title: 'Diagram & Image Style',
         href: '/docs/guides/diagram-image-style',
       },
