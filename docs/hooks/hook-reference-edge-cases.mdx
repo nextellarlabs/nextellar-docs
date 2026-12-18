@@ -578,6 +578,26 @@ if (result.success) {
 }
 ```
 
+### 7. Merge Fails Although the Safety Check Passed (`useAccountMerge`)
+
+**Symptom:** `checkSafety` returns `safe: true`, but submitting the merge fails with `op_has_sub_entries`.
+
+**Cause:** The check reports open offers, non-zero asset balances, and sponsorships. It does not report trustlines with a zero balance or account data entries, and the network rejects a merge while either exists.
+
+**Mitigation:** Before building the merge, remove every trustline and data entry, not only those that hold a balance. `useTrustlines` and `useAccountData` can build those transactions.
+
+```tsx
+const account = await server.loadAccount(source);
+const trustlines = account.balances.filter((b) => b.asset_type !== 'native');
+const dataKeys = Object.keys(account.data_attr);
+
+if (trustlines.length > 0 || dataKeys.length > 0) {
+  setStatus('Remove all trustlines and data entries before merging.');
+  return;
+}
+const xdr = await buildAccountMergeXDR({ source, destination, confirm: true });
+```
+
 ---
 
 ## Summary Matrix of Edge Case Protections
@@ -598,3 +618,4 @@ if (result.success) {
 | `useStellarBalances`    | Network Switch         | Key components by network to drop stale data           |
 | `useSorobanEvents`      | Polling Gap            | Refresh on visibility change; reconcile from state     |
 | `useAccountData`        | Stale Entries          | Call `refresh()` after a successful submission         |
+| `useAccountMerge`       | Leftover Subentries    | Remove trustlines and data entries first               |
