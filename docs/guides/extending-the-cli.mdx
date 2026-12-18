@@ -112,6 +112,30 @@ Next steps:
 
 `wallet`'s files show up as **skipped**, not copied, because they were already on disk from the initial scaffold — `resolveFeatureWithDeps` still resolves and processes them, it just doesn't overwrite existing files without `--force`.
 
+## Using Features in a Project
+
+Consuming an extension means installing a registered feature into your project with `nextellar add`. Run it from the project root:
+
+```bash
+npx nextellar add --list
+npx nextellar add balances --dry-run
+npx nextellar add balances
+```
+
+| Option                        | Effect                                                               |
+| ----------------------------- | -------------------------------------------------------------------- |
+| `--list`                      | Shows the available features.                                        |
+| `--dry-run`                   | Simulates the addition without writing files or installing packages. |
+| `--force`                     | Overwrites existing files.                                           |
+| `--skip-install`              | Copies the files without installing npm packages.                    |
+| `--package-manager <manager>` | Uses `npm`, `yarn`, or `pnpm`.                                       |
+
+The command reads the project's template from `.nextellar/config.json` and uses `default` when none is recorded.
+
+The copied files belong to your project, and you can edit them. Commit your work before you use `--force`, because it replaces your changes.
+
+To share your own code between projects without contributing it to the CLI, publish a normal npm package. The CLI does not discover or load third-party packages as features.
+
 ## Related
 
 - [CLI Commands](/docs/cli/commands) — `nextellar add` command reference
