@@ -385,6 +385,10 @@ export const sidebarNav: SidebarSection[] = [
       { title: 'useOfferBook', href: '/docs/hooks/use-offer-book' },
       { title: 'useSorobanContract', href: '/docs/hooks/use-soroban-contract' },
       { title: 'useSorobanEvents', href: '/docs/hooks/use-soroban-events' },
+      {
+        title: 'useFederationLookup',
+        href: '/docs/hooks/use-federation-lookup',
+      },
     ],
   },
 
