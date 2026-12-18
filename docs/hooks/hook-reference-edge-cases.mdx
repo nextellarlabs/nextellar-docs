@@ -633,6 +633,25 @@ const prepared = await server.prepareTransaction(
 );
 ```
 
+### 9. Default Start Ledger Is Outside RPC Retention (`useContractEventHistory`)
+
+**Symptom:** The first `fetchNextPage()` call rejects with a ledger range error, and `events` stays empty.
+
+**Cause:** `startLedger` defaults to `1`. Soroban RPC keeps events only for a limited window of recent ledgers, so on a long-running network ledger `1` is no longer available.
+
+**Mitigation:** Derive `startLedger` from the latest ledger, and render the history component once you have it. Events older than the RPC retention window need an indexer.
+
+```tsx
+const server = new rpc.Server('https://soroban-testnet.stellar.org');
+const { sequence } = await server.getLatestLedger();
+const startLedger = Math.max(sequence - 17_280, 1); // About one day.
+
+// In the child component, rendered with that value:
+const { events, error, fetchNextPage } = useContractEventHistory(contractId, {
+  startLedger,
+});
+```
+
 ---
 
 ## Summary Matrix of Edge Case Protections
@@ -655,3 +674,4 @@ const prepared = await server.prepareTransaction(
 | `useBumpSequence`       | Failure Looks Resolved | Check `result.success` after submitting                |
 | `useContractDeploy`     | Unsubmittable XDR      | Rebuild with a real sequence, then prepare             |
 | `useContractUpgrade`    | Placeholder Source     | Rebuild with the admin account before signing          |
+| `useContractEventHistory` | Start Ledger Too Old   | Pass a `startLedger` within RPC retention              |
