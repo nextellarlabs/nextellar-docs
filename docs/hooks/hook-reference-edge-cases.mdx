@@ -558,6 +558,26 @@ useEffect(() => {
 }, [refresh]);
 ```
 
+### 6. Failed Submission Resolves Instead of Throwing (`useBumpSequence`)
+
+**Symptom:** The UI reports a successful sequence bump although the network rejected the transaction, or `newSequence` is `undefined` after a successful one.
+
+**Cause:** `buildBumpSequenceXDR` throws on failure, but `submitSignedXDR` and `bumpSequence` resolve with `{ success: false, error }`. `submitSignedXDR` also never sets `newSequence`, because it does not know the target sequence.
+
+**Mitigation:** Check `success` after every submission, and keep the target sequence yourself if you need to display it.
+
+```tsx
+const xdr = await buildBumpSequenceXDR({ publicKey, targetSequence });
+const signed = await signTransaction(xdr);
+const result = await submitSignedXDR(signed);
+
+if (!result.success) {
+  setStatus(result.error ?? 'Sequence bump failed');
+  return;
+}
+setStatus(`Sequence is now ${targetSequence}`);
+```
+
 ---
 
 ## Summary Matrix of Edge Case Protections
@@ -577,3 +597,4 @@ useEffect(() => {
 | `useStellarPayment`     | Expired Time Bounds    | Build just before signing; rebuild on `tx_too_late`    |
 | `useStellarBalances`    | Network Switch         | Key components by network to drop stale data           |
 | `useSorobanEvents`      | Polling Gap            | Refresh on visibility change; reconcile from state     |
+| `useBumpSequence`       | Failure Looks Resolved | Check `result.success` after submitting                |
