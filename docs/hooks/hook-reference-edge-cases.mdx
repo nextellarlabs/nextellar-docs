@@ -558,6 +558,26 @@ useEffect(() => {
 }, [refresh]);
 ```
 
+### 6. Anchor Session Missing After a Reload (`useSep10Auth`)
+
+**Symptom:** A user who already signed in to an anchor sees `isAuthenticated: false` after reloading the page, or `token` becomes `null` partway through a session.
+
+**Cause:** The JWT is cached in `localStorage` by default, but the hook does not read the cache on mount. It only does so when `authenticate()` is called. The hook also treats a JWT as expired 30 seconds before its `exp` claim, so `token` is cleared slightly early.
+
+**Mitigation:** Call `authenticate()` right before a request that needs the JWT, and use the value it returns rather than `token` from the current render. A cached, unexpired JWT is returned without a wallet prompt. Otherwise the user is asked to sign a new challenge. `authenticate()` rejects on failure, so catch the error as well as rendering `error`.
+
+```tsx
+const auth = useSep10Auth({ homeDomain: 'testanchor.stellar.org' });
+
+const getAnchorToken = async (publicKey: string) => {
+  try {
+    return await auth.authenticate(publicKey);
+  } catch {
+    return null; // The reason is also available as auth.error.
+  }
+};
+```
+
 ---
 
 ## Summary Matrix of Edge Case Protections
@@ -577,3 +597,4 @@ useEffect(() => {
 | `useStellarPayment`     | Expired Time Bounds    | Build just before signing; rebuild on `tx_too_late`    |
 | `useStellarBalances`    | Network Switch         | Key components by network to drop stale data           |
 | `useSorobanEvents`      | Polling Gap            | Refresh on visibility change; reconcile from state     |
+| `useSep10Auth`          | JWT Missing After Reload | Call `authenticate()` before each protected request    |
