@@ -316,6 +316,97 @@ export function PriceTicker({ assetCode }: { assetCode: string }) {
 
 ---
 
+## Tutorial: Build useAccountSequence
+
+This short tutorial builds a hook that reads an account's current sequence number from Horizon. It uses the imports that scaffolded `default` projects provide. The examples elsewhere on this page import `useWalletContext` from `@/context/WalletContext`, which those projects do not have.
+
+### Step 1: Read the Provider Configuration
+
+`useWalletConfig` returns the `WalletProvider` settings, or `undefined` outside a provider. Create `src/hooks/useAccountSequence.ts`:
+
+```tsx
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Horizon } from '@stellar/stellar-sdk';
+import { useWalletConfig } from '@/contexts';
+
+export function useAccountSequence(publicKey?: string) {
+  const config = useWalletConfig();
+  const horizonUrl = config?.horizonUrl ?? 'https://horizon-testnet.stellar.org';
+```
+
+### Step 2: Add State
+
+Continue in the same function. The request counter stops an older response from replacing a newer one.
+
+```tsx
+  const [data, setData] = useState<string>();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<Error>();
+  const latestRequest = useRef(0);
+```
+
+### Step 3: Fetch the Account
+
+```tsx
+  const refresh = useCallback(async () => {
+    const request = ++latestRequest.current;
+    setData(undefined);
+    setError(undefined);
+    if (!publicKey) {
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const account = await new Horizon.Server(horizonUrl).loadAccount(publicKey);
+      if (request === latestRequest.current) setData(account.sequenceNumber());
+    } catch (err) {
+      if (request === latestRequest.current) {
+        setError(err instanceof Error ? err : new Error(String(err)));
+      }
+    } finally {
+      if (request === latestRequest.current) setLoading(false);
+    }
+  }, [publicKey, horizonUrl]);
+
+  useEffect(() => {
+    void refresh();
+    return () => {
+      latestRequest.current += 1;
+    };
+  }, [refresh]);
+
+  return { data, loading, error, refresh };
+}
+```
+
+### Step 4: Use the Hook
+
+Render this component inside `WalletProvider`:
+
+```tsx
+'use client';
+
+import { useWallet } from '@/contexts';
+import { useAccountSequence } from '@/hooks/useAccountSequence';
+
+export function AccountSequence() {
+  const { publicKey } = useWallet();
+  const { data, loading, error, refresh } = useAccountSequence(publicKey);
+
+  if (!publicKey) return <p>Connect a wallet to see the sequence number.</p>;
+  if (loading) return <p>Loading...</p>;
+  if (error) return <button onClick={refresh}>Retry: {error.message}</button>;
+
+  return <p>Sequence number: {data}</p>;
+}
+```
+
+An account that has not been funded does not exist on the network, so the hook reports an error for it.
+
 ## Testing Strategy
 
 Test hooks at three levels: unit (hook logic), integration (with provider), and contract (API shape).
