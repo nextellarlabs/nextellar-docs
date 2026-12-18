@@ -606,6 +606,33 @@ async function prepare(xdr: string, source: string) {
 }
 ```
 
+### 8. Upgrade XDR Has a Placeholder Source Account (`useContractUpgrade`)
+
+**Symptom:** The XDR from `buildUpgradeXDR` or `buildExtendTtlXDR` cannot be submitted after the user signs it.
+
+**Cause:** Both methods use a randomly generated keypair with sequence `0` as the transaction source. The user's wallet does not control that account, and the account does not exist on the network.
+
+**Mitigation:** Rebuild the transaction with the account that will pay for and authorize it, then prepare it before signing, as in case 7. For `buildExtendTtlXDR`, also copy the Soroban data, which holds the footprint to extend.
+
+```tsx
+const draft = TransactionBuilder.fromXDR(xdr, Networks.TESTNET) as Transaction;
+const envelope = draft.toEnvelope().v1().tx();
+const account = await server.getAccount(adminPublicKey);
+
+const builder = new TransactionBuilder(account, {
+  fee: BASE_FEE,
+  networkPassphrase: Networks.TESTNET,
+}).addOperation(envelope.operations()[0]);
+
+if (envelope.ext().switch() === 1) {
+  builder.setSorobanData(envelope.ext().sorobanData());
+}
+
+const prepared = await server.prepareTransaction(
+  builder.setTimeout(60).build()
+);
+```
+
 ---
 
 ## Summary Matrix of Edge Case Protections
@@ -627,3 +654,4 @@ async function prepare(xdr: string, source: string) {
 | `useSorobanEvents`      | Polling Gap            | Refresh on visibility change; reconcile from state     |
 | `useBumpSequence`       | Failure Looks Resolved | Check `result.success` after submitting                |
 | `useContractDeploy`     | Unsubmittable XDR      | Rebuild with a real sequence, then prepare             |
+| `useContractUpgrade`    | Placeholder Source     | Rebuild with the admin account before signing          |
