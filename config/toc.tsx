@@ -393,6 +393,24 @@ export const TocData: TocData = {
       ],
     },
   ],
+  'hooks/use-sep41-token': [
+    {
+      title: 'useSep41Token',
+      href: '/docs/hooks/use-sep41-token#usesep41token',
+      pages: [
+        {
+          title: 'Basic Usage',
+          href: '/docs/hooks/use-sep41-token#basic-usage',
+        },
+        {
+          title: 'API Reference',
+          href: '/docs/hooks/use-sep41-token#api-reference',
+        },
+        { title: 'Errors', href: '/docs/hooks/use-sep41-token#errors' },
+        { title: 'Examples', href: '/docs/hooks/use-sep41-token#examples' },
+      ],
+    },
+  ],
   'hooks/use-offer-book': [
     {
       title: 'Orderbook / Offer Book',
