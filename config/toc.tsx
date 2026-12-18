@@ -357,6 +357,24 @@ export const TocData: TocData = {
       ],
     },
   ],
+  'hooks/use-sep30-recovery': [
+    {
+      title: 'useSep30Recovery',
+      href: '/docs/hooks/use-sep30-recovery#usesep30recovery',
+      pages: [
+        {
+          title: 'Basic Usage',
+          href: '/docs/hooks/use-sep30-recovery#basic-usage',
+        },
+        {
+          title: 'API Reference',
+          href: '/docs/hooks/use-sep30-recovery#api-reference',
+        },
+        { title: 'Errors', href: '/docs/hooks/use-sep30-recovery#errors' },
+        { title: 'Examples', href: '/docs/hooks/use-sep30-recovery#examples' },
+      ],
+    },
+  ],
   'hooks/use-offer-book': [
     {
       title: 'Orderbook / Offer Book',

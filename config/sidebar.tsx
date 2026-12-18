@@ -389,6 +389,10 @@ export const sidebarNav: SidebarSection[] = [
         title: 'useFederationLookup',
         href: '/docs/hooks/use-federation-lookup',
       },
+      {
+        title: 'useSep30Recovery',
+        href: '/docs/hooks/use-sep30-recovery',
+      },
     ],
   },
 
