@@ -598,6 +598,24 @@ const onUpdate = async () => {
 const { streaming, polling } = useHorizonStreaming(publicKey, onUpdate);
 ```
 
+### 8. Failed Signing Actions Do Not Throw (`useMultisigTransaction`)
+
+**Symptom:** Merging a co-signer's XDR appears to do nothing, a surrounding `try`/`catch` never runs, and `status` still shows the earlier signatures.
+
+**Cause:** `load`, `addSignedXdr`, `addSignature` and `signWith` report failures by returning `null` and setting `error`. A failed merge or signature leaves the previous `status`, `xdr` and `thresholdMet` in place.
+
+**Mitigation:** Check the return value of each call and render `error`. Do not assume `thresholdMet` reflects the XDR that was just submitted to the hook.
+
+```tsx
+const multisig = useMultisigTransaction(account, Networks.TESTNET);
+
+const merge = (signedXdr: string) => {
+  const next = multisig.addSignedXdr(signedXdr);
+  if (next === null) return; // Rejected; the reason is in multisig.error.
+  if (next.thresholdMet) setReady(true);
+};
+```
+
 ---
 
 ## Summary Matrix of Edge Case Protections
@@ -619,3 +637,4 @@ const { streaming, polling } = useHorizonStreaming(publicKey, onUpdate);
 | `useSorobanEvents`      | Polling Gap            | Refresh on visibility change; reconcile from state     |
 | `useFeeEstimate`        | Testnet Fees on Mainnet | Pass the mainnet `horizonUrl`, not just `network`      |
 | `useHorizonStreaming`   | Duplicate Updates      | Make `onUpdate` safe to call repeatedly                |
+| `useMultisigTransaction` | Silent Failure         | Check for a `null` return and render `error`           |
