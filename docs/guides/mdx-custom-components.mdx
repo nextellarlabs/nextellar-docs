@@ -298,6 +298,37 @@ graph LR
 ```
 ````
 
+## Color Tokens
+
+`src/app/globals.css` defines the site colors. Use a token class instead of a fixed color, so that content follows the light and dark themes.
+
+| Token                                              | Where it is applied                                  |
+| -------------------------------------------------- | ---------------------------------------------------- |
+| `background`, `foreground`                         | Page background and body text                        |
+| `border`                                           | Default border color of every element                |
+| `primary`, `primary-foreground`                    | Emphasized links and controls                        |
+| `secondary`, `secondary-foreground`                | Buttons and previous and next navigation             |
+| `muted`, `muted-foreground`                        | Secondary text and subdued surfaces                  |
+| `accent`, `accent-foreground`                      | Sidebar and select menu highlights                   |
+| `card`, `card-foreground`                          | Cards, notes of type `none`, and playgrounds         |
+| `popover`, `popover-foreground`                    | Defined for popovers                                 |
+| `destructive`, `destructive-foreground`            | The not found page                                   |
+| `ring`                                             | Focus rings on buttons and inputs                    |
+| `sidebar`, `sidebar-active`, and their foregrounds | Sidebar background and the current item              |
+| `button-border`                                    | Default border color of `button` and `.btn` elements |
+
+The file also defines `border-header`, `success`, `warning`, `input`, and other `button` tokens. Notes of type `success` or `warning` use fixed Tailwind colors, not these tokens.
+
+```jsx
+<p className="text-muted-foreground">Supporting text</p>
+```
+
+To override a color safely:
+
+- Edit the variable in both `:root` (light) and `.dark`.
+- Keep the value as HSL channels, such as `0 0% 96%`, without `hsl()`. The `@theme` block adds it.
+- Change the matching `-foreground` token too, and check that the text contrast is at least `4.5:1`.
+
 ## Related
 
 - [Add a Docs Page](/docs/guides/add-docs-page) - Create new MDX routes
