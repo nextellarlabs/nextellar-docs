@@ -578,6 +578,26 @@ const getAnchorToken = async (publicKey: string) => {
 };
 ```
 
+### 7. KYC Status Disappears After Submitting (`useSep12Kyc`)
+
+**Symptom:** After a successful `submitCustomerInfo()`, `status` is `undefined` and `fields` is empty, even though both were populated before.
+
+**Cause:** An anchor may answer the SEP-12 `PUT /customer` request with only a customer `id`. The hook replaces `customer` with that response, and `status` and `fields` are derived from `customer`.
+
+**Mitigation:** Call `getCustomer()` after each submission to load the current status. Treat an `undefined` status as "not loaded yet", not as a rejection.
+
+```tsx
+const { submitCustomerInfo, getCustomer } = useSep12Kyc({
+  kycServer,
+  authToken,
+});
+
+const submitKyc = async (fields: Record<string, string>) => {
+  const { id } = await submitCustomerInfo({ fields });
+  return getCustomer({ id }); // Restores `status` and `fields`.
+};
+```
+
 ---
 
 ## Summary Matrix of Edge Case Protections
@@ -598,3 +618,4 @@ const getAnchorToken = async (publicKey: string) => {
 | `useStellarBalances`    | Network Switch         | Key components by network to drop stale data           |
 | `useSorobanEvents`      | Polling Gap            | Refresh on visibility change; reconcile from state     |
 | `useSep10Auth`          | JWT Missing After Reload | Call `authenticate()` before each protected request    |
+| `useSep12Kyc`           | Status Lost on Submit  | Call `getCustomer()` after `submitCustomerInfo()`      |
