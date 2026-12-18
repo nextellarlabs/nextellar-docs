@@ -486,6 +486,23 @@ pnpm build
 
 For a quick ready-to-use checklist, see [Documentation Contributing Checklist](/docs/guides/contributing-checklist).
 
+## Next.js Configuration
+
+`next.config.ts` sets three project-specific options:
+
+| Setting                 | Value                                   | Purpose and constraints                                                                                        |
+| ----------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `turbopack`             | `{}`                                    | Next.js 16 builds with Turbopack by default. The empty object silences the warning about the `webpack` option. |
+| `webpack`               | Sets `config.cache = false`             | Disables the webpack cache. It applies only when you pass `--webpack`.                                         |
+| `images.remotePatterns` | `https://avatars.githubusercontent.com` | Lets `next/image` load images from this host. Images from any other remote host are rejected.                  |
+
+To extend the configuration safely:
+
+- Add keys to the existing `nextConfig` object. Replacing the whole object, for example with a snippet from another guide, drops these settings.
+- Add one `remotePatterns` entry per host, with an explicit `protocol` and `hostname`. Avoid wildcard hosts.
+- Keep the file as an ES module, because `package.json` sets `"type": "module"`.
+- Restart `pnpm dev` after a change, then confirm that `pnpm build` passes.
+
 ## Content Guidelines
 
 ### File Organization
