@@ -616,6 +616,22 @@ const merge = (signedXdr: string) => {
 };
 ```
 
+### 9. Network Is Not Inherited From the Provider (`usePathPayment`)
+
+**Symptom:** In an app configured for mainnet, path finding works, but building or submitting a swap fails, for example with `tx_bad_auth` or a wallet network mismatch.
+
+**Cause:** `horizonUrl` falls back to the `WalletProvider` value, but `network` does not. It defaults to `'TESTNET'`, so the transaction uses the testnet passphrase while requests go to mainnet Horizon.
+
+**Mitigation:** Derive `network` from the provider configuration and pass it to the hook.
+
+```tsx
+const config = useWalletConfig();
+
+const { findBestPath, buildPathPaymentXDR } = usePathPayment({
+  network: config?.network === Networks.PUBLIC ? 'PUBLIC' : 'TESTNET',
+});
+```
+
 ---
 
 ## Summary Matrix of Edge Case Protections
@@ -638,3 +654,4 @@ const merge = (signedXdr: string) => {
 | `useFeeEstimate`        | Testnet Fees on Mainnet | Pass the mainnet `horizonUrl`, not just `network`      |
 | `useHorizonStreaming`   | Duplicate Updates      | Make `onUpdate` safe to call repeatedly                |
 | `useMultisigTransaction` | Silent Failure         | Check for a `null` return and render `error`           |
+| `usePathPayment`        | Wrong Passphrase       | Pass `network` explicitly on mainnet                   |
