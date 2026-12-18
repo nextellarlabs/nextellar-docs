@@ -322,6 +322,19 @@ export const TocData: TocData = {
       ],
     },
   ],
+  'hooks/use-sep24-interactive': [
+    {
+      title: 'useSep24Interactive',
+      href: '/docs/hooks/use-sep24-interactive#usesep24interactive',
+      pages: [
+        { title: 'Prerequisites', href: '/docs/hooks/use-sep24-interactive#prerequisites' },
+        { title: 'Basic Usage', href: '/docs/hooks/use-sep24-interactive#basic-usage' },
+        { title: 'API Reference', href: '/docs/hooks/use-sep24-interactive#api-reference' },
+        { title: 'Errors', href: '/docs/hooks/use-sep24-interactive#errors' },
+        { title: 'Examples', href: '/docs/hooks/use-sep24-interactive#examples' },
+      ],
+    },
+  ],
   'hooks/use-offer-book': [
     {
       title: 'Orderbook / Offer Book',
