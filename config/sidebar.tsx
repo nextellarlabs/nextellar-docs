@@ -466,6 +466,7 @@ export const sidebarNav: SidebarSection[] = [
         title: 'Testing Docs Changes',
         href: '/docs/guides/testing-docs-changes',
       },
+      { title: 'Pull Request Previews', href: '/docs/guides/pr-previews' },
       { title: 'Editor Setup', href: '/docs/guides/editor-setup' },
       {
         title: 'ESLint Configuration',

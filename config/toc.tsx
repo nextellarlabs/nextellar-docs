@@ -322,6 +322,17 @@ export const TocData: TocData = {
       ],
     },
   ],
+  'guides/pr-previews': [
+    {
+      title: 'Pull Request Previews',
+      href: '/docs/guides/pr-previews#previewing-docs-in-pull-requests',
+      pages: [
+        { title: 'Preview Workflow', href: '/docs/guides/pr-previews#preview-workflow' },
+        { title: 'Limitations', href: '/docs/guides/pr-previews#limitations' },
+        { title: 'How Reviewers Should Preview', href: '/docs/guides/pr-previews#how-reviewers-should-preview' },
+      ],
+    },
+  ],
   'hooks/use-offer-book': [
     {
       title: 'Orderbook / Offer Book',
