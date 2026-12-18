@@ -296,6 +296,19 @@ export const TocData: TocData = {
       ],
     },
   ],
+  'hooks/use-sep10-auth': [
+    {
+      title: 'useSep10Auth',
+      href: '/docs/hooks/use-sep10-auth#usesep10auth',
+      pages: [
+        { title: 'Basic Usage', href: '/docs/hooks/use-sep10-auth#basic-usage' },
+        { title: 'API Reference', href: '/docs/hooks/use-sep10-auth#api-reference' },
+        { title: 'JWT Lifetime', href: '/docs/hooks/use-sep10-auth#jwt-lifetime' },
+        { title: 'Errors', href: '/docs/hooks/use-sep10-auth#errors' },
+        { title: 'Examples', href: '/docs/hooks/use-sep10-auth#examples' },
+      ],
+    },
+  ],
   'hooks/use-offer-book': [
     {
       title: 'Orderbook / Offer Book',
