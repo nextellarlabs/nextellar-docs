@@ -558,6 +558,30 @@ description: 'Clear description for SEO and navigation (50-160 chars)'
 </div>
 ```
 
+## TypeScript Configuration
+
+These are the notable settings in `tsconfig.json`:
+
+| Setting                                       | Reason                                                                          |
+| --------------------------------------------- | ------------------------------------------------------------------------------- |
+| `strict: true`                                | Enables all strict type checks, including null checks.                          |
+| `noEmit: true`                                | TypeScript only checks types. Next.js compiles the code.                        |
+| `module: esnext`, `moduleResolution: bundler` | Resolves imports the way the bundler does, without file extensions.             |
+| `isolatedModules: true`                       | Rejects code that cannot be compiled one file at a time.                        |
+| `jsx: react-jsx`                              | Uses the automatic JSX runtime, so files do not need to import `React` for JSX. |
+| `allowJs: true`                               | Lets TypeScript files import JavaScript files.                                  |
+| `skipLibCheck: true`                          | Skips type checks of declaration files, which speeds up checking.               |
+| `incremental: true`                           | Saves build information to make later checks faster.                            |
+| `plugins: [{ "name": "next" }]`               | Adds Next.js checks in editors that use the workspace TypeScript version.       |
+| `paths: { "@/*": ["./src/*"] }`               | Lets you import from `src/` with `@/`, without long relative paths.             |
+
+To extend the configuration safely:
+
+- Add path aliases to `paths`, and keep `@/*` unchanged.
+- Keep `strict` on. Fix a type error in the code instead of relaxing the option for the whole project.
+- `include` matches every `.ts` and `.tsx` file in the repository except `node_modules`, so a new script or test is type checked too.
+- After a change, run `pnpm exec tsc --noEmit`.
+
 ## Getting Help
 
 **Build Issues**
