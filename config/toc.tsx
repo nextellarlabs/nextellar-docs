@@ -264,10 +264,19 @@ export const TocData: TocData = {
       title: 'useClaimableBalances',
       href: '/docs/hooks/use-claimable-balances#useclaimablebalances',
       pages: [
-        { title: 'Basic Usage', href: '/docs/hooks/use-claimable-balances#basic-usage' },
-        { title: 'API Reference', href: '/docs/hooks/use-claimable-balances#api-reference' },
+        {
+          title: 'Basic Usage',
+          href: '/docs/hooks/use-claimable-balances#basic-usage',
+        },
+        {
+          title: 'API Reference',
+          href: '/docs/hooks/use-claimable-balances#api-reference',
+        },
         { title: 'Errors', href: '/docs/hooks/use-claimable-balances#errors' },
-        { title: 'Examples', href: '/docs/hooks/use-claimable-balances#examples' },
+        {
+          title: 'Examples',
+          href: '/docs/hooks/use-claimable-balances#examples',
+        },
       ],
     },
   ],
@@ -276,11 +285,26 @@ export const TocData: TocData = {
       title: 'useClaimableBalanceList',
       href: '/docs/hooks/use-claimable-balance-list#useclaimablebalancelist',
       pages: [
-        { title: 'When to use it', href: '/docs/hooks/use-claimable-balance-list#when-to-use-it' },
-        { title: 'Basic Usage', href: '/docs/hooks/use-claimable-balance-list#basic-usage' },
-        { title: 'API Reference', href: '/docs/hooks/use-claimable-balance-list#api-reference' },
-        { title: 'Errors', href: '/docs/hooks/use-claimable-balance-list#errors' },
-        { title: 'Testing with Storybook', href: '/docs/hooks/use-claimable-balance-list#testing-with-storybook' },
+        {
+          title: 'When to use it',
+          href: '/docs/hooks/use-claimable-balance-list#when-to-use-it',
+        },
+        {
+          title: 'Basic Usage',
+          href: '/docs/hooks/use-claimable-balance-list#basic-usage',
+        },
+        {
+          title: 'API Reference',
+          href: '/docs/hooks/use-claimable-balance-list#api-reference',
+        },
+        {
+          title: 'Errors',
+          href: '/docs/hooks/use-claimable-balance-list#errors',
+        },
+        {
+          title: 'Testing with Storybook',
+          href: '/docs/hooks/use-claimable-balance-list#testing-with-storybook',
+        },
       ],
     },
   ],
@@ -289,10 +313,101 @@ export const TocData: TocData = {
       title: 'useCreateClaimableBalance',
       href: '/docs/hooks/use-create-claimable-balance#usecreateclaimablebalance',
       pages: [
-        { title: 'Basic Usage', href: '/docs/hooks/use-create-claimable-balance#basic-usage' },
-        { title: 'API Reference', href: '/docs/hooks/use-create-claimable-balance#api-reference' },
-        { title: 'Errors', href: '/docs/hooks/use-create-claimable-balance#errors' },
-        { title: 'Examples', href: '/docs/hooks/use-create-claimable-balance#examples' },
+        {
+          title: 'Basic Usage',
+          href: '/docs/hooks/use-create-claimable-balance#basic-usage',
+        },
+        {
+          title: 'API Reference',
+          href: '/docs/hooks/use-create-claimable-balance#api-reference',
+        },
+        {
+          title: 'Errors',
+          href: '/docs/hooks/use-create-claimable-balance#errors',
+        },
+        {
+          title: 'Examples',
+          href: '/docs/hooks/use-create-claimable-balance#examples',
+        },
+      ],
+    },
+  ],
+  'hooks/use-federation-lookup': [
+    {
+      title: 'useFederationLookup',
+      href: '/docs/hooks/use-federation-lookup#usefederationlookup',
+      pages: [
+        {
+          title: 'How resolution works',
+          href: '/docs/hooks/use-federation-lookup#how-resolution-works',
+        },
+        {
+          title: 'Basic Usage',
+          href: '/docs/hooks/use-federation-lookup#basic-usage',
+        },
+        {
+          title: 'API Reference',
+          href: '/docs/hooks/use-federation-lookup#api-reference',
+        },
+        { title: 'Errors', href: '/docs/hooks/use-federation-lookup#errors' },
+        {
+          title: 'Examples',
+          href: '/docs/hooks/use-federation-lookup#examples',
+        },
+      ],
+    },
+  ],
+  'hooks/use-sep30-recovery': [
+    {
+      title: 'useSep30Recovery',
+      href: '/docs/hooks/use-sep30-recovery#usesep30recovery',
+      pages: [
+        {
+          title: 'Basic Usage',
+          href: '/docs/hooks/use-sep30-recovery#basic-usage',
+        },
+        {
+          title: 'API Reference',
+          href: '/docs/hooks/use-sep30-recovery#api-reference',
+        },
+        { title: 'Errors', href: '/docs/hooks/use-sep30-recovery#errors' },
+        { title: 'Examples', href: '/docs/hooks/use-sep30-recovery#examples' },
+      ],
+    },
+  ],
+  'hooks/use-sep38-quote': [
+    {
+      title: 'useSep38Quote',
+      href: '/docs/hooks/use-sep38-quote#usesep38quote',
+      pages: [
+        {
+          title: 'Basic Usage',
+          href: '/docs/hooks/use-sep38-quote#basic-usage',
+        },
+        {
+          title: 'API Reference',
+          href: '/docs/hooks/use-sep38-quote#api-reference',
+        },
+        { title: 'Errors', href: '/docs/hooks/use-sep38-quote#errors' },
+        { title: 'Examples', href: '/docs/hooks/use-sep38-quote#examples' },
+      ],
+    },
+  ],
+  'hooks/use-sep41-token': [
+    {
+      title: 'useSep41Token',
+      href: '/docs/hooks/use-sep41-token#usesep41token',
+      pages: [
+        {
+          title: 'Basic Usage',
+          href: '/docs/hooks/use-sep41-token#basic-usage',
+        },
+        {
+          title: 'API Reference',
+          href: '/docs/hooks/use-sep41-token#api-reference',
+        },
+        { title: 'Errors', href: '/docs/hooks/use-sep41-token#errors' },
+        { title: 'Examples', href: '/docs/hooks/use-sep41-token#examples' },
       ],
     },
   ],

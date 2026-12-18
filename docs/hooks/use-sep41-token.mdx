@@ -1,0 +1,277 @@
+---
+title: useSep41Token
+description: Read SEP-41 Soroban token balances and allowances as exact decimals and build unsigned transfer, approve and transfer_from transactions
+date: 2026-12-18
+---
+
+# useSep41Token
+
+The `useSep41Token` hook gives you typed helpers for a [SEP-41](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0041.md) token contract (the Soroban token interface, which Stellar Asset Contracts also implement). It is built on [`useSorobanContract`](/docs/hooks/use-soroban-contract): read methods simulate `decimals`, `balance` and `allowance` and return exact decimal strings, and write methods return unsigned transaction XDR for a wallet to prepare, sign and submit.
+
+<Note>
+  **Ships in:** default
+  <br />
+  Source: `src/hooks/useSep41Token.ts`. It is not re-exported from
+  `src/hooks/index.ts`, so import it from its own file.
+</Note>
+
+## Features
+
+- **Exact amounts**: amounts are `bigint` values in the token's smallest unit, formatted with the token's `decimals` without going through `number`, so large i128 balances keep every digit.
+- **Human-readable input**: write methods take amounts like `"1.25"` and convert them using the token's decimals.
+- **Input checks**: rejects negative or malformed amounts, more decimal places than the token supports, amounts above the i128 maximum, and an out-of-range `liveUntilLedger`.
+- **Unsigned XDR**: `transfer`, `approve` and `transfer_from` are built against the signer's real account sequence, ready for a wallet.
+- **Combined state**: `loading` and `error` cover both the hook's own calls and the underlying `useSorobanContract`.
+
+## Basic Usage
+
+```tsx
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useSep41Token, type Sep41TokenAmount } from '@/hooks/useSep41Token';
+
+const TOKEN_ID = process.env.NEXT_PUBLIC_TOKEN_CONTRACT_ID!; // C...
+
+export default function TokenBalance({ account }: { account: string }) {
+  const { getBalance, loading, error } = useSep41Token({
+    contractId: TOKEN_ID,
+    network: 'TESTNET',
+  });
+  const [balance, setBalance] = useState<Sep41TokenAmount | null>(null);
+
+  useEffect(() => {
+    getBalance(account)
+      .then(setBalance)
+      .catch(() => {
+        // The error is also available as `error`.
+      });
+  }, [account, getBalance]);
+
+  if (loading && !balance) return <p>Loading balance...</p>;
+  if (error) return <p role="alert">Error: {error.message}</p>;
+
+  return <p>Balance: {balance?.formatted ?? '0'}</p>;
+}
+```
+
+## API Reference
+
+### Signature
+
+```typescript
+useSep41Token(options: SorobanContractOptions): Sep41TokenReturn
+```
+
+### Options
+
+The hook takes the same options as `useSorobanContract`:
+
+```typescript
+interface SorobanContractOptions {
+  contractId: string;
+  sorobanRpc?: string;
+  network?: 'TESTNET' | 'PUBLIC';
+}
+```
+
+| Option       | Type                    | Default                               | Description                               |
+| ------------ | ----------------------- | ------------------------------------- | ----------------------------------------- |
+| `contractId` | `string`                | required                              | The token contract address (`C...`)       |
+| `sorobanRpc` | `string`                | `https://soroban-testnet.stellar.org` | Soroban RPC endpoint                      |
+| `network`    | `'TESTNET' \| 'PUBLIC'` | `TESTNET`                             | Network passphrase for built transactions |
+
+These options do not fall back to `WalletProvider`. Pass `sorobanRpc` and `network: 'PUBLIC'` explicitly on mainnet.
+
+### Return Value
+
+```typescript
+interface Sep41TokenReturn {
+  getDecimals: () => Promise<number>;
+  getBalance: (account: string) => Promise<Sep41TokenAmount>;
+  getAllowance: (from: string, spender: string) => Promise<Sep41TokenAmount>;
+  buildTransferXDR: (params: Sep41TransferParams) => Promise<string>;
+  buildApproveXDR: (params: Sep41ApproveParams) => Promise<string>;
+  buildTransferFromXDR: (params: Sep41TransferFromParams) => Promise<string>;
+  loading: boolean;
+  error: Error | null;
+}
+```
+
+| Field                  | Description                                                                                                |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `getDecimals`          | Calls `decimals()` and resolves with an integer from 0 to 38.                                              |
+| `getBalance`           | Calls `decimals()` and `balance(account)`, and resolves with the amount.                                   |
+| `getAllowance`         | Calls `decimals()` and `allowance(from, spender)`, and resolves with the amount `spender` may still spend. |
+| `buildTransferXDR`     | Builds `transfer(from, to, amount)`. The source account is `from`, who must sign.                          |
+| `buildApproveXDR`      | Builds `approve(from, spender, amount, live_until_ledger)`. The source account is `from`, who must sign.   |
+| `buildTransferFromXDR` | Builds `transfer_from(spender, from, to, amount)`. The source account is `spender`, who must sign.         |
+| `loading`              | `true` while any hook method or the underlying contract call is in progress.                               |
+| `error`                | The last error from a hook method, otherwise the underlying `useSorobanContract` error, otherwise `null`.  |
+
+Every method reads `decimals()` again on each call. The value is not cached.
+
+### Types
+
+```typescript
+interface Sep41TokenAmount {
+  /** Amount in the token's smallest units. */
+  raw: bigint;
+  /** Exact decimal representation using the token's decimals. */
+  formatted: string;
+  decimals: number;
+}
+
+interface Sep41TransferParams {
+  from: string;
+  to: string;
+  amount: string; // e.g. "1.25"
+}
+
+interface Sep41ApproveParams {
+  from: string;
+  spender: string;
+  amount: string;
+  /** Ledger sequence until which the allowance is valid (0 to 4294967295). */
+  liveUntilLedger: number;
+}
+
+interface Sep41TransferFromParams {
+  spender: string;
+  from: string;
+  to: string;
+  amount: string;
+}
+```
+
+`formatted` drops trailing zeros: with 7 decimals, a `raw` of `12500000n` formats as `"1.25"`.
+
+### Amount helpers
+
+The module also exports the conversion functions the hook uses:
+
+```typescript
+parseSep41Amount(amount: string, decimals: number): bigint
+formatSep41Amount(raw: bigint, decimals: number): string
+```
+
+```typescript
+import { parseSep41Amount, formatSep41Amount } from '@/hooks/useSep41Token';
+
+parseSep41Amount('1.25', 7); // 12500000n
+parseSep41Amount('1.2500', 2); // 125n (trailing zeros beyond the token's decimals are allowed)
+formatSep41Amount(12500000n, 7); // "1.25"
+```
+
+<Note type="warning">
+  The built XDR is a plain invocation: it has not been simulated, so it carries
+  no Soroban resource data or authorization entries. Prepare it before signing,
+  for example with your wallet adapter or the Stellar SDK's
+  `rpc.Server.prepareTransaction`, then sign and submit it.
+</Note>
+
+## Errors
+
+All methods **throw**, so wrap them in `try`/`catch`. The error is also stored in `error`.
+
+| Message                                                                                         | Cause                                                                               |
+| ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `Unsupported token decimals: expected an integer from 0 to 38.`                                 | `decimals()` returned something else (including when a footprint restore is needed) |
+| `Token balance() returned a non-i128 amount.` / `Token allowance() returned a non-i128 amount.` | The contract did not return an i128                                                 |
+| `Token balance() returned a negative amount.` / `Token allowance() returned a negative amount.` | The contract returned a value below zero                                            |
+| `Token amount must be a non-negative decimal number.`                                           | `amount` is not like `"10"` or `"1.25"` (no sign, no leading zeros, no exponent)    |
+| `Token amount has more than <decimals> significant decimal places.`                             | `amount` has non-zero digits beyond the token's decimals                            |
+| `Token amount exceeds the maximum supported i128 value.`                                        | The converted amount is larger than the i128 maximum                                |
+| `liveUntilLedger must be an integer between 0 and 4294967295.`                                  | `buildApproveXDR` got an invalid `liveUntilLedger`                                  |
+| `Failed to build the <name> token transaction.`                                                 | No XDR came back from the builder                                                   |
+| `Simulation error: <details>`                                                                   | A read call failed in simulation                                                    |
+| RPC error                                                                                       | The RPC could not be reached, or the source account does not exist                  |
+
+<Note type="alert">
+  An invalid `contractId` makes `useSorobanContract` throw **during render** with `Invalid Soroban contract ID: "<id>"...`. Validate the ID first (for example with `isValidContractId` from `@/hooks/useSorobanContract`), or wrap the component in an error boundary.
+</Note>
+
+## Examples
+
+### Transfer with the connected wallet
+
+```tsx
+import { Networks, rpc, TransactionBuilder } from '@stellar/stellar-sdk';
+import { useSep41Token } from '@/hooks/useSep41Token';
+import { useStellarWallet } from '@/hooks/useStellarWallet';
+import { signTransaction } from '@/lib/stellar-wallet-kit';
+
+const RPC_URL = 'https://soroban-testnet.stellar.org';
+const server = new rpc.Server(RPC_URL);
+
+function SendToken({ contractId }: { contractId: string }) {
+  const { publicKey } = useStellarWallet();
+  const token = useSep41Token({
+    contractId,
+    sorobanRpc: RPC_URL,
+    network: 'TESTNET',
+  });
+
+  async function send(to: string, amount: string) {
+    if (!publicKey) return;
+    try {
+      const xdr = await token.buildTransferXDR({ from: publicKey, to, amount });
+      // Simulate to add resource data and auth entries.
+      const prepared = await server.prepareTransaction(
+        TransactionBuilder.fromXDR(xdr, Networks.TESTNET)
+      );
+      // Sign with the connected wallet, then submit.
+      const signedXdr = await signTransaction({
+        unsignedTransaction: prepared.toXDR(),
+        address: publicKey,
+      });
+      await server.sendTransaction(
+        TransactionBuilder.fromXDR(signedXdr, Networks.TESTNET)
+      );
+    } catch (err) {
+      console.error('Transfer failed', err);
+    }
+  }
+
+  // ...
+}
+```
+
+`signTransaction` from `src/lib/stellar-wallet-kit.ts` signs with whichever wallet the user connected through Stellar Wallets Kit and resolves with the signed XDR. `sendTransaction` only queues the transaction: poll `server.getTransaction(hash)` to confirm it.
+
+### Approve a spender, then check the allowance
+
+```tsx
+const token = useSep41Token({ contractId: TOKEN_ID });
+
+// Allowance valid until ledger 2,000,000.
+const approveXdr = await token.buildApproveXDR({
+  from: owner,
+  spender,
+  amount: '50',
+  liveUntilLedger: 2_000_000,
+});
+// ...prepare, sign as `owner` and submit approveXdr...
+
+const allowance = await token.getAllowance(owner, spender);
+console.log(`${spender} can spend ${allowance.formatted}`);
+```
+
+### Spend an allowance
+
+```tsx
+// Signed by the spender, who moves tokens from `owner` to `recipient`.
+const xdr = await token.buildTransferFromXDR({
+  spender,
+  from: owner,
+  to: recipient,
+  amount: '10',
+});
+```
+
+## Related
+
+- [SEP-41: Soroban token interface](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0041.md)
+- [`useSorobanContract`](/docs/hooks/use-soroban-contract): the lower-level hook this one is built on
+- [`useStellarWallet`](/docs/hooks/use-stellar-wallet): sign transactions with the connected wallet
+- [Formatting asset amounts](/docs/guides/formatting-asset-amounts)
