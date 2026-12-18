@@ -393,6 +393,10 @@ export const sidebarNav: SidebarSection[] = [
         title: 'useSep30Recovery',
         href: '/docs/hooks/use-sep30-recovery',
       },
+      {
+        title: 'useSep38Quote',
+        href: '/docs/hooks/use-sep38-quote',
+      },
     ],
   },
 

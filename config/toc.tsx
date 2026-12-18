@@ -375,6 +375,24 @@ export const TocData: TocData = {
       ],
     },
   ],
+  'hooks/use-sep38-quote': [
+    {
+      title: 'useSep38Quote',
+      href: '/docs/hooks/use-sep38-quote#usesep38quote',
+      pages: [
+        {
+          title: 'Basic Usage',
+          href: '/docs/hooks/use-sep38-quote#basic-usage',
+        },
+        {
+          title: 'API Reference',
+          href: '/docs/hooks/use-sep38-quote#api-reference',
+        },
+        { title: 'Errors', href: '/docs/hooks/use-sep38-quote#errors' },
+        { title: 'Examples', href: '/docs/hooks/use-sep38-quote#examples' },
+      ],
+    },
+  ],
   'hooks/use-offer-book': [
     {
       title: 'Orderbook / Offer Book',

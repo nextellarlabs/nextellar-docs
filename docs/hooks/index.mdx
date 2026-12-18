@@ -57,6 +57,7 @@ A quick reference of every hook, its category, and what it does. Click a hook na
 | [`useSorobanContract`](/docs/hooks/use-soroban-contract)                | Soroban     | Read contract state via simulation and build invoke transactions for signing.                |
 | [`useSorobanEvents`](/docs/hooks/use-soroban-events)                    | Soroban     | Subscribe to Soroban contract events with cursor-based pagination and polling.               |
 | [`useSep30Recovery`](/docs/hooks/use-sep30-recovery)                    | Anchor      | Register recovery signers with a SEP-30 server and request recovery transactions.            |
+| [`useSep38Quote`](/docs/hooks/use-sep38-quote)                          | Anchor      | Request SEP-38 indicative prices and firm, expiring quotes from an anchor.                   |
 
 Related building blocks: [`WalletProvider`](/docs/hooks/wallet-provider) supplies shared config that every hook auto-consumes, [`WalletConnectButton`](/docs/hooks/wallet-connect-button) is a ready-made UI on top of `useStellarWallet`, and [Hook Reference & Edge Cases](/docs/hooks/hook-reference-edge-cases) covers failure modes for each hook.
 
@@ -127,6 +128,10 @@ Subscribe to Soroban contract events with cursor-based pagination and optional p
 ### [useSep30Recovery](/docs/hooks/use-sep30-recovery)
 
 Discover a SEP-30 recovery server, register recovery signers for an account and request a signed recovery transaction.
+
+### [useSep38Quote](/docs/hooks/use-sep38-quote)
+
+Request SEP-38 indicative prices and firm quotes on demand, with race-safe state and quote expiry.
 
 ---
 
