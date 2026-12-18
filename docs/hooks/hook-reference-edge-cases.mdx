@@ -574,6 +574,30 @@ const { presets, loading, error } = useFeeEstimate({
 const canUseFee = !loading && !error;
 ```
 
+### 7. Polling Continues After the Stream Reconnects (`useHorizonStreaming`)
+
+**Symptom:** After a dropped connection recovers, `streaming` and `polling` are both `true`, and `onUpdate` runs for stream messages and on every poll interval.
+
+**Cause:** A stream error starts the polling fallback and schedules a reconnect. The reconnect does not clear the polling timer. The timer is cleared only when the stream is torn down, for example by `stop()`, `enabled: false`, or a change of account.
+
+**Mitigation:** Make `onUpdate` safe to call repeatedly: reload data rather than appending to it, and skip the call if a reload is already running. Do not treat `polling: true` as proof that the stream is down.
+
+```tsx
+const inFlight = useRef(false);
+
+const onUpdate = async () => {
+  if (inFlight.current) return;
+  inFlight.current = true;
+  try {
+    await refresh();
+  } finally {
+    inFlight.current = false;
+  }
+};
+
+const { streaming, polling } = useHorizonStreaming(publicKey, onUpdate);
+```
+
 ---
 
 ## Summary Matrix of Edge Case Protections
@@ -594,3 +618,4 @@ const canUseFee = !loading && !error;
 | `useStellarBalances`    | Network Switch         | Key components by network to drop stale data           |
 | `useSorobanEvents`      | Polling Gap            | Refresh on visibility change; reconcile from state     |
 | `useFeeEstimate`        | Testnet Fees on Mainnet | Pass the mainnet `horizonUrl`, not just `network`      |
+| `useHorizonStreaming`   | Duplicate Updates      | Make `onUpdate` safe to call repeatedly                |
