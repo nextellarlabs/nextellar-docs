@@ -58,6 +58,7 @@ A quick reference of every hook, its category, and what it does. Click a hook na
 | [`useSep10Auth`](/docs/hooks/use-sep10-auth)                   | Anchor      | Authenticate an account with an anchor through SEP-10 and manage the JWT.             |
 | [`useSep12Kyc`](/docs/hooks/use-sep12-kyc)                     | Anchor      | Read KYC status and submit customer fields and files to an anchor.                    |
 | [`useSep24Interactive`](/docs/hooks/use-sep24-interactive)     | Anchor      | Run anchor-hosted deposits and withdrawals in a popup or iframe.                      |
+| [`useSep6`](/docs/hooks/use-sep6)                              | Anchor      | Start and track non-interactive deposits and withdrawals with an anchor.              |
 
 Related building blocks: [`WalletProvider`](/docs/hooks/wallet-provider) supplies shared config that every hook auto-consumes, [`WalletConnectButton`](/docs/hooks/wallet-connect-button) is a ready-made UI on top of `useStellarWallet`, and [Hook Reference & Edge Cases](/docs/hooks/hook-reference-edge-cases) covers failure modes for each hook.
 
@@ -132,6 +133,10 @@ Read SEP-12 KYC status from an anchor and submit the fields and files it asks fo
 ### [useSep24Interactive](/docs/hooks/use-sep24-interactive)
 
 Run a SEP-24 deposit or withdrawal on the anchor's own page, in a popup or iframe, and track its status.
+
+### [useSep6](/docs/hooks/use-sep6)
+
+Start and track SEP-6 deposits and withdrawals with your own UI. KYC requirements are returned as results.
 
 ---
 

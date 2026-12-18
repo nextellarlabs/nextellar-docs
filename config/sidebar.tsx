@@ -391,6 +391,7 @@ export const sidebarNav: SidebarSection[] = [
         title: 'useSep24Interactive',
         href: '/docs/hooks/use-sep24-interactive',
       },
+      { title: 'useSep6', href: '/docs/hooks/use-sep6' },
     ],
   },
 

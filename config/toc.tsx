@@ -335,6 +335,19 @@ export const TocData: TocData = {
       ],
     },
   ],
+  'hooks/use-sep6': [
+    {
+      title: 'useSep6',
+      href: '/docs/hooks/use-sep6#usesep6',
+      pages: [
+        { title: 'Prerequisites', href: '/docs/hooks/use-sep6#prerequisites' },
+        { title: 'Basic Usage', href: '/docs/hooks/use-sep6#basic-usage' },
+        { title: 'API Reference', href: '/docs/hooks/use-sep6#api-reference' },
+        { title: 'Errors', href: '/docs/hooks/use-sep6#errors' },
+        { title: 'Examples', href: '/docs/hooks/use-sep6#examples' },
+      ],
+    },
+  ],
   'hooks/use-offer-book': [
     {
       title: 'Orderbook / Offer Book',
