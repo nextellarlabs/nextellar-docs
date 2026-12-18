@@ -598,6 +598,24 @@ const submitKyc = async (fields: Record<string, string>) => {
 };
 ```
 
+### 8. Anchor Popup Blocked by the Browser (`useSep24Interactive`)
+
+**Symptom:** `status` becomes `'error'` right after `start()`, and the anchor's deposit or withdrawal window never opens.
+
+**Cause:** In the default `popup` mode, the hook requests the interactive URL from the anchor before it opens the window. Browsers may no longer treat the window as a response to the user's click, and block it. `start()` does not reject in this case, so a `try`/`catch` around it will not detect the problem.
+
+**Mitigation:** The transaction already exists and `url` is still set, so offer it as a link instead of calling `start()` again, which would create a second transaction. Polling continues unless `pollIntervalMs` is `0`, so `status` still updates once the user finishes the form. `error` is not cleared when that happens, so base the UI on `status`. To avoid popups entirely, start with `mode: 'iframe'` and render [`Sep24InteractiveFrame`](/docs/components/sep24-interactive-frame).
+
+```tsx
+{
+  sep24.status === 'error' && sep24.url && (
+    <a href={sep24.url} target="_blank" rel="noopener noreferrer">
+      Continue with the anchor
+    </a>
+  );
+}
+```
+
 ---
 
 ## Summary Matrix of Edge Case Protections
@@ -619,3 +637,4 @@ const submitKyc = async (fields: Record<string, string>) => {
 | `useSorobanEvents`      | Polling Gap            | Refresh on visibility change; reconcile from state     |
 | `useSep10Auth`          | JWT Missing After Reload | Call `authenticate()` before each protected request    |
 | `useSep12Kyc`           | Status Lost on Submit  | Call `getCustomer()` after `submitCustomerInfo()`      |
+| `useSep24Interactive`   | Blocked Popup          | Offer `url` as a link, or start in `iframe` mode       |
