@@ -616,6 +616,26 @@ const submitKyc = async (fields: Record<string, string>) => {
 }
 ```
 
+### 9. KYC Requirement Returned as a Result (`useSep6`)
+
+**Symptom:** `deposit()` or `withdraw()` resolves and `error` is `null`, but there are no transfer instructions to show.
+
+**Cause:** When an anchor needs KYC, it answers with HTTP 403 and a SEP-6 customer information body. The hook returns that as a result instead of throwing, with `kind` set to `'customer_info_needed'` (SEP-12 fields are missing) or `'customer_info_status'` (KYC is pending or was denied).
+
+**Mitigation:** Check `kind` before rendering instructions. `needsCustomerInfo` is `true` for both kinds, so use `kind` to decide between collecting fields and showing a review status.
+
+```tsx
+const result = await sep6.deposit({ assetCode: 'USDC', account: publicKey });
+
+if (result.kind === 'customer_info_needed') {
+  collectKycFields(result.fields); // Submit these through SEP-12.
+} else if (result.kind === 'customer_info_status') {
+  showKycStatus(result.status, result.moreInfoUrl);
+} else {
+  showInstructions(result);
+}
+```
+
 ---
 
 ## Summary Matrix of Edge Case Protections
@@ -638,3 +658,4 @@ const submitKyc = async (fields: Record<string, string>) => {
 | `useSep10Auth`          | JWT Missing After Reload | Call `authenticate()` before each protected request    |
 | `useSep12Kyc`           | Status Lost on Submit  | Call `getCustomer()` after `submitCustomerInfo()`      |
 | `useSep24Interactive`   | Blocked Popup          | Offer `url` as a link, or start in `iframe` mode       |
+| `useSep6`               | KYC Required (403)     | Check `result.kind` before showing instructions        |
