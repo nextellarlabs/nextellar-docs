@@ -104,6 +104,7 @@ export const sidebarNav: SidebarSection[] = [
         title: 'Exit Codes & CI Integration',
         href: '/docs/cli/exit-codes-and-ci',
       },
+      { title: 'CLI Rate Limits', href: '/docs/cli/rate-limits' },
     ],
   },
 

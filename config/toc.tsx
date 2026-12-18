@@ -309,6 +309,19 @@ export const TocData: TocData = {
       ],
     },
   ],
+  'cli/rate-limits': [
+    {
+      title: 'CLI Rate Limits',
+      href: '/docs/cli/rate-limits#cli-rate-limits',
+      pages: [
+        { title: 'Which Commands Make Requests', href: '/docs/cli/rate-limits#which-commands-make-requests' },
+        { title: 'Known Limits', href: '/docs/cli/rate-limits#known-limits' },
+        { title: 'Retry Guidance', href: '/docs/cli/rate-limits#retry-guidance' },
+        { title: 'Reducing Requests', href: '/docs/cli/rate-limits#reducing-requests' },
+        { title: 'Example Handling', href: '/docs/cli/rate-limits#example-handling' },
+      ],
+    },
+  ],
   'hooks/use-offer-book': [
     {
       title: 'Orderbook / Offer Book',
