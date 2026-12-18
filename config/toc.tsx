@@ -309,6 +309,19 @@ export const TocData: TocData = {
       ],
     },
   ],
+  'hooks/use-sep12-kyc': [
+    {
+      title: 'useSep12Kyc',
+      href: '/docs/hooks/use-sep12-kyc#usesep12kyc',
+      pages: [
+        { title: 'Prerequisites', href: '/docs/hooks/use-sep12-kyc#prerequisites' },
+        { title: 'Basic Usage', href: '/docs/hooks/use-sep12-kyc#basic-usage' },
+        { title: 'API Reference', href: '/docs/hooks/use-sep12-kyc#api-reference' },
+        { title: 'Errors', href: '/docs/hooks/use-sep12-kyc#errors' },
+        { title: 'Examples', href: '/docs/hooks/use-sep12-kyc#examples' },
+      ],
+    },
+  ],
   'hooks/use-offer-book': [
     {
       title: 'Orderbook / Offer Book',
