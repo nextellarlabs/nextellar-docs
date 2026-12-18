@@ -598,6 +598,20 @@ if (trustlines.length > 0 || dataKeys.length > 0) {
 const xdr = await buildAccountMergeXDR({ source, destination, confirm: true });
 ```
 
+### 8. Clawback Cannot Be Enabled on an Existing Trustline (`useAssetIssuerTools`)
+
+**Symptom:** A transaction built with `clawbackEnabled: true` fails when submitted.
+
+**Cause:** The `TrustLineFlagUpdates` type accepts `true`, and the hook does not reject it, but the Stellar protocol only allows the trustline clawback flag to be cleared. A trustline gets the flag when it is created while the issuer account has `AUTH_CLAWBACK_ENABLED` set.
+
+**Mitigation:** Pass only `clawbackEnabled: false`, or omit it. To be able to claw back from holders, set `AUTH_REVOCABLE` and `AUTH_CLAWBACK_ENABLED` on the issuer before they create their trustlines.
+
+```tsx
+const xdr = await buildSetFlagsXDR({
+  setFlags: ['AUTH_REVOCABLE', 'AUTH_CLAWBACK_ENABLED'],
+});
+```
+
 ---
 
 ## Summary Matrix of Edge Case Protections
@@ -619,3 +633,4 @@ const xdr = await buildAccountMergeXDR({ source, destination, confirm: true });
 | `useSorobanEvents`      | Polling Gap            | Refresh on visibility change; reconcile from state     |
 | `useAccountData`        | Stale Entries          | Call `refresh()` after a successful submission         |
 | `useAccountMerge`       | Leftover Subentries    | Remove trustlines and data entries first               |
+| `useAssetIssuerTools`   | Clawback Re-enable     | Only pass `clawbackEnabled: false`                     |
