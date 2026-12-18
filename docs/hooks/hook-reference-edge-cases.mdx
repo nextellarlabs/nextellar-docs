@@ -578,6 +578,34 @@ if (!result.success) {
 setStatus(`Sequence is now ${targetSequence}`);
 ```
 
+### 7. Deploy XDR Needs Rebuilding Before Signing (`useContractDeploy`)
+
+**Symptom:** Signing and submitting `uploadXdr`, `deployXdr` or `constructorXdr` as returned fails, for example with `tx_bad_seq`.
+
+**Cause:** `buildDeployXDR` does not contact the network. It builds the transactions from a placeholder account with sequence `0`, and does not simulate them, so they carry no Soroban resource data.
+
+**Mitigation:** For each transaction in order, load the source account, rebuild the operation with its real sequence number, and call `prepareTransaction`. Wait for each one to succeed before preparing the next, and use the RPC server and passphrase that match the hook's `network`.
+
+```tsx
+const server = new rpc.Server('https://soroban-testnet.stellar.org');
+
+async function prepare(xdr: string, source: string) {
+  const draft = TransactionBuilder.fromXDR(
+    xdr,
+    Networks.TESTNET
+  ) as Transaction;
+  const account = await server.getAccount(source);
+  const rebuilt = new TransactionBuilder(account, {
+    fee: BASE_FEE,
+    networkPassphrase: Networks.TESTNET,
+  })
+    .addOperation(draft.toEnvelope().v1().tx().operations()[0])
+    .setTimeout(60)
+    .build();
+  return (await server.prepareTransaction(rebuilt)).toXDR();
+}
+```
+
 ---
 
 ## Summary Matrix of Edge Case Protections
@@ -598,3 +626,4 @@ setStatus(`Sequence is now ${targetSequence}`);
 | `useStellarBalances`    | Network Switch         | Key components by network to drop stale data           |
 | `useSorobanEvents`      | Polling Gap            | Refresh on visibility change; reconcile from state     |
 | `useBumpSequence`       | Failure Looks Resolved | Check `result.success` after submitting                |
+| `useContractDeploy`     | Unsubmittable XDR      | Rebuild with a real sequence, then prepare             |
