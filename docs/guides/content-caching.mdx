@@ -1,0 +1,102 @@
+---
+title: Content Caching Strategies
+description: The caching layers for Nextellar documentation content, how to invalidate each one, and where to configure them.
+date: 2026-12-18
+---
+
+# Content Caching Strategies
+
+This page explains where documentation content is cached, from reading an MDX file to delivering a page, and how to clear each layer when you see old content.
+
+## Caching Layers
+
+| Layer            | Where                 | What is cached                         | Lifetime                         |
+| ---------------- | --------------------- | -------------------------------------- | -------------------------------- |
+| Compiled MDX     | `src/lib/content.ts`  | Compiled code for each file            | Until the process restarts       |
+| Document list    | `src/lib/content.ts`  | All parsed documents                   | Until the process restarts       |
+| Version metadata | `src/lib/versions.ts` | The contents of `docs/versions.json`   | Until the process or tab reloads |
+| Static pages     | `.next/`              | Pages rendered at build time           | Until the next build             |
+| HTTP             | Browser and CDN       | Responses                              | Set by response headers          |
+| CI               | GitHub Actions cache  | Package store, `node_modules`, `.next` | Until the key changes            |
+
+### Compiled MDX
+
+`compileMdx` keeps each compiled file in memory, keyed by its path. It recompiles when the file's modification time changes.
+
+The key does not include files pulled in by `remark-code-import`. If you use that feature and change only the imported file, restart the server or save the MDX file again.
+
+### Document List
+
+`getAllDocuments` builds a key from every file path under `docs/` and its modification time. Adding, removing, or editing a file changes the key and rebuilds the list. Each call still reads the directory tree to compute the key, but skips parsing when nothing changed.
+
+### Version Metadata
+
+`loadVersionsMetadata` stores the parsed metadata in a module variable and never expires it. After you edit `docs/versions.json`, restart the server and reload the page.
+
+### Static Pages
+
+The documentation routes use `generateStaticParams`, so `pnpm build` renders the known pages ahead of time. They set no `revalidate` interval. A content change reaches production only after a new build and deployment.
+
+### HTTP
+
+The repository sets no custom cache headers, so Next.js defaults apply in production:
+
+- Files under `/_next/static` have hashed names and are cached as immutable.
+- Prerendered pages are marked as cacheable by shared caches for a long time.
+- Files in `public/` are revalidated by default.
+
+A CDN or hosting provider can change this behavior. Check the headers you receive:
+
+```bash
+curl -I https://your-site.example.com/en/docs/guides/content-caching
+```
+
+### CI
+
+`.github/workflows/docs-ci.yml` caches the pnpm store and `node_modules` using a hash of `pnpm-lock.yaml`. It caches `.next` using the lockfile and source file hashes, with `restore-keys` that can restore an older cache when nothing matches exactly.
+
+## Search Index
+
+`pnpm build` runs `scripts/build-search-index.cjs` after `next build` and writes `public/search-index.json`. The file is not committed, and the development server does not update it. Regenerate it with:
+
+```bash
+pnpm build:search-index
+```
+
+## Invalidation Steps
+
+| Symptom                                   | Action                                                       |
+| ----------------------------------------- | ------------------------------------------------------------ |
+| A page is stale in development            | Save the file again, then restart `pnpm dev`                 |
+| A new version does not appear             | Restart the server and reload the page                       |
+| A local build contains old content        | Delete `.next` and run `pnpm build`                          |
+| The search index is out of date           | Run `pnpm build:search-index`                                |
+| Production shows old content              | Rebuild, redeploy, and purge the CDN cache if you use one    |
+| Only your browser shows old content       | Reload while bypassing the cache                             |
+| CI behaves differently from a clean clone | Delete the workflow's caches in the repository's Actions tab |
+
+To start from a clean local state:
+
+```bash
+rm -rf .next public/search-index.json
+pnpm build
+```
+
+## Configuration Pointers
+
+| To change                   | Edit                                                      |
+| --------------------------- | --------------------------------------------------------- |
+| MDX compilation and caching | `src/lib/content.ts`                                      |
+| Version metadata caching    | `src/lib/versions.ts`                                     |
+| Page regeneration interval  | Export `revalidate` from the route files under `src/app/` |
+| Response cache headers      | Add a `headers()` function to `next.config.ts`            |
+| CI cache keys               | `.github/workflows/docs-ci.yml`                           |
+| Search index contents       | `scripts/build-search-index.cjs`                          |
+
+`next.config.ts` sets `config.cache = false` for webpack. This affects only builds run with `--webpack`, because Next.js 16 uses Turbopack by default.
+
+## Related
+
+- [Docs Build Performance Tips](/docs/guides/docs-build-performance-tips)
+- [Deployment](/docs/guides/deployment)
+- [Search Experience](/docs/guides/search)

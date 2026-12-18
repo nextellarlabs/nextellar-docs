@@ -333,6 +333,18 @@ export const TocData: TocData = {
       ],
     },
   ],
+  'guides/content-caching': [
+    {
+      title: 'Content Caching',
+      href: '/docs/guides/content-caching#content-caching-strategies',
+      pages: [
+        { title: 'Caching Layers', href: '/docs/guides/content-caching#caching-layers' },
+        { title: 'Search Index', href: '/docs/guides/content-caching#search-index' },
+        { title: 'Invalidation Steps', href: '/docs/guides/content-caching#invalidation-steps' },
+        { title: 'Configuration Pointers', href: '/docs/guides/content-caching#configuration-pointers' },
+      ],
+    },
+  ],
   'hooks/use-offer-book': [
     {
       title: 'Orderbook / Offer Book',

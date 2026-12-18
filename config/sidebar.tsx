@@ -484,6 +484,7 @@ export const sidebarNav: SidebarSection[] = [
         title: 'Docs Build Performance',
         href: '/docs/guides/docs-build-performance-tips',
       },
+      { title: 'Content Caching', href: '/docs/guides/content-caching' },
       {
         title: 'Performance Budget',
         href: '/docs/guides/performance-budget-guide',
