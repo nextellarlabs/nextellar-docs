@@ -40,35 +40,29 @@ To apply the font globally, it is used in the `<body>` tag inside `project-root/
 
 ## Modifying Font Size & Tailwind Config
 
-If you need more control over typography settings, you can modify `tailwind.config.js` in the project root:
+The site uses Tailwind CSS v4, loaded through `@tailwindcss/postcss` and configured in CSS. `src/app/globals.css` does not load `tailwind.config.js` with `@config`, so editing that file, including its `screens` list, has no effect.
 
-```js
-/** @type {import('tailwindcss').Config} */
-module.exports = {
-  content: [
-    './pages/**/*.{js,ts,jsx,tsx,mdx}',
-    './components/**/*.{js,ts,jsx,tsx,mdx}',
-    './app/**/*.{js,ts,jsx,tsx,mdx}',
-  ],
-  theme: {
-    extend: {
-      // Your theme extensions
-    },
-  },
-  screens: {
-    xs: '100px',
-    sm: '640px',
-    md: '768px',
-    lg: '1024px',
-    xl: '1280px',
-    '2xl': '1536px',
-  },
-  plugins: [],
-};
+These customizations are in `src/app/globals.css`:
+
+| Customization                    | Why it exists                                                                                       |
+| -------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `@import 'tailwindcss-animated'` | Brings in the animation package.                                                                    |
+| `@variant dark (&:is(.dark *))`  | Makes `dark:` classes follow the `.dark` class set by the theme switcher, not the system setting.   |
+| `@theme` color variables         | Creates classes such as `bg-background` and `text-muted-foreground` from the light and dark values. |
+| `@theme` radius variables        | Derives `rounded-sm`, `rounded-md`, and `rounded-lg` from `--radius`.                               |
+| `@layer base` rules              | Sets default border colors, page colors, and the body font.                                         |
+| `@layer utilities` classes       | Adds `border-b-header`, `card-border`, `btn-border`, and a focusable `sr-only`.                     |
+
+To extend the setup safely, add design tokens to the `@theme` block. For example, this adds a `text-hero` size and an `xs` breakpoint:
+
+```css
+@theme {
+  --text-hero: 3.5rem;
+  --breakpoint-xs: 30rem;
+}
 ```
 
-- The `screens` object defines responsive breakpoints. You can modify them based on your requirements.
-- The default values provided are industry standards, but you can adjust them as needed.
+Add new names instead of redefining existing ones, so that current pages do not change. Then check both light and dark themes.
 
 ## Customizing Font Weight
 

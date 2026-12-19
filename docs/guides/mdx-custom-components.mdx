@@ -275,6 +275,32 @@ tabs={{
 </div>
 ```
 
+### Adding a New Icon
+
+Icons come from the [`lucide-react`](https://lucide.dev/icons) package, so you do not add icon files to the repository. To use another icon in MDX:
+
+1. Find the icon on the Lucide site. Use its PascalCase component name, so `arrow-right` becomes `ArrowRight`.
+2. In `src/components/mdx-components.tsx`, add the name to the `lucide-react` import.
+3. Add the same name to the `components` object in that file.
+4. Add a row to the table above.
+
+```tsx
+import { ArrowRight } from 'lucide-react';
+
+const components = {
+  // ...existing components
+  ArrowRight,
+};
+```
+
+Then use it in any page:
+
+```jsx
+<ArrowRight className="h-4 w-4" />
+```
+
+A name that clashes with an existing component needs an alias, such as `import { File as FileIcon } from 'lucide-react'`. Sidebar section icons are separate: import and use them in `config/sidebar.tsx`. Custom artwork such as logos belongs in `public/`, not in the icon registry.
+
 ## Markdown Element Overrides
 
 The MDX renderer also customizes standard Markdown output for `h1`, `h2`, `h3`, `h4`, `p`, `a`, `ul`, `ol`, `li`, `blockquote`, `hr`, `table`, `tr`, `th`, `td`, and `code`.
@@ -297,6 +323,37 @@ graph LR
 ```text
 ```
 ````
+
+## Color Tokens
+
+`src/app/globals.css` defines the site colors. Use a token class instead of a fixed color, so that content follows the light and dark themes.
+
+| Token                                              | Where it is applied                                  |
+| -------------------------------------------------- | ---------------------------------------------------- |
+| `background`, `foreground`                         | Page background and body text                        |
+| `border`                                           | Default border color of every element                |
+| `primary`, `primary-foreground`                    | Emphasized links and controls                        |
+| `secondary`, `secondary-foreground`                | Buttons and previous and next navigation             |
+| `muted`, `muted-foreground`                        | Secondary text and subdued surfaces                  |
+| `accent`, `accent-foreground`                      | Sidebar and select menu highlights                   |
+| `card`, `card-foreground`                          | Cards, notes of type `none`, and playgrounds         |
+| `popover`, `popover-foreground`                    | Defined for popovers                                 |
+| `destructive`, `destructive-foreground`            | The not found page                                   |
+| `ring`                                             | Focus rings on buttons and inputs                    |
+| `sidebar`, `sidebar-active`, and their foregrounds | Sidebar background and the current item              |
+| `button-border`                                    | Default border color of `button` and `.btn` elements |
+
+The file also defines `border-header`, `success`, `warning`, `input`, and other `button` tokens. Notes of type `success` or `warning` use fixed Tailwind colors, not these tokens.
+
+```jsx
+<p className="text-muted-foreground">Supporting text</p>
+```
+
+To override a color safely:
+
+- Edit the variable in both `:root` (light) and `.dark`.
+- Keep the value as HSL channels, such as `0 0% 96%`, without `hsl()`. The `@theme` block adds it.
+- Change the matching `-foreground` token too, and check that the text contrast is at least `4.5:1`.
 
 ## Related
 
