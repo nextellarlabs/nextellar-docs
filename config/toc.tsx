@@ -296,6 +296,58 @@ export const TocData: TocData = {
       ],
     },
   ],
+  'hooks/use-sep10-auth': [
+    {
+      title: 'useSep10Auth',
+      href: '/docs/hooks/use-sep10-auth#usesep10auth',
+      pages: [
+        { title: 'Basic Usage', href: '/docs/hooks/use-sep10-auth#basic-usage' },
+        { title: 'API Reference', href: '/docs/hooks/use-sep10-auth#api-reference' },
+        { title: 'JWT Lifetime', href: '/docs/hooks/use-sep10-auth#jwt-lifetime' },
+        { title: 'Errors', href: '/docs/hooks/use-sep10-auth#errors' },
+        { title: 'Examples', href: '/docs/hooks/use-sep10-auth#examples' },
+      ],
+    },
+  ],
+  'hooks/use-sep12-kyc': [
+    {
+      title: 'useSep12Kyc',
+      href: '/docs/hooks/use-sep12-kyc#usesep12kyc',
+      pages: [
+        { title: 'Prerequisites', href: '/docs/hooks/use-sep12-kyc#prerequisites' },
+        { title: 'Basic Usage', href: '/docs/hooks/use-sep12-kyc#basic-usage' },
+        { title: 'API Reference', href: '/docs/hooks/use-sep12-kyc#api-reference' },
+        { title: 'Errors', href: '/docs/hooks/use-sep12-kyc#errors' },
+        { title: 'Examples', href: '/docs/hooks/use-sep12-kyc#examples' },
+      ],
+    },
+  ],
+  'hooks/use-sep24-interactive': [
+    {
+      title: 'useSep24Interactive',
+      href: '/docs/hooks/use-sep24-interactive#usesep24interactive',
+      pages: [
+        { title: 'Prerequisites', href: '/docs/hooks/use-sep24-interactive#prerequisites' },
+        { title: 'Basic Usage', href: '/docs/hooks/use-sep24-interactive#basic-usage' },
+        { title: 'API Reference', href: '/docs/hooks/use-sep24-interactive#api-reference' },
+        { title: 'Errors', href: '/docs/hooks/use-sep24-interactive#errors' },
+        { title: 'Examples', href: '/docs/hooks/use-sep24-interactive#examples' },
+      ],
+    },
+  ],
+  'hooks/use-sep6': [
+    {
+      title: 'useSep6',
+      href: '/docs/hooks/use-sep6#usesep6',
+      pages: [
+        { title: 'Prerequisites', href: '/docs/hooks/use-sep6#prerequisites' },
+        { title: 'Basic Usage', href: '/docs/hooks/use-sep6#basic-usage' },
+        { title: 'API Reference', href: '/docs/hooks/use-sep6#api-reference' },
+        { title: 'Errors', href: '/docs/hooks/use-sep6#errors' },
+        { title: 'Examples', href: '/docs/hooks/use-sep6#examples' },
+      ],
+    },
+  ],
   'hooks/use-offer-book': [
     {
       title: 'Orderbook / Offer Book',
