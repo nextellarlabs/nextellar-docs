@@ -558,6 +558,58 @@ useEffect(() => {
 }, [refresh]);
 ```
 
+### 6. Data Entries Stay Stale After a Wallet Submission (`useAccountData`)
+
+**Symptom:** A data entry is set or removed on the network, but `entries` still shows the old list.
+
+**Cause:** `submitSetDataWithSecret` and `submitRemoveDataWithSecret` refresh the list after success, but `submitSignedXDR`, the method used with wallets, does not. It also resolves with `{ success: false }` when Horizon rejects the transaction.
+
+**Mitigation:** Check `success`, then call `refresh()`.
+
+```tsx
+const xdr = await buildSetDataXDR('nickname', 'alice');
+const signed = await signTransaction(xdr);
+const result = await submitSignedXDR(signed);
+
+if (result.success) {
+  await refresh();
+} else {
+  setStatus(result.error ?? 'Update failed');
+}
+```
+
+### 7. Merge Fails Although the Safety Check Passed (`useAccountMerge`)
+
+**Symptom:** `checkSafety` returns `safe: true`, but submitting the merge fails with `op_has_sub_entries`.
+
+**Cause:** The check reports open offers, non-zero asset balances, and sponsorships. It does not report trustlines with a zero balance or account data entries, and the network rejects a merge while either exists.
+
+**Mitigation:** Before building the merge, remove every trustline and data entry, not only those that hold a balance. `useTrustlines` and `useAccountData` can build those transactions.
+
+```tsx
+const account = await server.loadAccount(source);
+const trustlines = account.balances.filter((b) => b.asset_type !== 'native');
+const dataKeys = Object.keys(account.data_attr);
+
+if (trustlines.length > 0 || dataKeys.length > 0) {
+  setStatus('Remove all trustlines and data entries before merging.');
+  return;
+}
+const xdr = await buildAccountMergeXDR({ source, destination, confirm: true });
+```
+
+### 8. Clawback Cannot Be Enabled on an Existing Trustline (`useAssetIssuerTools`)
+
+**Symptom:** A transaction built with `clawbackEnabled: true` fails when submitted.
+
+**Cause:** The `TrustLineFlagUpdates` type accepts `true`, and the hook does not reject it, but the Stellar protocol only allows the trustline clawback flag to be cleared. A trustline gets the flag when it is created while the issuer account has `AUTH_CLAWBACK_ENABLED` set.
+
+**Mitigation:** Pass only `clawbackEnabled: false`, or omit it. To be able to claw back from holders, set `AUTH_REVOCABLE` and `AUTH_CLAWBACK_ENABLED` on the issuer before they create their trustlines.
+
+```tsx
+const xdr = await buildSetFlagsXDR({
+  setFlags: ['AUTH_REVOCABLE', 'AUTH_CLAWBACK_ENABLED'],
+});
 ### 6. Anchor Session Missing After a Reload (`useSep10Auth`)
 
 **Symptom:** A user who already signed in to an anchor sees `isAuthenticated: false` after reloading the page, or `token` becomes `null` partway through a session.
@@ -655,6 +707,9 @@ if (result.kind === 'customer_info_needed') {
 | `useStellarPayment`     | Expired Time Bounds    | Build just before signing; rebuild on `tx_too_late`    |
 | `useStellarBalances`    | Network Switch         | Key components by network to drop stale data           |
 | `useSorobanEvents`      | Polling Gap            | Refresh on visibility change; reconcile from state     |
+| `useAccountData`        | Stale Entries          | Call `refresh()` after a successful submission         |
+| `useAccountMerge`       | Leftover Subentries    | Remove trustlines and data entries first               |
+| `useAssetIssuerTools`   | Clawback Re-enable     | Only pass `clawbackEnabled: false`                     |
 | `useSep10Auth`          | JWT Missing After Reload | Call `authenticate()` before each protected request    |
 | `useSep12Kyc`           | Status Lost on Submit  | Call `getCustomer()` after `submitCustomerInfo()`      |
 | `useSep24Interactive`   | Blocked Popup          | Offer `url` as a link, or start in `iframe` mode       |
