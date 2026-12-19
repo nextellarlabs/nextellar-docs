@@ -104,6 +104,7 @@ export const sidebarNav: SidebarSection[] = [
         title: 'Exit Codes & CI Integration',
         href: '/docs/cli/exit-codes-and-ci',
       },
+      { title: 'CLI Rate Limits', href: '/docs/cli/rate-limits' },
     ],
   },
 
@@ -472,7 +473,12 @@ export const sidebarNav: SidebarSection[] = [
         title: 'Testing Docs Changes',
         href: '/docs/guides/testing-docs-changes',
       },
+      { title: 'Pull Request Previews', href: '/docs/guides/pr-previews' },
       { title: 'Editor Setup', href: '/docs/guides/editor-setup' },
+      {
+        title: 'ESLint Configuration',
+        href: '/docs/guides/eslint-configuration',
+      },
       {
         title: 'Diagram & Image Style',
         href: '/docs/guides/diagram-image-style',
@@ -485,6 +491,7 @@ export const sidebarNav: SidebarSection[] = [
         title: 'Docs Build Performance',
         href: '/docs/guides/docs-build-performance-tips',
       },
+      { title: 'Content Caching', href: '/docs/guides/content-caching' },
       {
         title: 'Performance Budget',
         href: '/docs/guides/performance-budget-guide',
