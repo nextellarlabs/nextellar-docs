@@ -630,6 +630,174 @@ const config = useWalletConfig();
 const { findBestPath, buildPathPaymentXDR } = usePathPayment({
   network: config?.network === Networks.PUBLIC ? 'PUBLIC' : 'TESTNET',
 });
+### 6. Failed Submission Resolves Instead of Throwing (`useBumpSequence`)
+
+**Symptom:** The UI reports a successful sequence bump although the network rejected the transaction, or `newSequence` is `undefined` after a successful one.
+
+**Cause:** `buildBumpSequenceXDR` throws on failure, but `submitSignedXDR` and `bumpSequence` resolve with `{ success: false, error }`. `submitSignedXDR` also never sets `newSequence`, because it does not know the target sequence.
+
+**Mitigation:** Check `success` after every submission, and keep the target sequence yourself if you need to display it.
+
+```tsx
+const xdr = await buildBumpSequenceXDR({ publicKey, targetSequence });
+const signed = await signTransaction(xdr);
+const result = await submitSignedXDR(signed);
+
+if (!result.success) {
+  setStatus(result.error ?? 'Sequence bump failed');
+  return;
+}
+setStatus(`Sequence is now ${targetSequence}`);
+```
+
+### 7. Deploy XDR Needs Rebuilding Before Signing (`useContractDeploy`)
+
+**Symptom:** Signing and submitting `uploadXdr`, `deployXdr` or `constructorXdr` as returned fails, for example with `tx_bad_seq`.
+
+**Cause:** `buildDeployXDR` does not contact the network. It builds the transactions from a placeholder account with sequence `0`, and does not simulate them, so they carry no Soroban resource data.
+
+**Mitigation:** For each transaction in order, load the source account, rebuild the operation with its real sequence number, and call `prepareTransaction`. Wait for each one to succeed before preparing the next, and use the RPC server and passphrase that match the hook's `network`.
+
+```tsx
+const server = new rpc.Server('https://soroban-testnet.stellar.org');
+
+async function prepare(xdr: string, source: string) {
+  const draft = TransactionBuilder.fromXDR(
+    xdr,
+    Networks.TESTNET
+  ) as Transaction;
+  const account = await server.getAccount(source);
+  const rebuilt = new TransactionBuilder(account, {
+    fee: BASE_FEE,
+    networkPassphrase: Networks.TESTNET,
+  })
+    .addOperation(draft.toEnvelope().v1().tx().operations()[0])
+    .setTimeout(60)
+    .build();
+  return (await server.prepareTransaction(rebuilt)).toXDR();
+}
+```
+
+### 8. Upgrade XDR Has a Placeholder Source Account (`useContractUpgrade`)
+
+**Symptom:** The XDR from `buildUpgradeXDR` or `buildExtendTtlXDR` cannot be submitted after the user signs it.
+
+**Cause:** Both methods use a randomly generated keypair with sequence `0` as the transaction source. The user's wallet does not control that account, and the account does not exist on the network.
+
+**Mitigation:** Rebuild the transaction with the account that will pay for and authorize it, then prepare it before signing, as in case 7. For `buildExtendTtlXDR`, also copy the Soroban data, which holds the footprint to extend.
+
+```tsx
+const draft = TransactionBuilder.fromXDR(xdr, Networks.TESTNET) as Transaction;
+const envelope = draft.toEnvelope().v1().tx();
+const account = await server.getAccount(adminPublicKey);
+
+const builder = new TransactionBuilder(account, {
+  fee: BASE_FEE,
+  networkPassphrase: Networks.TESTNET,
+}).addOperation(envelope.operations()[0]);
+
+if (envelope.ext().switch() === 1) {
+  builder.setSorobanData(envelope.ext().sorobanData());
+}
+
+const prepared = await server.prepareTransaction(
+  builder.setTimeout(60).build()
+);
+```
+
+### 9. Default Start Ledger Is Outside RPC Retention (`useContractEventHistory`)
+
+**Symptom:** The first `fetchNextPage()` call rejects with a ledger range error, and `events` stays empty.
+
+**Cause:** `startLedger` defaults to `1`. Soroban RPC keeps events only for a limited window of recent ledgers, so on a long-running network ledger `1` is no longer available.
+
+**Mitigation:** Derive `startLedger` from the latest ledger, and render the history component once you have it. Events older than the RPC retention window need an indexer.
+
+```tsx
+const server = new rpc.Server('https://soroban-testnet.stellar.org');
+const { sequence } = await server.getLatestLedger();
+const startLedger = Math.max(sequence - 17_280, 1); // About one day.
+
+// In the child component, rendered with that value:
+const { events, error, fetchNextPage } = useContractEventHistory(contractId, {
+  startLedger,
+});
+### 6. Anchor Session Missing After a Reload (`useSep10Auth`)
+
+**Symptom:** A user who already signed in to an anchor sees `isAuthenticated: false` after reloading the page, or `token` becomes `null` partway through a session.
+
+**Cause:** The JWT is cached in `localStorage` by default, but the hook does not read the cache on mount. It only does so when `authenticate()` is called. The hook also treats a JWT as expired 30 seconds before its `exp` claim, so `token` is cleared slightly early.
+
+**Mitigation:** Call `authenticate()` right before a request that needs the JWT, and use the value it returns rather than `token` from the current render. A cached, unexpired JWT is returned without a wallet prompt. Otherwise the user is asked to sign a new challenge. `authenticate()` rejects on failure, so catch the error as well as rendering `error`.
+
+```tsx
+const auth = useSep10Auth({ homeDomain: 'testanchor.stellar.org' });
+
+const getAnchorToken = async (publicKey: string) => {
+  try {
+    return await auth.authenticate(publicKey);
+  } catch {
+    return null; // The reason is also available as auth.error.
+  }
+};
+```
+
+### 7. KYC Status Disappears After Submitting (`useSep12Kyc`)
+
+**Symptom:** After a successful `submitCustomerInfo()`, `status` is `undefined` and `fields` is empty, even though both were populated before.
+
+**Cause:** An anchor may answer the SEP-12 `PUT /customer` request with only a customer `id`. The hook replaces `customer` with that response, and `status` and `fields` are derived from `customer`.
+
+**Mitigation:** Call `getCustomer()` after each submission to load the current status. Treat an `undefined` status as "not loaded yet", not as a rejection.
+
+```tsx
+const { submitCustomerInfo, getCustomer } = useSep12Kyc({
+  kycServer,
+  authToken,
+});
+
+const submitKyc = async (fields: Record<string, string>) => {
+  const { id } = await submitCustomerInfo({ fields });
+  return getCustomer({ id }); // Restores `status` and `fields`.
+};
+```
+
+### 8. Anchor Popup Blocked by the Browser (`useSep24Interactive`)
+
+**Symptom:** `status` becomes `'error'` right after `start()`, and the anchor's deposit or withdrawal window never opens.
+
+**Cause:** In the default `popup` mode, the hook requests the interactive URL from the anchor before it opens the window. Browsers may no longer treat the window as a response to the user's click, and block it. `start()` does not reject in this case, so a `try`/`catch` around it will not detect the problem.
+
+**Mitigation:** The transaction already exists and `url` is still set, so offer it as a link instead of calling `start()` again, which would create a second transaction. Polling continues unless `pollIntervalMs` is `0`, so `status` still updates once the user finishes the form. `error` is not cleared when that happens, so base the UI on `status`. To avoid popups entirely, start with `mode: 'iframe'` and render [`Sep24InteractiveFrame`](/docs/components/sep24-interactive-frame).
+
+```tsx
+{
+  sep24.status === 'error' && sep24.url && (
+    <a href={sep24.url} target="_blank" rel="noopener noreferrer">
+      Continue with the anchor
+    </a>
+  );
+}
+```
+
+### 9. KYC Requirement Returned as a Result (`useSep6`)
+
+**Symptom:** `deposit()` or `withdraw()` resolves and `error` is `null`, but there are no transfer instructions to show.
+
+**Cause:** When an anchor needs KYC, it answers with HTTP 403 and a SEP-6 customer information body. The hook returns that as a result instead of throwing, with `kind` set to `'customer_info_needed'` (SEP-12 fields are missing) or `'customer_info_status'` (KYC is pending or was denied).
+
+**Mitigation:** Check `kind` before rendering instructions. `needsCustomerInfo` is `true` for both kinds, so use `kind` to decide between collecting fields and showing a review status.
+
+```tsx
+const result = await sep6.deposit({ assetCode: 'USDC', account: publicKey });
+
+if (result.kind === 'customer_info_needed') {
+  collectKycFields(result.fields); // Submit these through SEP-12.
+} else if (result.kind === 'customer_info_status') {
+  showKycStatus(result.status, result.moreInfoUrl);
+} else {
+  showInstructions(result);
+}
 ```
 
 ---
@@ -655,3 +823,11 @@ const { findBestPath, buildPathPaymentXDR } = usePathPayment({
 | `useHorizonStreaming`   | Duplicate Updates      | Make `onUpdate` safe to call repeatedly                |
 | `useMultisigTransaction` | Silent Failure         | Check for a `null` return and render `error`           |
 | `usePathPayment`        | Wrong Passphrase       | Pass `network` explicitly on mainnet                   |
+| `useBumpSequence`       | Failure Looks Resolved | Check `result.success` after submitting                |
+| `useContractDeploy`     | Unsubmittable XDR      | Rebuild with a real sequence, then prepare             |
+| `useContractUpgrade`    | Placeholder Source     | Rebuild with the admin account before signing          |
+| `useContractEventHistory` | Start Ledger Too Old   | Pass a `startLedger` within RPC retention              |
+| `useSep10Auth`          | JWT Missing After Reload | Call `authenticate()` before each protected request    |
+| `useSep12Kyc`           | Status Lost on Submit  | Call `getCustomer()` after `submitCustomerInfo()`      |
+| `useSep24Interactive`   | Blocked Popup          | Offer `url` as a link, or start in `iframe` mode       |
+| `useSep6`               | KYC Required (403)     | Check `result.kind` before showing instructions        |

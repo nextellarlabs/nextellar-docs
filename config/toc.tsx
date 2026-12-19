@@ -296,6 +296,104 @@ export const TocData: TocData = {
       ],
     },
   ],
+  'guides/eslint-configuration': [
+    {
+      title: 'ESLint Configuration',
+      href: '/docs/guides/eslint-configuration#eslint-configuration',
+      pages: [
+        { title: 'Current State in This Repository', href: '/docs/guides/eslint-configuration#current-state-in-this-repository' },
+        { title: 'Rules in Use', href: '/docs/guides/eslint-configuration#rules-in-use' },
+        { title: 'How to Run Lint', href: '/docs/guides/eslint-configuration#how-to-run-lint' },
+        { title: 'Scaffolded Projects', href: '/docs/guides/eslint-configuration#scaffolded-projects' },
+        { title: 'Editor Integration', href: '/docs/guides/eslint-configuration#editor-integration' },
+      ],
+    },
+  ],
+  'cli/rate-limits': [
+    {
+      title: 'CLI Rate Limits',
+      href: '/docs/cli/rate-limits#cli-rate-limits',
+      pages: [
+        { title: 'Which Commands Make Requests', href: '/docs/cli/rate-limits#which-commands-make-requests' },
+        { title: 'Known Limits', href: '/docs/cli/rate-limits#known-limits' },
+        { title: 'Retry Guidance', href: '/docs/cli/rate-limits#retry-guidance' },
+        { title: 'Reducing Requests', href: '/docs/cli/rate-limits#reducing-requests' },
+        { title: 'Example Handling', href: '/docs/cli/rate-limits#example-handling' },
+      ],
+    },
+  ],
+  'guides/pr-previews': [
+    {
+      title: 'Pull Request Previews',
+      href: '/docs/guides/pr-previews#previewing-docs-in-pull-requests',
+      pages: [
+        { title: 'Preview Workflow', href: '/docs/guides/pr-previews#preview-workflow' },
+        { title: 'Limitations', href: '/docs/guides/pr-previews#limitations' },
+        { title: 'How Reviewers Should Preview', href: '/docs/guides/pr-previews#how-reviewers-should-preview' },
+      ],
+    },
+  ],
+  'guides/content-caching': [
+    {
+      title: 'Content Caching',
+      href: '/docs/guides/content-caching#content-caching-strategies',
+      pages: [
+        { title: 'Caching Layers', href: '/docs/guides/content-caching#caching-layers' },
+        { title: 'Search Index', href: '/docs/guides/content-caching#search-index' },
+        { title: 'Invalidation Steps', href: '/docs/guides/content-caching#invalidation-steps' },
+        { title: 'Configuration Pointers', href: '/docs/guides/content-caching#configuration-pointers' },
+  'hooks/use-sep10-auth': [
+    {
+      title: 'useSep10Auth',
+      href: '/docs/hooks/use-sep10-auth#usesep10auth',
+      pages: [
+        { title: 'Basic Usage', href: '/docs/hooks/use-sep10-auth#basic-usage' },
+        { title: 'API Reference', href: '/docs/hooks/use-sep10-auth#api-reference' },
+        { title: 'JWT Lifetime', href: '/docs/hooks/use-sep10-auth#jwt-lifetime' },
+        { title: 'Errors', href: '/docs/hooks/use-sep10-auth#errors' },
+        { title: 'Examples', href: '/docs/hooks/use-sep10-auth#examples' },
+      ],
+    },
+  ],
+  'hooks/use-sep12-kyc': [
+    {
+      title: 'useSep12Kyc',
+      href: '/docs/hooks/use-sep12-kyc#usesep12kyc',
+      pages: [
+        { title: 'Prerequisites', href: '/docs/hooks/use-sep12-kyc#prerequisites' },
+        { title: 'Basic Usage', href: '/docs/hooks/use-sep12-kyc#basic-usage' },
+        { title: 'API Reference', href: '/docs/hooks/use-sep12-kyc#api-reference' },
+        { title: 'Errors', href: '/docs/hooks/use-sep12-kyc#errors' },
+        { title: 'Examples', href: '/docs/hooks/use-sep12-kyc#examples' },
+      ],
+    },
+  ],
+  'hooks/use-sep24-interactive': [
+    {
+      title: 'useSep24Interactive',
+      href: '/docs/hooks/use-sep24-interactive#usesep24interactive',
+      pages: [
+        { title: 'Prerequisites', href: '/docs/hooks/use-sep24-interactive#prerequisites' },
+        { title: 'Basic Usage', href: '/docs/hooks/use-sep24-interactive#basic-usage' },
+        { title: 'API Reference', href: '/docs/hooks/use-sep24-interactive#api-reference' },
+        { title: 'Errors', href: '/docs/hooks/use-sep24-interactive#errors' },
+        { title: 'Examples', href: '/docs/hooks/use-sep24-interactive#examples' },
+      ],
+    },
+  ],
+  'hooks/use-sep6': [
+    {
+      title: 'useSep6',
+      href: '/docs/hooks/use-sep6#usesep6',
+      pages: [
+        { title: 'Prerequisites', href: '/docs/hooks/use-sep6#prerequisites' },
+        { title: 'Basic Usage', href: '/docs/hooks/use-sep6#basic-usage' },
+        { title: 'API Reference', href: '/docs/hooks/use-sep6#api-reference' },
+        { title: 'Errors', href: '/docs/hooks/use-sep6#errors' },
+        { title: 'Examples', href: '/docs/hooks/use-sep6#examples' },
+      ],
+    },
+  ],
   'hooks/use-offer-book': [
     {
       title: 'Orderbook / Offer Book',

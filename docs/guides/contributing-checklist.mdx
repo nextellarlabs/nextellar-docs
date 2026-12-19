@@ -21,6 +21,46 @@ date: 2026-05-29
 - [ ] Run `pnpm check:links`.
 - [ ] Preview your changes with `pnpm dev` if possible.
 
+## Authoring Lifecycle
+
+The list above covers formatting and verification. Use these stages to take a page from idea to publication.
+
+### 1. Ideate
+
+- [ ] Name the reader and the question the page answers.
+- [ ] Search `docs/` for a page that already covers it. Extend that page if one exists.
+- [ ] Open or claim an issue, and agree on the scope.
+
+### 2. Research
+
+- [ ] Check every signature, flag, and default against the source code, not against other docs.
+- [ ] Note the commit or version you checked.
+
+### 3. Draft
+
+- [ ] Start with what the page covers and who it is for.
+- [ ] Follow the [Docs Style Guide](/docs/guides/style-guide).
+- [ ] Keep working drafts in `routes-d/` if the issue asks for them.
+- [ ] Add the page to `config/sidebar.tsx`.
+
+### 4. Verify
+
+- [ ] Run `pnpm validate:frontmatter`, `pnpm validate:fences`, and `pnpm validate:sidebar`.
+- [ ] Run `pnpm lint:mdx` and `pnpm format:check`.
+- [ ] With `pnpm dev` running, run `pnpm check:links`.
+- [ ] Try each command and code example.
+
+### 5. Review
+
+- [ ] Describe the change and how you verified it in the pull request.
+- [ ] Link the issue.
+- [ ] Answer every review comment, then ask for another review.
+
+### 6. Publish and Maintain
+
+- [ ] After the merge, open the published page and check navigation and links.
+- [ ] Update the page when the behavior it describes changes.
+
 ## Notes
 
 - Use consistent terminology across docs.

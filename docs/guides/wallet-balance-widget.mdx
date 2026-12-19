@@ -20,7 +20,7 @@ import { useStellarWallet } from '@/hooks/useStellarWallet';
 
 export function WalletBalanceWidget() {
   const { connected, publicKey, connect } = useStellarWallet();
-  const { balances, isLoading, error, refresh } = useStellarBalances(publicKey, {
+  const { balances, loading, error, refresh } = useStellarBalances(publicKey, {
     horizonUrl: 'https://horizon-testnet.stellar.org',
   });
 
@@ -33,7 +33,7 @@ export function WalletBalanceWidget() {
     );
   }
 
-  if (isLoading) {
+  if (loading && balances.length === 0) {
     return <p role="status">Loading balances...</p>;
   }
 
@@ -54,11 +54,15 @@ export function WalletBalanceWidget() {
     <section aria-label="Wallet balances">
       <h3>Balances</h3>
       <ul>
-        {balances.map((balance) => (
-          <li key={balance.assetCode ?? 'XLM'}>
-            {balance.balance} {balance.assetCode ?? 'XLM'}
-          </li>
-        ))}
+        {balances.map((balance, index) => {
+          const code =
+            balance.asset_type === 'native' ? 'XLM' : balance.asset_code;
+          return (
+            <li key={`${code}-${index}`}>
+              {balance.balance} {code}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
