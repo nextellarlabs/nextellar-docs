@@ -558,6 +558,78 @@ useEffect(() => {
 }, [refresh]);
 ```
 
+### 6. `network` Option Does Not Change the Fee Source (`useFeeEstimate`)
+
+**Symptom:** With `network: 'PUBLIC'`, the fee presets still reflect testnet, and mainnet transactions built with them may be slow to be included or fail with `tx_insufficient_fee`.
+
+**Cause:** `network` is part of the options type, but the hook does not use it. Fee statistics come from `horizonUrl`, which falls back to the `WalletProvider` value and then to testnet Horizon. A failed request also resets every preset to the SDK's `BASE_FEE` and sets `error`.
+
+**Mitigation:** Select the network with `horizonUrl`, and do not treat the presets as a market estimate while `error` is set.
+
+```tsx
+const { presets, loading, error } = useFeeEstimate({
+  horizonUrl: 'https://horizon.stellar.org',
+});
+
+const canUseFee = !loading && !error;
+```
+
+### 7. Polling Continues After the Stream Reconnects (`useHorizonStreaming`)
+
+**Symptom:** After a dropped connection recovers, `streaming` and `polling` are both `true`, and `onUpdate` runs for stream messages and on every poll interval.
+
+**Cause:** A stream error starts the polling fallback and schedules a reconnect. The reconnect does not clear the polling timer. The timer is cleared only when the stream is torn down, for example by `stop()`, `enabled: false`, or a change of account.
+
+**Mitigation:** Make `onUpdate` safe to call repeatedly: reload data rather than appending to it, and skip the call if a reload is already running. Do not treat `polling: true` as proof that the stream is down.
+
+```tsx
+const inFlight = useRef(false);
+
+const onUpdate = async () => {
+  if (inFlight.current) return;
+  inFlight.current = true;
+  try {
+    await refresh();
+  } finally {
+    inFlight.current = false;
+  }
+};
+
+const { streaming, polling } = useHorizonStreaming(publicKey, onUpdate);
+```
+
+### 8. Failed Signing Actions Do Not Throw (`useMultisigTransaction`)
+
+**Symptom:** Merging a co-signer's XDR appears to do nothing, a surrounding `try`/`catch` never runs, and `status` still shows the earlier signatures.
+
+**Cause:** `load`, `addSignedXdr`, `addSignature` and `signWith` report failures by returning `null` and setting `error`. A failed merge or signature leaves the previous `status`, `xdr` and `thresholdMet` in place.
+
+**Mitigation:** Check the return value of each call and render `error`. Do not assume `thresholdMet` reflects the XDR that was just submitted to the hook.
+
+```tsx
+const multisig = useMultisigTransaction(account, Networks.TESTNET);
+
+const merge = (signedXdr: string) => {
+  const next = multisig.addSignedXdr(signedXdr);
+  if (next === null) return; // Rejected; the reason is in multisig.error.
+  if (next.thresholdMet) setReady(true);
+};
+```
+
+### 9. Network Is Not Inherited From the Provider (`usePathPayment`)
+
+**Symptom:** In an app configured for mainnet, path finding works, but building or submitting a swap fails, for example with `tx_bad_auth` or a wallet network mismatch.
+
+**Cause:** `horizonUrl` falls back to the `WalletProvider` value, but `network` does not. It defaults to `'TESTNET'`, so the transaction uses the testnet passphrase while requests go to mainnet Horizon.
+
+**Mitigation:** Derive `network` from the provider configuration and pass it to the hook.
+
+```tsx
+const config = useWalletConfig();
+
+const { findBestPath, buildPathPaymentXDR } = usePathPayment({
+  network: config?.network === Networks.PUBLIC ? 'PUBLIC' : 'TESTNET',
+});
 ### 6. Failed Submission Resolves Instead of Throwing (`useBumpSequence`)
 
 **Symptom:** The UI reports a successful sequence bump although the network rejected the transaction, or `newSequence` is `undefined` after a successful one.
@@ -747,6 +819,10 @@ if (result.kind === 'customer_info_needed') {
 | `useStellarPayment`     | Expired Time Bounds    | Build just before signing; rebuild on `tx_too_late`    |
 | `useStellarBalances`    | Network Switch         | Key components by network to drop stale data           |
 | `useSorobanEvents`      | Polling Gap            | Refresh on visibility change; reconcile from state     |
+| `useFeeEstimate`        | Testnet Fees on Mainnet | Pass the mainnet `horizonUrl`, not just `network`      |
+| `useHorizonStreaming`   | Duplicate Updates      | Make `onUpdate` safe to call repeatedly                |
+| `useMultisigTransaction` | Silent Failure         | Check for a `null` return and render `error`           |
+| `usePathPayment`        | Wrong Passphrase       | Pass `network` explicitly on mainnet                   |
 | `useBumpSequence`       | Failure Looks Resolved | Check `result.success` after submitting                |
 | `useContractDeploy`     | Unsubmittable XDR      | Rebuild with a real sequence, then prepare             |
 | `useContractUpgrade`    | Placeholder Source     | Rebuild with the admin account before signing          |
