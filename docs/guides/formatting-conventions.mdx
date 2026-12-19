@@ -75,6 +75,29 @@ Example:
 [Read the contributing guide](/docs/guides/contributing)
 ```
 
+### Accessible Link Text
+
+Screen reader users often move through a page by listing its links, so each link must make sense without the text around it. Name the destination or the action.
+
+| Avoid                                       | Prefer                                               |
+| ------------------------------------------- | ---------------------------------------------------- |
+| To set up lint, [click here].               | Read [ESLint setup in the editor guide].             |
+| [Read more] about wallets.                  | Learn how to [connect a Stellar wallet].             |
+| See `https://example.com/docs/api/v2/auth`. | See the [authentication API reference].              |
+| [Docs] and [docs]                           | [Freighter documentation] and [Albedo documentation] |
+
+The brackets mark where the link text starts and ends.
+
+Common pitfalls:
+
+- Using the same text for links that go to different pages.
+- Starting with words that add nothing, such as "link to".
+- Linking a whole paragraph instead of the few words that name the destination.
+- Using an image as the only content of a link without alternative text.
+- Changing the link text but leaving a heading anchor that no longer exists.
+
+For examples in components, see [Meaningful Link Text](/docs/guides/accessibility-guide#meaningful-link-text).
+
 ## Keep it easy to scan
 
 - Use short paragraphs with one or two sentences.
