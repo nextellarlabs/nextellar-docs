@@ -49,6 +49,43 @@ Create a new versioned docs set when a change would otherwise invalidate existin
 - Link from the current docs to legacy content only when it helps users migrate.
 - Remove a version only after the support window ends.
 
+## API Versioning and Deprecation
+
+This is a proposed policy for the public API that readers depend on: hook signatures and return fields, component props, CLI commands and flags, and configuration files.
+
+### Versioning Scheme
+
+Use [Semantic Versioning](https://semver.org) for the `nextellar` package:
+
+| Change                                                                | Release |
+| --------------------------------------------------------------------- | ------- |
+| Removes or renames public API, changes its type, or changes a default | Major   |
+| Adds a hook, option, return field, command, or flag without breaking  | Minor   |
+| Fixes behavior to match the documentation                             | Patch   |
+
+Scaffolded projects contain a copy of the hooks and components. A new release does not change existing projects until their owners upgrade or add files again.
+
+Documentation snapshots follow the same numbers, for example `/docs/v1.0.0/`. Create one for each release that needs its own instructions.
+
+### Deprecation Rules
+
+1. Announce the deprecation in a minor release, in the release notes and on the affected page.
+2. Name the replacement and the earliest major release that can remove the old API.
+3. Mark deprecated code with a `@deprecated` JSDoc tag. A deprecated CLI flag prints a warning.
+4. Keep the old API working until that major release.
+5. Remove it only in a major release.
+
+A security problem can require a faster removal. Say why in the release notes.
+
+### Client Migration
+
+For each breaking change, the [Migration Guide](/docs/guides/migration) should state:
+
+- What changed, and which versions are affected.
+- A before and after example.
+- The steps to update an existing project.
+- How to stay on the previous version.
+
 ## Related documents
 
 - [Release Notes Workflow](/docs/guides/release-notes-workflow)
