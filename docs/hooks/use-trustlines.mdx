@@ -385,12 +385,11 @@ if (error) {
 
 The hook uses `WalletProvider`'s `horizonUrl` as a fallback. Pass `network` yourself if you need mainnet transaction building:
 
-`````tsx
+```tsx
 // In your app layout
 <WalletProvider horizonUrl="https://horizon.stellar.org" network="PUBLIC">
   <App />
 </WalletProvider>;
-`````
 import { WalletProvider } from '@/contexts';
 import { useStellarWallet } from '@/hooks/useStellarWallet';
 import { useTrustlines } from '@/hooks/useTrustlines';
