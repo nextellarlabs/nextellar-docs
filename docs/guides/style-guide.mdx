@@ -66,12 +66,64 @@ Short intro paragraph.
 3. Verify the rendered output.
 ```
 
+## Punctuation
+
+- Use the serial (Oxford) comma in inline lists of three or more items: put a comma before the final `and` or `or`.
+- Do not add or remove commas inside quoted material, code, or command output.
+
+**Preferred**
+
+> Build, sign, and submit the transaction.
+
+**Avoid**
+
+> Build, sign and submit the transaction.
+
 ## Links
 
 - Use absolute docs paths like `/docs/guides/contributing`.
 - Link to the most specific page available.
 - Prefer named anchors for long guides.
 - Avoid linking to route fragments that depend on browser state.
+
+## Responsive Layout
+
+Write styles for narrow screens first, then add prefixed classes for wider ones. An unprefixed class applies at every width.
+
+| Prefix | Minimum width | Typical use in this site                   |
+| ------ | ------------- | ------------------------------------------ |
+| `sm:`  | `640px`       | Placing stacked buttons in a row           |
+| `md:`  | `768px`       | Moving from one column to two              |
+| `lg:`  | `1024px`      | Showing decorative side panels             |
+| `xl:`  | `1280px`      | Showing the table of contents on the right |
+
+These are the Tailwind CSS v4 defaults. The `screens` list in `tailwind.config.js` is not loaded, so its `xs` breakpoint is not available.
+
+### Card Grid
+
+One column on small screens and two from `md`. Use this pattern in MDX pages:
+
+```jsx
+<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+  <div className="p-4 border rounded-lg">First card</div>
+  <div className="p-4 border rounded-lg">Second card</div>
+</div>
+```
+
+### Stack to Row
+
+Items stack vertically and sit side by side from `sm`:
+
+```jsx
+<div className="flex flex-col sm:flex-row gap-4">
+  <div>First item</div>
+  <div>Second item</div>
+</div>
+```
+
+### Show on Wide Screens Only
+
+`hidden xl:block` removes an element below `xl`. Do not hide content that readers need on small screens.
 
 ## Review Checklist
 

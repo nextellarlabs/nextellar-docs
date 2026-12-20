@@ -1,0 +1,230 @@
+---
+title: useSep24Interactive
+description: Run an anchor's SEP-24 interactive deposit or withdrawal in a popup or iframe and track its status
+date: 2026-12-18
+---
+
+# useSep24Interactive
+
+The `useSep24Interactive` hook runs a [SEP-24](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0024.md) deposit or withdrawal, where the anchor collects KYC and payment details on its own page. The hook requests the page URL, opens it in a popup or exposes it for an iframe, and tracks the transaction until it finishes.
+
+<Note>
+  **Ships in:** default, js-template
+  <br />
+  Source: `src/hooks/useSep24Interactive.ts` (`.js` in js-template)
+</Note>
+
+## Features
+
+- **Popup or iframe**: opens a popup by default, or provides `url` for [`Sep24InteractiveFrame`](/docs/components/sep24-interactive-frame).
+- **Two update channels**: listens for the anchor's `postMessage` updates and polls `GET /transaction` as a fallback.
+- **Message checks**: ignores messages from other origins or about other transactions.
+- **URL checks**: accepts only `https:` URLs, or `http:` on `localhost` and `127.0.0.1`.
+
+## Prerequisites
+
+- The anchor's `TRANSFER_SERVER_SEP0024` URL. `discoverSep24TransferServer` in `@/lib/sep24` reads it from `stellar.toml`.
+- A SEP-10 JWT. Get one with [`useSep10Auth`](/docs/hooks/use-sep10-auth), which ships in the `default` template only. In `js-template`, provide a JWT from your own SEP-10 flow.
+
+## Basic Usage
+
+This example for the `default` template uses `iframe` mode, so popup blockers do not affect it.
+
+```tsx
+'use client';
+
+import { useState } from 'react';
+import Sep24InteractiveFrame from '@/components/Sep24InteractiveFrame';
+import { useWallet } from '@/contexts';
+import { useSep10Auth } from '@/hooks/useSep10Auth';
+import { useSep24Interactive } from '@/hooks/useSep24Interactive';
+import { discoverSep24TransferServer } from '@/lib/sep24';
+
+const HOME_DOMAIN = 'testanchor.stellar.org';
+
+export default function DepositButton() {
+  const { publicKey } = useWallet();
+  const auth = useSep10Auth({ homeDomain: HOME_DOMAIN });
+  const sep24 = useSep24Interactive();
+  const [setupError, setSetupError] = useState<string | null>(null);
+
+  const deposit = async () => {
+    if (!publicKey) return;
+    setSetupError(null);
+    try {
+      const authToken = await auth.authenticate(publicKey);
+      const transferServer = await discoverSep24TransferServer(HOME_DOMAIN);
+      await sep24.start({
+        transferServer,
+        kind: 'deposit',
+        authToken,
+        assetCode: 'USDC',
+        account: publicKey,
+        mode: 'iframe',
+      });
+    } catch (err) {
+      // Sign-in or discovery failed. start() reports through sep24.error.
+      setSetupError(err instanceof Error ? err.message : 'Deposit failed');
+    }
+  };
+
+  const busy = auth.loading || sep24.status === 'starting';
+
+  return (
+    <div>
+      <button onClick={() => void deposit()} disabled={!publicKey || busy}>
+        {busy ? 'Starting...' : 'Deposit USDC'}
+      </button>
+
+      {sep24.url && sep24.status === 'interactive' && (
+        <Sep24InteractiveFrame
+          url={sep24.url}
+          title="Anchor deposit"
+          onClose={sep24.cancel}
+        />
+      )}
+
+      {sep24.status === 'pending' && <p>Waiting for the anchor...</p>}
+      {sep24.status === 'completed' && <p>Deposit finished.</p>}
+      {sep24.status === 'failed' && (
+        <p role="alert">{sep24.transaction?.message ?? 'Deposit failed.'}</p>
+      )}
+      {sep24.status === 'error' && <p role="alert">{sep24.error?.message}</p>}
+      {setupError && <p role="alert">{setupError}</p>}
+    </div>
+  );
+}
+```
+
+## API Reference
+
+### Signature
+
+```typescript
+useSep24Interactive(options?: UseSep24InteractiveOptions): UseSep24InteractiveReturn
+```
+
+### Options
+
+| Option                 | Type                                                              | Default        | Description                                                               |
+| ---------------------- | ----------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------- |
+| `fetchImpl`            | `typeof fetch`                                                    | Global `fetch` | Custom `fetch` implementation.                                            |
+| `pollIntervalMs`       | `number`                                                          | `5000`         | How often to poll the transaction, in milliseconds. `0` disables polling. |
+| `closePopupOnComplete` | `boolean`                                                         | `true`         | Closes the popup once the user finishes the anchor's form.                |
+| `openWindow`           | `(url: string, name: string, features: string) => Window \| null` | `window.open`  | Opens the popup. Mainly useful in tests.                                  |
+| `onUpdate`             | `(transaction: Sep24Transaction) => void`                         | `undefined`    | Called on every transaction update, from a message or a poll.             |
+
+With `pollIntervalMs: 0`, updates depend entirely on the anchor posting messages, and the hook cannot detect that the user closed the popup.
+
+### Return Value
+
+| Field           | Type                                            | Description                                                                                    |
+| --------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `start`         | `(options: Sep24StartOptions) => Promise<void>` | Starts a new flow and replaces any current one. Does not reject; check `status` and `error`.   |
+| `cancel`        | `() => void`                                    | Closes the popup, stops tracking and sets `status` to `closed`, unless the flow already ended. |
+| `reset`         | `() => void`                                    | Closes the popup, stops tracking and returns all state to its initial values.                  |
+| `status`        | `Sep24FlowStatus`                               | Current step of the flow.                                                                      |
+| `url`           | `string \| null`                                | The anchor's interactive URL, for an iframe or a fallback link.                                |
+| `transactionId` | `string \| null`                                | The anchor's transaction ID.                                                                   |
+| `transaction`   | `Sep24Transaction \| null`                      | The last transaction update.                                                                   |
+| `error`         | `Error \| null`                                 | Why the flow could not start or the popup could not open.                                      |
+
+`cancel` and `reset` only stop the hook. They do not cancel the transaction with the anchor.
+
+### `start` Options
+
+| Option           | Type                      | Default     | Description                                                            |
+| ---------------- | ------------------------- | ----------- | ---------------------------------------------------------------------- |
+| `transferServer` | `string`                  | Required    | The anchor's `TRANSFER_SERVER_SEP0024` URL.                            |
+| `kind`           | `'deposit' \| 'withdraw'` | Required    | Direction of the transfer.                                             |
+| `authToken`      | `string`                  | Required    | SEP-10 JWT.                                                            |
+| `assetCode`      | `string`                  | Required    | Asset code, for example `USDC`.                                        |
+| `assetIssuer`    | `string`                  | `undefined` | Asset issuer account.                                                  |
+| `account`        | `string`                  | `undefined` | The user's Stellar account.                                            |
+| `amount`         | `string`                  | `undefined` | Amount to transfer.                                                    |
+| `lang`           | `string`                  | `undefined` | Language for the anchor's page.                                        |
+| `extra`          | `Record<string, string>`  | `undefined` | Extra SEP-24 or SEP-9 fields, sent unchanged (for example `quote_id`). |
+| `mode`           | `'popup' \| 'iframe'`     | `'popup'`   | `popup` opens a window. `iframe` only sets `url`.                      |
+
+### Flow Statuses
+
+| Status        | Meaning                                                                                      |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| `idle`        | Nothing has started.                                                                         |
+| `starting`    | Requesting the interactive URL. Use this as the loading state.                               |
+| `interactive` | The anchor's page is ready or open.                                                          |
+| `pending`     | The user finished the form, and the transfer is still in progress. The user may need to act. |
+| `completed`   | The transaction is `completed` or `refunded`. Check `transaction.status` to tell them apart. |
+| `failed`      | The transaction ended as `expired`, `no_market`, `too_small`, `too_large` or `error`.        |
+| `closed`      | The user closed the popup before finishing, or `cancel` was called.                          |
+| `error`       | The flow could not start, or the popup was blocked. See `error`.                             |
+
+### `Sep24Transaction`
+
+```typescript
+interface Sep24Transaction {
+  id: string;
+  kind?: 'deposit' | 'withdraw';
+  status: string; // the anchor's SEP-24 status, not the hook's `status`
+  more_info_url?: string;
+  amount_in?: string;
+  amount_out?: string;
+  amount_fee?: string;
+  withdraw_anchor_account?: string;
+  withdraw_memo?: string;
+  withdraw_memo_type?: string;
+  message?: string;
+  [key: string]: unknown;
+}
+```
+
+## Errors
+
+`start` **does not reject**. Failures set `status` to `'error'` and store the reason in `error`:
+
+| Situation                          | Error message                                                                      |
+| ---------------------------------- | ---------------------------------------------------------------------------------- |
+| `authToken` is empty               | `startSep24Interactive: a SEP-10 authToken is required.`                           |
+| `assetCode` is empty               | `startSep24Interactive: assetCode is required.`                                    |
+| `kind` is not valid                | `startSep24Interactive: kind must be "deposit" or "withdraw".`                     |
+| Anchor returns an HTTP error       | `SEP-24 <kind> request failed: <reason>`                                           |
+| Response has no interactive URL    | `SEP-24: anchor did not return an interactive URL.`                                |
+| Interactive URL is not valid       | `Anchor returned an invalid interactive URL: <url>`                                |
+| Interactive URL does not use HTTPS | `Anchor interactive URL must use https (got <protocol>).`                          |
+| Popup was blocked                  | `The browser blocked the SEP-24 popup. Open the link manually or use iframe mode.` |
+
+Failed polls are ignored and retried on the next tick. An expired JWT therefore stops poll updates without setting `error`.
+
+After a blocked popup, `url` is still set and polling continues, so show `url` as a link instead of calling `start` again. See [Anchor Popup Blocked by the Browser](/docs/hooks/hook-reference-edge-cases#8-anchor-popup-blocked-by-the-browser-usesep24interactive).
+
+## Examples
+
+### Prompt for the withdrawal payment
+
+For a withdrawal, the user must send the asset to the anchor once the transaction reaches `pending_user_transfer_start`.
+
+```tsx
+const tx = sep24.transaction;
+
+if (
+  tx?.status === 'pending_user_transfer_start' &&
+  tx.withdraw_anchor_account
+) {
+  return (
+    <p>
+      Send {tx.amount_in} to {tx.withdraw_anchor_account}
+      {tx.withdraw_memo &&
+        ` with ${tx.withdraw_memo_type ?? 'text'} memo ${tx.withdraw_memo}`}
+    </p>
+  );
+}
+```
+
+Always include the memo when the anchor provides one. The anchor uses it to match the payment to the withdrawal.
+
+## Related
+
+- [`Sep24InteractiveFrame`](/docs/components/sep24-interactive-frame): iframe component for `iframe` mode
+- [`useSep10Auth`](/docs/hooks/use-sep10-auth): get the JWT this hook needs
+- [`useSep6`](/docs/hooks/use-sep6): non-interactive alternative, where your app provides the UI
+- [Integrating a Fiat Onramp](/docs/guides/fiat-onramp-tutorial)
