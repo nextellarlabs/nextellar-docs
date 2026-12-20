@@ -10,16 +10,17 @@ Complete reference for all Nextellar CLI commands and their usage.
 
 ## Command Overview
 
-| Command                        | Purpose                                                               |
-| ------------------------------ | --------------------------------------------------------------------- |
-| `nextellar <project-name>`     | Scaffold a new project.                                               |
-| `nextellar doctor`             | Run environment diagnostics.                                          |
-| `nextellar add [feature]`      | Add a feature to an existing project or list available features.      |
-| `nextellar telemetry <action>` | Read or change telemetry preferences (`status`, `enable`, `disable`). |
-| `nextellar upgrade`            | Upgrade an existing project.                                          |
-| `nextellar deploy`             | Validate and bundle locally (no upload yet).                          |
-| `nextellar clean`              | Remove `.nextellar/build` artifacts.                                  |
-| `nextellar templates [name]`   | Preview template descriptions and file trees. See [Preview templates](/docs/cli/preview-templates). |
+| Command                         | Purpose                                                                                             |
+| ------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `nextellar <project-name>`      | Scaffold a new project.                                                                             |
+| `nextellar doctor`              | Run environment diagnostics.                                                                        |
+| `nextellar add [feature]`       | Add a feature to an existing project or list available features.                                    |
+| `nextellar telemetry <action>`  | Read or change telemetry preferences (`status`, `enable`, `disable`).                               |
+| `nextellar upgrade`             | Upgrade an existing project.                                                                        |
+| `nextellar deploy`              | Validate and bundle locally (no upload yet).                                                        |
+| `nextellar clean`               | Remove `.nextellar/build` artifacts.                                                                |
+| `nextellar add-contract <name>` | Scaffold a Soroban contract, bindings and hook. See [add-contract](/docs/cli/add-contract).         |
+| `nextellar templates [name]`    | Preview template descriptions and file trees. See [Preview templates](/docs/cli/preview-templates). |
 
 ## Main Command
 
@@ -451,9 +452,9 @@ nextellar deploy [options]
 
 **Options:**
 
-| Option      | Description                                                                       |
-| ----------- | --------------------------------------------------------------------------------- |
-| `--dry-run` | Validate the project and print the planned bundle path without writing a bundle.   |
+| Option      | Description                                                                      |
+| ----------- | -------------------------------------------------------------------------------- |
+| `--dry-run` | Validate the project and print the planned bundle path without writing a bundle. |
 
 **Bundle details:**
 
@@ -473,6 +474,16 @@ nextellar deploy --dry-run
 ```
 
 See [Deployment](/docs/guides/deployment) for the supported Vercel and self-hosting paths.
+
+## nextellar add-contract
+
+Scaffold a Soroban contract crate, TypeScript bindings and a React hook.
+
+```bash
+nextellar add-contract <name> [--kind hello|counter] [--dry-run] [--verbose]
+```
+
+`--kind` defaults to `hello`. See [nextellar add-contract](/docs/cli/add-contract) for generated files, output and failure cases.
 
 ## nextellar clean
 
