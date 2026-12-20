@@ -42,27 +42,26 @@ Below is the complete list of hooks included in Nextellar projects. These React 
 
 A quick reference of every hook, its category, and what it does. Click a hook name to open its full reference page.
 
-| Hook                                                                    | Category    | Purpose                                                                                       |
-| ----------------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------- |
-| [`useStellarWallet`](/docs/hooks/use-stellar-wallet)                    | Wallet      | Connect, disconnect, and sign with Freighter, Albedo, Lobstr, xBull, or Hana wallets.         |
-| [`useStellarBalances`](/docs/hooks/use-stellar-balances)                | Account     | Fetch and poll XLM and custom asset balances, handling unfunded accounts gracefully.          |
-| [`useTrustlines`](/docs/hooks/use-trustlines)                           | Account     | Query an account's trustlines and build change-trust XDRs to add or remove them.              |
-| [`useClaimableBalances`](/docs/hooks/use-claimable-balances)            | Account     | List the connected wallet's claimable balances and claim eligible ones.                       |
-| [`useClaimableBalanceList`](/docs/hooks/use-claimable-balance-list)     | Account     | Load every claimable balance for an account and claim with per-claim progress state.          |
-| [`useCreateClaimableBalance`](/docs/hooks/use-create-claimable-balance) | Transaction | Build and submit createClaimableBalance transactions with multiple claimants and predicates.  |
-| [`useFederationLookup`](/docs/hooks/use-federation-lookup)              | Account     | Resolve `name*domain.com` federation addresses to an account ID and required memo.            |
-| [`useTransactionHistory`](/docs/hooks/use-transaction-history)          | Account     | Load and paginate an account's transaction and operation history with cursors.                |
-| [`useStellarPayment`](/docs/hooks/use-stellar-payment)                  | Transaction | Build payment XDRs for wallet signing and submit signed payments to Horizon.                  |
-| [`useOfferBook`](/docs/hooks/use-offer-book)                            | DEX         | Query Stellar DEX orderbook bids and asks for an asset pair with optional polling.            |
-| [`useSorobanContract`](/docs/hooks/use-soroban-contract)                | Soroban     | Read contract state via simulation and build invoke transactions for signing.                 |
-| [`useSorobanEvents`](/docs/hooks/use-soroban-events)                    | Soroban     | Subscribe to Soroban contract events with cursor-based pagination and polling.                |
-| [`useSep41Token`](/docs/hooks/use-sep41-token)                          | Soroban     | Read SEP-41 token balances and allowances and build transfer, approve and transfer_from XDRs. |
-| [`useSep10Auth`](/docs/hooks/use-sep10-auth)                            | Anchor      | Authenticate an account with an anchor through SEP-10 and manage the JWT.                     |
-| [`useSep12Kyc`](/docs/hooks/use-sep12-kyc)                              | Anchor      | Read KYC status and submit customer fields and files to an anchor.                            |
-| [`useSep24Interactive`](/docs/hooks/use-sep24-interactive)              | Anchor      | Run anchor-hosted deposits and withdrawals in a popup or iframe.                              |
-| [`useSep6`](/docs/hooks/use-sep6)                                       | Anchor      | Start and track non-interactive deposits and withdrawals with an anchor.                      |
-| [`useSep30Recovery`](/docs/hooks/use-sep30-recovery)                    | Anchor      | Register recovery signers with a SEP-30 server and request recovery transactions.             |
-| [`useSep38Quote`](/docs/hooks/use-sep38-quote)                          | Anchor      | Request SEP-38 indicative prices and firm, expiring quotes from an anchor.                    |
+| Hook                                                                    | Category    | Purpose                                                                                      |
+| ----------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------- |
+| [`useStellarWallet`](/docs/hooks/use-stellar-wallet)                    | Wallet      | Connect, disconnect, and sign with Freighter, Albedo, Lobstr, xBull, or Hana wallets.        |
+| [`useStellarBalances`](/docs/hooks/use-stellar-balances)                | Account     | Fetch and poll XLM and custom asset balances, handling unfunded accounts gracefully.         |
+| [`useTrustlines`](/docs/hooks/use-trustlines)                           | Account     | Query an account's trustlines and build change-trust XDRs to add or remove them.             |
+| [`useStellarAccount`](/docs/hooks/use-stellar-account)                  | Account     | Load an account's signers, thresholds, flags and sponsorship counters from Horizon.          |
+| [`useSignerAccount`](/docs/hooks/use-signer-account)                    | Account     | Load signers, thresholds and flags in camelCase with an `exists` flag for unfunded accounts. |
+| [`useSponsoredReserves`](/docs/hooks/use-sponsored-reserves)            | Transaction | Build, sign and submit dual-signature sponsored-reserves transactions.                       |
+| [`useClaimableBalances`](/docs/hooks/use-claimable-balances)            | Account     | List the connected wallet's claimable balances and claim eligible ones.                      |
+| [`useClaimableBalanceList`](/docs/hooks/use-claimable-balance-list)     | Account     | Load every claimable balance for an account and claim with per-claim progress state.         |
+| [`useCreateClaimableBalance`](/docs/hooks/use-create-claimable-balance) | Transaction | Build and submit createClaimableBalance transactions with multiple claimants and predicates. |
+| [`useTransactionHistory`](/docs/hooks/use-transaction-history) | Account     | Load and paginate an account's transaction and operation history with cursors.        |
+| [`useStellarPayment`](/docs/hooks/use-stellar-payment)         | Transaction | Build payment XDRs for wallet signing and submit signed payments to Horizon.          |
+| [`useOfferBook`](/docs/hooks/use-offer-book)                   | DEX         | Query Stellar DEX orderbook bids and asks for an asset pair with optional polling.    |
+| [`useSorobanContract`](/docs/hooks/use-soroban-contract)       | Soroban     | Read contract state via simulation and build invoke transactions for signing.         |
+| [`useSorobanEvents`](/docs/hooks/use-soroban-events)           | Soroban     | Subscribe to Soroban contract events with cursor-based pagination and polling.        |
+| [`useSep10Auth`](/docs/hooks/use-sep10-auth)                   | Anchor      | Authenticate an account with an anchor through SEP-10 and manage the JWT.             |
+| [`useSep12Kyc`](/docs/hooks/use-sep12-kyc)                     | Anchor      | Read KYC status and submit customer fields and files to an anchor.                    |
+| [`useSep24Interactive`](/docs/hooks/use-sep24-interactive)     | Anchor      | Run anchor-hosted deposits and withdrawals in a popup or iframe.                      |
+| [`useSep6`](/docs/hooks/use-sep6)                              | Anchor      | Start and track non-interactive deposits and withdrawals with an anchor.              |
 
 Related building blocks: [`WalletProvider`](/docs/hooks/wallet-provider) supplies shared config that every hook auto-consumes, [`WalletConnectButton`](/docs/hooks/wallet-connect-button) is a ready-made UI on top of `useStellarWallet`, and [Hook Reference & Edge Cases](/docs/hooks/hook-reference-edge-cases) covers failure modes for each hook.
 
@@ -117,6 +116,18 @@ Build, sign and submit `createClaimableBalance` transactions with multiple claim
 ---
 
 ## **Soroban (Smart Contract) Hooks**
+
+### [useStellarAccount](/docs/hooks/use-stellar-account)
+
+Read an account's signers, thresholds, flags, home domain and sponsorship counters. Unfunded accounts resolve to `null` instead of an error.
+
+### [useSignerAccount](/docs/hooks/use-signer-account)
+
+The signer-focused account hook behind `SignerManager`: camelCase fields and an `exists` flag.
+
+### [useSponsoredReserves](/docs/hooks/use-sponsored-reserves)
+
+Build, sign and submit sponsored-reserves transactions where a sponsor pays another account's base reserves.
 
 ### [useSorobanContract](/docs/hooks/use-soroban-contract)
 
