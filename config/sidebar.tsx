@@ -400,6 +400,22 @@ export const sidebarNav: SidebarSection[] = [
         href: '/docs/hooks/use-sep24-interactive',
       },
       { title: 'useSep6', href: '/docs/hooks/use-sep6' },
+      {
+        title: 'useSep41Token',
+        href: '/docs/hooks/use-sep41-token',
+      },
+      {
+        title: 'useFederationLookup',
+        href: '/docs/hooks/use-federation-lookup',
+      },
+      {
+        title: 'useSep30Recovery',
+        href: '/docs/hooks/use-sep30-recovery',
+      },
+      {
+        title: 'useSep38Quote',
+        href: '/docs/hooks/use-sep38-quote',
+      },
     ],
   },
 

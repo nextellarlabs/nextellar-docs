@@ -106,58 +106,58 @@ useSep24Interactive(options?: UseSep24InteractiveOptions): UseSep24InteractiveRe
 
 ### Options
 
-| Option                 | Type                                                             | Default        | Description                                                               |
-| ---------------------- | ---------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------- |
-| `fetchImpl`            | `typeof fetch`                                                   | Global `fetch` | Custom `fetch` implementation.                                            |
-| `pollIntervalMs`       | `number`                                                         | `5000`         | How often to poll the transaction, in milliseconds. `0` disables polling. |
-| `closePopupOnComplete` | `boolean`                                                        | `true`         | Closes the popup once the user finishes the anchor's form.                |
+| Option                 | Type                                                              | Default        | Description                                                               |
+| ---------------------- | ----------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------- |
+| `fetchImpl`            | `typeof fetch`                                                    | Global `fetch` | Custom `fetch` implementation.                                            |
+| `pollIntervalMs`       | `number`                                                          | `5000`         | How often to poll the transaction, in milliseconds. `0` disables polling. |
+| `closePopupOnComplete` | `boolean`                                                         | `true`         | Closes the popup once the user finishes the anchor's form.                |
 | `openWindow`           | `(url: string, name: string, features: string) => Window \| null` | `window.open`  | Opens the popup. Mainly useful in tests.                                  |
-| `onUpdate`             | `(transaction: Sep24Transaction) => void`                        | `undefined`    | Called on every transaction update, from a message or a poll.             |
+| `onUpdate`             | `(transaction: Sep24Transaction) => void`                         | `undefined`    | Called on every transaction update, from a message or a poll.             |
 
 With `pollIntervalMs: 0`, updates depend entirely on the anchor posting messages, and the hook cannot detect that the user closed the popup.
 
 ### Return Value
 
-| Field           | Type                                            | Description                                                                                         |
-| --------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `start`         | `(options: Sep24StartOptions) => Promise<void>` | Starts a new flow and replaces any current one. Does not reject; check `status` and `error`.        |
-| `cancel`        | `() => void`                                    | Closes the popup, stops tracking and sets `status` to `closed`, unless the flow already ended.      |
-| `reset`         | `() => void`                                    | Closes the popup, stops tracking and returns all state to its initial values.                       |
-| `status`        | `Sep24FlowStatus`                               | Current step of the flow.                                                                           |
-| `url`           | `string \| null`                                | The anchor's interactive URL, for an iframe or a fallback link.                                     |
-| `transactionId` | `string \| null`                                | The anchor's transaction ID.                                                                        |
-| `transaction`   | `Sep24Transaction \| null`                      | The last transaction update.                                                                        |
-| `error`         | `Error \| null`                                 | Why the flow could not start or the popup could not open.                                           |
+| Field           | Type                                            | Description                                                                                    |
+| --------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `start`         | `(options: Sep24StartOptions) => Promise<void>` | Starts a new flow and replaces any current one. Does not reject; check `status` and `error`.   |
+| `cancel`        | `() => void`                                    | Closes the popup, stops tracking and sets `status` to `closed`, unless the flow already ended. |
+| `reset`         | `() => void`                                    | Closes the popup, stops tracking and returns all state to its initial values.                  |
+| `status`        | `Sep24FlowStatus`                               | Current step of the flow.                                                                      |
+| `url`           | `string \| null`                                | The anchor's interactive URL, for an iframe or a fallback link.                                |
+| `transactionId` | `string \| null`                                | The anchor's transaction ID.                                                                   |
+| `transaction`   | `Sep24Transaction \| null`                      | The last transaction update.                                                                   |
+| `error`         | `Error \| null`                                 | Why the flow could not start or the popup could not open.                                      |
 
 `cancel` and `reset` only stop the hook. They do not cancel the transaction with the anchor.
 
 ### `start` Options
 
-| Option           | Type                      | Default     | Description                                                              |
-| ---------------- | ------------------------- | ----------- | ------------------------------------------------------------------------ |
-| `transferServer` | `string`                  | Required    | The anchor's `TRANSFER_SERVER_SEP0024` URL.                              |
-| `kind`           | `'deposit' \| 'withdraw'` | Required    | Direction of the transfer.                                               |
-| `authToken`      | `string`                  | Required    | SEP-10 JWT.                                                              |
-| `assetCode`      | `string`                  | Required    | Asset code, for example `USDC`.                                          |
-| `assetIssuer`    | `string`                  | `undefined` | Asset issuer account.                                                    |
-| `account`        | `string`                  | `undefined` | The user's Stellar account.                                              |
-| `amount`         | `string`                  | `undefined` | Amount to transfer.                                                      |
-| `lang`           | `string`                  | `undefined` | Language for the anchor's page.                                          |
-| `extra`          | `Record<string, string>`  | `undefined` | Extra SEP-24 or SEP-9 fields, sent unchanged (for example `quote_id`).   |
-| `mode`           | `'popup' \| 'iframe'`     | `'popup'`   | `popup` opens a window. `iframe` only sets `url`.                        |
+| Option           | Type                      | Default     | Description                                                            |
+| ---------------- | ------------------------- | ----------- | ---------------------------------------------------------------------- |
+| `transferServer` | `string`                  | Required    | The anchor's `TRANSFER_SERVER_SEP0024` URL.                            |
+| `kind`           | `'deposit' \| 'withdraw'` | Required    | Direction of the transfer.                                             |
+| `authToken`      | `string`                  | Required    | SEP-10 JWT.                                                            |
+| `assetCode`      | `string`                  | Required    | Asset code, for example `USDC`.                                        |
+| `assetIssuer`    | `string`                  | `undefined` | Asset issuer account.                                                  |
+| `account`        | `string`                  | `undefined` | The user's Stellar account.                                            |
+| `amount`         | `string`                  | `undefined` | Amount to transfer.                                                    |
+| `lang`           | `string`                  | `undefined` | Language for the anchor's page.                                        |
+| `extra`          | `Record<string, string>`  | `undefined` | Extra SEP-24 or SEP-9 fields, sent unchanged (for example `quote_id`). |
+| `mode`           | `'popup' \| 'iframe'`     | `'popup'`   | `popup` opens a window. `iframe` only sets `url`.                      |
 
 ### Flow Statuses
 
-| Status        | Meaning                                                                                                         |
-| ------------- | --------------------------------------------------------------------------------------------------------------- |
-| `idle`        | Nothing has started.                                                                                            |
-| `starting`    | Requesting the interactive URL. Use this as the loading state.                                                  |
-| `interactive` | The anchor's page is ready or open.                                                                             |
-| `pending`     | The user finished the form, and the transfer is still in progress. The user may need to act.                    |
-| `completed`   | The transaction is `completed` or `refunded`. Check `transaction.status` to tell them apart.                    |
-| `failed`      | The transaction ended as `expired`, `no_market`, `too_small`, `too_large` or `error`.                           |
-| `closed`      | The user closed the popup before finishing, or `cancel` was called.                                             |
-| `error`       | The flow could not start, or the popup was blocked. See `error`.                                                |
+| Status        | Meaning                                                                                      |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| `idle`        | Nothing has started.                                                                         |
+| `starting`    | Requesting the interactive URL. Use this as the loading state.                               |
+| `interactive` | The anchor's page is ready or open.                                                          |
+| `pending`     | The user finished the form, and the transfer is still in progress. The user may need to act. |
+| `completed`   | The transaction is `completed` or `refunded`. Check `transaction.status` to tell them apart. |
+| `failed`      | The transaction ended as `expired`, `no_market`, `too_small`, `too_large` or `error`.        |
+| `closed`      | The user closed the popup before finishing, or `cancel` was called.                          |
+| `error`       | The flow could not start, or the popup was blocked. See `error`.                             |
 
 ### `Sep24Transaction`
 
@@ -182,16 +182,16 @@ interface Sep24Transaction {
 
 `start` **does not reject**. Failures set `status` to `'error'` and store the reason in `error`:
 
-| Situation                          | Error message                                                                                |
-| ---------------------------------- | -------------------------------------------------------------------------------------------- |
-| `authToken` is empty               | `startSep24Interactive: a SEP-10 authToken is required.`                                     |
-| `assetCode` is empty               | `startSep24Interactive: assetCode is required.`                                              |
-| `kind` is not valid                | `startSep24Interactive: kind must be "deposit" or "withdraw".`                               |
-| Anchor returns an HTTP error       | `SEP-24 <kind> request failed: <reason>`                                                     |
-| Response has no interactive URL    | `SEP-24: anchor did not return an interactive URL.`                                          |
-| Interactive URL is not valid       | `Anchor returned an invalid interactive URL: <url>`                                          |
-| Interactive URL does not use HTTPS | `Anchor interactive URL must use https (got <protocol>).`                                    |
-| Popup was blocked                  | `The browser blocked the SEP-24 popup. Open the link manually or use iframe mode.`           |
+| Situation                          | Error message                                                                      |
+| ---------------------------------- | ---------------------------------------------------------------------------------- |
+| `authToken` is empty               | `startSep24Interactive: a SEP-10 authToken is required.`                           |
+| `assetCode` is empty               | `startSep24Interactive: assetCode is required.`                                    |
+| `kind` is not valid                | `startSep24Interactive: kind must be "deposit" or "withdraw".`                     |
+| Anchor returns an HTTP error       | `SEP-24 <kind> request failed: <reason>`                                           |
+| Response has no interactive URL    | `SEP-24: anchor did not return an interactive URL.`                                |
+| Interactive URL is not valid       | `Anchor returned an invalid interactive URL: <url>`                                |
+| Interactive URL does not use HTTPS | `Anchor interactive URL must use https (got <protocol>).`                          |
+| Popup was blocked                  | `The browser blocked the SEP-24 popup. Open the link manually or use iframe mode.` |
 
 Failed polls are ignored and retried on the next tick. An expired JWT therefore stops poll updates without setting `error`.
 

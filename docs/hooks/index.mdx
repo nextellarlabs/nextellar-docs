@@ -93,6 +93,10 @@ List the connected wallet's claimable balances, evaluate claim predicates and cl
 
 Load every claimable balance for any account, with fail-closed predicate checks and per-claim progress state.
 
+### [useFederationLookup](/docs/hooks/use-federation-lookup)
+
+Resolve SEP-2 federation addresses as the user types, with debouncing, cancelled stale requests and the memo the recipient requires.
+
 ---
 
 ## **Transaction Hooks**
@@ -133,6 +137,10 @@ Interact with Soroban smart contracts. Read contract state via simulation and bu
 
 Subscribe to Soroban contract events with cursor-based pagination and optional polling.
 
+### [useSep41Token](/docs/hooks/use-sep41-token)
+
+Typed helpers for SEP-41 token contracts: exact decimal balances and allowances, and unsigned transfer, approve and transfer_from transactions.
+
 ---
 
 ## **Anchor (SEP) Hooks**
@@ -152,6 +160,14 @@ Run a SEP-24 deposit or withdrawal on the anchor's own page, in a popup or ifram
 ### [useSep6](/docs/hooks/use-sep6)
 
 Start and track SEP-6 deposits and withdrawals with your own UI. KYC requirements are returned as results.
+
+### [useSep30Recovery](/docs/hooks/use-sep30-recovery)
+
+Discover a SEP-30 recovery server, register recovery signers for an account and request a signed recovery transaction.
+
+### [useSep38Quote](/docs/hooks/use-sep38-quote)
+
+Request SEP-38 indicative prices and firm quotes on demand, with race-safe state and quote expiry.
 
 ---
 

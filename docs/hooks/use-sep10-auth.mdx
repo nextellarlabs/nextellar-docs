@@ -75,17 +75,17 @@ useSep10Auth(options: UseSep10AuthOptions): UseSep10AuthReturn
 
 ### Options
 
-| Option              | Type           | Default                                  | Description                                                                                              |
-| ------------------- | -------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `homeDomain`        | `string`       | Required                                 | The anchor's home domain, for example `testanchor.stellar.org`.                                          |
-| `authEndpoint`      | `string`       | `WEB_AUTH_ENDPOINT` from `stellar.toml`  | SEP-10 endpoint. Used only when `serverSigningKey` is also set.                                          |
-| `serverSigningKey`  | `string`       | `SIGNING_KEY` from `stellar.toml`        | Account that must have signed the challenge. Used only when `authEndpoint` is also set.                  |
-| `networkPassphrase` | `string`       | `WalletProvider` network, then testnet   | Network passphrase used to verify and sign the challenge.                                                |
-| `signTransaction`   | `Sep10Signer`  | The connected wallet                     | Signs the challenge XDR and returns the signed XDR.                                                      |
-| `clientDomain`      | `string`       | `undefined`                              | Client domain, for anchors that verify wallets.                                                          |
-| `allowHttp`         | `boolean`      | `undefined`                              | Allows `stellar.toml` over plain HTTP. Use for local development only.                                   |
-| `persist`           | `boolean`      | `true`                                   | Stores the JWT in `localStorage`. When `false`, it is kept in memory only.                               |
-| `fetchImpl`         | `typeof fetch` | Global `fetch`                           | Custom `fetch` for the challenge and token requests. `stellar.toml` discovery does not use it.           |
+| Option              | Type           | Default                                 | Description                                                                                    |
+| ------------------- | -------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `homeDomain`        | `string`       | Required                                | The anchor's home domain, for example `testanchor.stellar.org`.                                |
+| `authEndpoint`      | `string`       | `WEB_AUTH_ENDPOINT` from `stellar.toml` | SEP-10 endpoint. Used only when `serverSigningKey` is also set.                                |
+| `serverSigningKey`  | `string`       | `SIGNING_KEY` from `stellar.toml`       | Account that must have signed the challenge. Used only when `authEndpoint` is also set.        |
+| `networkPassphrase` | `string`       | `WalletProvider` network, then testnet  | Network passphrase used to verify and sign the challenge.                                      |
+| `signTransaction`   | `Sep10Signer`  | The connected wallet                    | Signs the challenge XDR and returns the signed XDR.                                            |
+| `clientDomain`      | `string`       | `undefined`                             | Client domain, for anchors that verify wallets.                                                |
+| `allowHttp`         | `boolean`      | `undefined`                             | Allows `stellar.toml` over plain HTTP. Use for local development only.                         |
+| `persist`           | `boolean`      | `true`                                  | Stores the JWT in `localStorage`. When `false`, it is kept in memory only.                     |
+| `fetchImpl`         | `typeof fetch` | Global `fetch`                          | Custom `fetch` for the challenge and token requests. `stellar.toml` discovery does not use it. |
 
 ```typescript
 type Sep10Signer = (
@@ -96,16 +96,16 @@ type Sep10Signer = (
 
 ### Return Value
 
-| Field             | Type                                                              | Description                                                                                     |
-| ----------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Field             | Type                                                             | Description                                                                                      |
+| ----------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | `authenticate`    | `(account: string, opts?: { memo?: string }) => Promise<string>` | Resolves with a JWT, from the cache when possible. `memo` identifies a user of a shared account. |
-| `logout`          | `() => void`                                                      | Clears the current JWT from memory and storage, and ignores any sign-in still in progress.      |
-| `token`           | `string \| null`                                                  | The current JWT, or `null` when there is none or it has expired.                                |
-| `account`         | `string \| null`                                                  | The account the JWT is for.                                                                     |
-| `expiresAt`       | `number \| null`                                                  | Expiry in milliseconds since the epoch. Also `null` when the JWT has no `exp` claim.            |
-| `isAuthenticated` | `boolean`                                                         | `true` while an unexpired JWT is held.                                                          |
-| `loading`         | `boolean`                                                         | `true` from the challenge request until the JWT arrives, including the wallet prompt.           |
-| `error`           | `Error \| null`                                                   | The last sign-in error.                                                                         |
+| `logout`          | `() => void`                                                     | Clears the current JWT from memory and storage, and ignores any sign-in still in progress.       |
+| `token`           | `string \| null`                                                 | The current JWT, or `null` when there is none or it has expired.                                 |
+| `account`         | `string \| null`                                                 | The account the JWT is for.                                                                      |
+| `expiresAt`       | `number \| null`                                                 | Expiry in milliseconds since the epoch. Also `null` when the JWT has no `exp` claim.             |
+| `isAuthenticated` | `boolean`                                                        | `true` while an unexpired JWT is held.                                                           |
+| `loading`         | `boolean`                                                        | `true` from the challenge request until the JWT arrives, including the wallet prompt.            |
+| `error`           | `Error \| null`                                                  | The last sign-in error.                                                                          |
 
 ## JWT Lifetime
 
@@ -124,16 +124,16 @@ type Sep10Signer = (
 
 `authenticate` **rejects** on failure and also stores the error in `error`. The next call clears it.
 
-| Situation                                         | Error message                                                                                   |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `stellar.toml` has no `WEB_AUTH_ENDPOINT`         | `discoverSep10Endpoint: "<domain>" stellar.toml is missing WEB_AUTH_ENDPOINT.`                  |
-| `stellar.toml` has no `SIGNING_KEY`               | `discoverSep10Endpoint: "<domain>" stellar.toml is missing SIGNING_KEY.`                        |
-| Anchor rejects the challenge request              | `fetchSep10Challenge: server rejected the challenge request: <reason>`                          |
-| Challenge response has no transaction             | `fetchSep10Challenge: response is missing "transaction".`                                       |
-| Anchor and app use different networks             | `useSep10Auth: the anchor signed the challenge for "<network>", but this app uses "<network>".` |
-| Challenge is for another account                  | `verifySep10Challenge: challenge is for <account>, not the requested account <account>.`        |
-| Anchor rejects the signed challenge               | `submitSep10Challenge: server rejected the signed challenge: <reason>`                          |
-| Token response has no token                       | `submitSep10Challenge: response is missing "token".`                                            |
+| Situation                                          | Error message                                                                                   |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `stellar.toml` has no `WEB_AUTH_ENDPOINT`          | `discoverSep10Endpoint: "<domain>" stellar.toml is missing WEB_AUTH_ENDPOINT.`                  |
+| `stellar.toml` has no `SIGNING_KEY`                | `discoverSep10Endpoint: "<domain>" stellar.toml is missing SIGNING_KEY.`                        |
+| Anchor rejects the challenge request               | `fetchSep10Challenge: server rejected the challenge request: <reason>`                          |
+| Challenge response has no transaction              | `fetchSep10Challenge: response is missing "transaction".`                                       |
+| Anchor and app use different networks              | `useSep10Auth: the anchor signed the challenge for "<network>", but this app uses "<network>".` |
+| Challenge is for another account                   | `verifySep10Challenge: challenge is for <account>, not the requested account <account>.`        |
+| Anchor rejects the signed challenge                | `submitSep10Challenge: server rejected the signed challenge: <reason>`                          |
+| Token response has no token                        | `submitSep10Challenge: response is missing "token".`                                            |
 | Other failed challenge checks, or a wallet refusal | The message from the Stellar SDK or the wallet                                                  |
 
 ## Examples

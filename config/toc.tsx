@@ -264,10 +264,19 @@ export const TocData: TocData = {
       title: 'useClaimableBalances',
       href: '/docs/hooks/use-claimable-balances#useclaimablebalances',
       pages: [
-        { title: 'Basic Usage', href: '/docs/hooks/use-claimable-balances#basic-usage' },
-        { title: 'API Reference', href: '/docs/hooks/use-claimable-balances#api-reference' },
+        {
+          title: 'Basic Usage',
+          href: '/docs/hooks/use-claimable-balances#basic-usage',
+        },
+        {
+          title: 'API Reference',
+          href: '/docs/hooks/use-claimable-balances#api-reference',
+        },
         { title: 'Errors', href: '/docs/hooks/use-claimable-balances#errors' },
-        { title: 'Examples', href: '/docs/hooks/use-claimable-balances#examples' },
+        {
+          title: 'Examples',
+          href: '/docs/hooks/use-claimable-balances#examples',
+        },
       ],
     },
   ],
@@ -276,11 +285,26 @@ export const TocData: TocData = {
       title: 'useClaimableBalanceList',
       href: '/docs/hooks/use-claimable-balance-list#useclaimablebalancelist',
       pages: [
-        { title: 'When to use it', href: '/docs/hooks/use-claimable-balance-list#when-to-use-it' },
-        { title: 'Basic Usage', href: '/docs/hooks/use-claimable-balance-list#basic-usage' },
-        { title: 'API Reference', href: '/docs/hooks/use-claimable-balance-list#api-reference' },
-        { title: 'Errors', href: '/docs/hooks/use-claimable-balance-list#errors' },
-        { title: 'Testing with Storybook', href: '/docs/hooks/use-claimable-balance-list#testing-with-storybook' },
+        {
+          title: 'When to use it',
+          href: '/docs/hooks/use-claimable-balance-list#when-to-use-it',
+        },
+        {
+          title: 'Basic Usage',
+          href: '/docs/hooks/use-claimable-balance-list#basic-usage',
+        },
+        {
+          title: 'API Reference',
+          href: '/docs/hooks/use-claimable-balance-list#api-reference',
+        },
+        {
+          title: 'Errors',
+          href: '/docs/hooks/use-claimable-balance-list#errors',
+        },
+        {
+          title: 'Testing with Storybook',
+          href: '/docs/hooks/use-claimable-balance-list#testing-with-storybook',
+        },
       ],
     },
   ],
@@ -289,10 +313,101 @@ export const TocData: TocData = {
       title: 'useCreateClaimableBalance',
       href: '/docs/hooks/use-create-claimable-balance#usecreateclaimablebalance',
       pages: [
-        { title: 'Basic Usage', href: '/docs/hooks/use-create-claimable-balance#basic-usage' },
-        { title: 'API Reference', href: '/docs/hooks/use-create-claimable-balance#api-reference' },
-        { title: 'Errors', href: '/docs/hooks/use-create-claimable-balance#errors' },
-        { title: 'Examples', href: '/docs/hooks/use-create-claimable-balance#examples' },
+        {
+          title: 'Basic Usage',
+          href: '/docs/hooks/use-create-claimable-balance#basic-usage',
+        },
+        {
+          title: 'API Reference',
+          href: '/docs/hooks/use-create-claimable-balance#api-reference',
+        },
+        {
+          title: 'Errors',
+          href: '/docs/hooks/use-create-claimable-balance#errors',
+        },
+        {
+          title: 'Examples',
+          href: '/docs/hooks/use-create-claimable-balance#examples',
+        },
+      ],
+    },
+  ],
+  'hooks/use-federation-lookup': [
+    {
+      title: 'useFederationLookup',
+      href: '/docs/hooks/use-federation-lookup#usefederationlookup',
+      pages: [
+        {
+          title: 'How resolution works',
+          href: '/docs/hooks/use-federation-lookup#how-resolution-works',
+        },
+        {
+          title: 'Basic Usage',
+          href: '/docs/hooks/use-federation-lookup#basic-usage',
+        },
+        {
+          title: 'API Reference',
+          href: '/docs/hooks/use-federation-lookup#api-reference',
+        },
+        { title: 'Errors', href: '/docs/hooks/use-federation-lookup#errors' },
+        {
+          title: 'Examples',
+          href: '/docs/hooks/use-federation-lookup#examples',
+        },
+      ],
+    },
+  ],
+  'hooks/use-sep30-recovery': [
+    {
+      title: 'useSep30Recovery',
+      href: '/docs/hooks/use-sep30-recovery#usesep30recovery',
+      pages: [
+        {
+          title: 'Basic Usage',
+          href: '/docs/hooks/use-sep30-recovery#basic-usage',
+        },
+        {
+          title: 'API Reference',
+          href: '/docs/hooks/use-sep30-recovery#api-reference',
+        },
+        { title: 'Errors', href: '/docs/hooks/use-sep30-recovery#errors' },
+        { title: 'Examples', href: '/docs/hooks/use-sep30-recovery#examples' },
+      ],
+    },
+  ],
+  'hooks/use-sep38-quote': [
+    {
+      title: 'useSep38Quote',
+      href: '/docs/hooks/use-sep38-quote#usesep38quote',
+      pages: [
+        {
+          title: 'Basic Usage',
+          href: '/docs/hooks/use-sep38-quote#basic-usage',
+        },
+        {
+          title: 'API Reference',
+          href: '/docs/hooks/use-sep38-quote#api-reference',
+        },
+        { title: 'Errors', href: '/docs/hooks/use-sep38-quote#errors' },
+        { title: 'Examples', href: '/docs/hooks/use-sep38-quote#examples' },
+      ],
+    },
+  ],
+  'hooks/use-sep41-token': [
+    {
+      title: 'useSep41Token',
+      href: '/docs/hooks/use-sep41-token#usesep41token',
+      pages: [
+        {
+          title: 'Basic Usage',
+          href: '/docs/hooks/use-sep41-token#basic-usage',
+        },
+        {
+          title: 'API Reference',
+          href: '/docs/hooks/use-sep41-token#api-reference',
+        },
+        { title: 'Errors', href: '/docs/hooks/use-sep41-token#errors' },
+        { title: 'Examples', href: '/docs/hooks/use-sep41-token#examples' },
       ],
     },
   ],
@@ -301,11 +416,26 @@ export const TocData: TocData = {
       title: 'ESLint Configuration',
       href: '/docs/guides/eslint-configuration#eslint-configuration',
       pages: [
-        { title: 'Current State in This Repository', href: '/docs/guides/eslint-configuration#current-state-in-this-repository' },
-        { title: 'Rules in Use', href: '/docs/guides/eslint-configuration#rules-in-use' },
-        { title: 'How to Run Lint', href: '/docs/guides/eslint-configuration#how-to-run-lint' },
-        { title: 'Scaffolded Projects', href: '/docs/guides/eslint-configuration#scaffolded-projects' },
-        { title: 'Editor Integration', href: '/docs/guides/eslint-configuration#editor-integration' },
+        {
+          title: 'Current State in This Repository',
+          href: '/docs/guides/eslint-configuration#current-state-in-this-repository',
+        },
+        {
+          title: 'Rules in Use',
+          href: '/docs/guides/eslint-configuration#rules-in-use',
+        },
+        {
+          title: 'How to Run Lint',
+          href: '/docs/guides/eslint-configuration#how-to-run-lint',
+        },
+        {
+          title: 'Scaffolded Projects',
+          href: '/docs/guides/eslint-configuration#scaffolded-projects',
+        },
+        {
+          title: 'Editor Integration',
+          href: '/docs/guides/eslint-configuration#editor-integration',
+        },
       ],
     },
   ],
@@ -314,11 +444,23 @@ export const TocData: TocData = {
       title: 'CLI Rate Limits',
       href: '/docs/cli/rate-limits#cli-rate-limits',
       pages: [
-        { title: 'Which Commands Make Requests', href: '/docs/cli/rate-limits#which-commands-make-requests' },
+        {
+          title: 'Which Commands Make Requests',
+          href: '/docs/cli/rate-limits#which-commands-make-requests',
+        },
         { title: 'Known Limits', href: '/docs/cli/rate-limits#known-limits' },
-        { title: 'Retry Guidance', href: '/docs/cli/rate-limits#retry-guidance' },
-        { title: 'Reducing Requests', href: '/docs/cli/rate-limits#reducing-requests' },
-        { title: 'Example Handling', href: '/docs/cli/rate-limits#example-handling' },
+        {
+          title: 'Retry Guidance',
+          href: '/docs/cli/rate-limits#retry-guidance',
+        },
+        {
+          title: 'Reducing Requests',
+          href: '/docs/cli/rate-limits#reducing-requests',
+        },
+        {
+          title: 'Example Handling',
+          href: '/docs/cli/rate-limits#example-handling',
+        },
       ],
     },
   ],
@@ -327,9 +469,15 @@ export const TocData: TocData = {
       title: 'Pull Request Previews',
       href: '/docs/guides/pr-previews#previewing-docs-in-pull-requests',
       pages: [
-        { title: 'Preview Workflow', href: '/docs/guides/pr-previews#preview-workflow' },
+        {
+          title: 'Preview Workflow',
+          href: '/docs/guides/pr-previews#preview-workflow',
+        },
         { title: 'Limitations', href: '/docs/guides/pr-previews#limitations' },
-        { title: 'How Reviewers Should Preview', href: '/docs/guides/pr-previews#how-reviewers-should-preview' },
+        {
+          title: 'How Reviewers Should Preview',
+          href: '/docs/guides/pr-previews#how-reviewers-should-preview',
+        },
       ],
     },
   ],
@@ -338,18 +486,42 @@ export const TocData: TocData = {
       title: 'Content Caching',
       href: '/docs/guides/content-caching#content-caching-strategies',
       pages: [
-        { title: 'Caching Layers', href: '/docs/guides/content-caching#caching-layers' },
-        { title: 'Search Index', href: '/docs/guides/content-caching#search-index' },
-        { title: 'Invalidation Steps', href: '/docs/guides/content-caching#invalidation-steps' },
-        { title: 'Configuration Pointers', href: '/docs/guides/content-caching#configuration-pointers' },
+        {
+          title: 'Caching Layers',
+          href: '/docs/guides/content-caching#caching-layers',
+        },
+        {
+          title: 'Search Index',
+          href: '/docs/guides/content-caching#search-index',
+        },
+        {
+          title: 'Invalidation Steps',
+          href: '/docs/guides/content-caching#invalidation-steps',
+        },
+        {
+          title: 'Configuration Pointers',
+          href: '/docs/guides/content-caching#configuration-pointers',
+        },
+      ],
+    },
+  ],
   'hooks/use-sep10-auth': [
     {
       title: 'useSep10Auth',
       href: '/docs/hooks/use-sep10-auth#usesep10auth',
       pages: [
-        { title: 'Basic Usage', href: '/docs/hooks/use-sep10-auth#basic-usage' },
-        { title: 'API Reference', href: '/docs/hooks/use-sep10-auth#api-reference' },
-        { title: 'JWT Lifetime', href: '/docs/hooks/use-sep10-auth#jwt-lifetime' },
+        {
+          title: 'Basic Usage',
+          href: '/docs/hooks/use-sep10-auth#basic-usage',
+        },
+        {
+          title: 'API Reference',
+          href: '/docs/hooks/use-sep10-auth#api-reference',
+        },
+        {
+          title: 'JWT Lifetime',
+          href: '/docs/hooks/use-sep10-auth#jwt-lifetime',
+        },
         { title: 'Errors', href: '/docs/hooks/use-sep10-auth#errors' },
         { title: 'Examples', href: '/docs/hooks/use-sep10-auth#examples' },
       ],
@@ -360,9 +532,15 @@ export const TocData: TocData = {
       title: 'useSep12Kyc',
       href: '/docs/hooks/use-sep12-kyc#usesep12kyc',
       pages: [
-        { title: 'Prerequisites', href: '/docs/hooks/use-sep12-kyc#prerequisites' },
+        {
+          title: 'Prerequisites',
+          href: '/docs/hooks/use-sep12-kyc#prerequisites',
+        },
         { title: 'Basic Usage', href: '/docs/hooks/use-sep12-kyc#basic-usage' },
-        { title: 'API Reference', href: '/docs/hooks/use-sep12-kyc#api-reference' },
+        {
+          title: 'API Reference',
+          href: '/docs/hooks/use-sep12-kyc#api-reference',
+        },
         { title: 'Errors', href: '/docs/hooks/use-sep12-kyc#errors' },
         { title: 'Examples', href: '/docs/hooks/use-sep12-kyc#examples' },
       ],
@@ -373,11 +551,23 @@ export const TocData: TocData = {
       title: 'useSep24Interactive',
       href: '/docs/hooks/use-sep24-interactive#usesep24interactive',
       pages: [
-        { title: 'Prerequisites', href: '/docs/hooks/use-sep24-interactive#prerequisites' },
-        { title: 'Basic Usage', href: '/docs/hooks/use-sep24-interactive#basic-usage' },
-        { title: 'API Reference', href: '/docs/hooks/use-sep24-interactive#api-reference' },
+        {
+          title: 'Prerequisites',
+          href: '/docs/hooks/use-sep24-interactive#prerequisites',
+        },
+        {
+          title: 'Basic Usage',
+          href: '/docs/hooks/use-sep24-interactive#basic-usage',
+        },
+        {
+          title: 'API Reference',
+          href: '/docs/hooks/use-sep24-interactive#api-reference',
+        },
         { title: 'Errors', href: '/docs/hooks/use-sep24-interactive#errors' },
-        { title: 'Examples', href: '/docs/hooks/use-sep24-interactive#examples' },
+        {
+          title: 'Examples',
+          href: '/docs/hooks/use-sep24-interactive#examples',
+        },
       ],
     },
   ],

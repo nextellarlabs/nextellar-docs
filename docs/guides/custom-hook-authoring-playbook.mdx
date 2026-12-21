@@ -341,10 +341,10 @@ export function useAccountSequence(publicKey?: string) {
 Continue in the same function. The request counter stops an older response from replacing a newer one.
 
 ```tsx
-  const [data, setData] = useState<string>();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<Error>();
-  const latestRequest = useRef(0);
+const [data, setData] = useState<string>();
+const [loading, setLoading] = useState(false);
+const [error, setError] = useState<Error>();
+const latestRequest = useRef(0);
 ```
 
 ### Step 3: Fetch the Account
