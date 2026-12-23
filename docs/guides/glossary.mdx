@@ -32,6 +32,10 @@ The domain of an organization that operates an anchor on Stellar — for example
 
 The amount of XLM or another asset held by a Stellar account.
 
+### Base Reserve
+
+A unit used to calculate an account's minimum balance, currently 0.5 XLM (5,000,000 stroops). The network sets it in the ledger header. Each subentry an account owns adds one base reserve to its minimum balance. See [Base Reserves and Minimum Balance](/docs/integrations/horizon#base-reserves-and-minimum-balance).
+
 ### dApp
 
 A decentralized application that combines a user interface with blockchain-backed actions or data.
@@ -67,6 +71,10 @@ The live Stellar network where real assets and production transactions are used.
 ### Memo
 
 A short note attached to a Stellar transaction, often used to identify a payment.
+
+### Minimum Balance
+
+The smallest XLM balance a Stellar account can hold: `(2 + num_subentries + num_sponsoring - num_sponsored) × base reserve`. Two base reserves (currently 1 XLM) cover the account itself, and each subentry adds one more base reserve. See [Base Reserves and Minimum Balance](/docs/integrations/horizon#base-reserves-and-minimum-balance).
 
 ### Muxed Account
 

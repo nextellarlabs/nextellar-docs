@@ -1,0 +1,23 @@
+---
+title: Base Reserves and Minimum Balance (Issue #361 Draft)
+description: Working draft for issue #361, explaining the Stellar base reserve and how it sets the minimum account balance.
+date: 2026-12-23
+---
+
+# Draft: Base Reserves and Minimum Balance
+
+Issue: https://github.com/nextellarlabs/nextellar-docs/issues/361
+
+This draft accompanies the note added to `docs/integrations/horizon.mdx` and the glossary entries in `docs/guides/glossary.mdx`.
+
+## Summary
+
+- A base reserve is a unit used to calculate an account's minimum balance. One base reserve is currently 0.5 XLM (5,000,000 stroops), set by the network.
+- Minimum balance: `(2 + num_subentries + num_sponsoring - num_sponsored) × base reserve`.
+- A new account needs two base reserves (1 XLM). Each subentry adds one base reserve.
+- Subentries include trustlines, offers, additional signers, and data entries. A liquidity pool share trustline counts as two subentries. An account can have at most 1,000 subentries.
+
+## Final doc target
+
+- `docs/integrations/horizon.mdx`
+- `docs/guides/glossary.mdx`
