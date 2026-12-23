@@ -1,0 +1,117 @@
+---
+title: Property-Based Testing for XDR
+description: Use fast-check to test XDR encode and decode invariants with generated Stellar values.
+date: 2026-12-23
+---
+
+# Property-Based Testing for XDR
+
+Property-based testing checks general rules against many generated inputs instead of relying only on a few hand-picked examples. It is useful for XDR code because serialization must preserve the value represented by an XDR object across an encode and decode round trip.
+
+This guide uses `fast-check`, the Stellar JavaScript SDK, and Vitest. The same properties can be adapted to other test runners.
+
+## Install the test dependencies
+
+```bash
+pnpm add @stellar/stellar-sdk
+pnpm add -D fast-check vitest
+```
+
+## Choose useful properties
+
+Start with properties that describe the behavior the application depends on:
+
+1. **Round-trip preservation:** encoding an XDR value and decoding it again preserves its value.
+2. **Deterministic encoding:** encoding the same value twice produces the same XDR representation.
+3. **Type preservation:** decoding retains the expected `ScVal` variant.
+4. **Boundary coverage:** generated values include empty strings, negative integers, zero, and large supported values.
+
+Avoid generating arbitrary byte arrays and assuming they are valid XDR. Most byte sequences are malformed. Generate valid values first, serialize them, and then test decoding.
+
+## Test primitive ScVal round trips
+
+The SDK exposes `nativeToScVal`, `scValToNative`, and the generated XDR classes. The following Vitest test generates strings, booleans, and bounded integers, converts each value to an `ScVal`, and checks the base64 XDR round trip.
+
+```ts
+import { describe, expect, it } from 'vitest';
+import fc from 'fast-check';
+import {
+  nativeToScVal,
+  scValToNative,
+  xdr,
+} from '@stellar/stellar-sdk';
+
+describe('ScVal XDR properties', () => {
+  it('preserves primitive values through an XDR round trip', () => {
+    fc.assert(
+      fc.property(
+        fc.oneof(
+          fc.string(),
+          fc.boolean(),
+          fc.integer({ min: -100_000, max: 100_000 }),
+        ),
+        (value) => {
+          const original = nativeToScVal(value);
+          const encoded = original.toXDR('base64');
+          const decoded = xdr.ScVal.fromXDR(encoded, 'base64');
+
+          expect(scValToNative(decoded)).toEqual(value);
+          expect(decoded.switch()).toBe(original.switch());
+        },
+      ),
+      { numRuns: 200 },
+    );
+  });
+
+  it('encodes the same ScVal deterministically', () => {
+    fc.assert(
+      fc.property(fc.string(), (value) => {
+        const first = nativeToScVal(value).toXDR('base64');
+        const second = nativeToScVal(value).toXDR('base64');
+
+        expect(second).toBe(first);
+      }),
+    );
+  });
+});
+```
+
+The first property checks that the decoded native value matches the generated input and that the XDR variant remains the same. The second checks that equivalent values produce a stable encoding.
+
+## Add typed and boundary-focused generators
+
+For contract interfaces, generate values that match the declared XDR type. For example, an `i128` argument should be represented as a JavaScript `bigint` and encoded with the explicit type hint:
+
+```ts
+const i128Values = fc.bigInt({
+  min: -(2n ** 127n),
+  max: 2n ** 127n - 1n,
+});
+
+fc.assert(
+  fc.property(i128Values, (value) => {
+    const encoded = nativeToScVal(value, { type: 'i128' }).toXDR('base64');
+    const decoded = xdr.ScVal.fromXDR(encoded, 'base64');
+
+    expect(scValToNative(decoded)).toBe(value);
+  }),
+);
+```
+
+Keep generated values inside the range supported by the XDR type. For structured contract arguments, build generators for the exact record or map shape that the contract expects, including optional fields and empty collections where applicable.
+
+## Test malformed input separately
+
+Round-trip properties use valid XDR. Malformed input is a separate concern: add focused tests for truncated data, invalid base64, and values that do not match the expected contract type. Assert that the parser or application boundary reports an error rather than silently accepting an invalid value.
+
+Do not use random malformed input as a substitute for valid-value properties. Keeping the two test groups separate makes failures easier to reproduce and diagnose.
+
+## Make failures reproducible
+
+When a property fails, fast-check reports a seed and a shrunk counterexample. Keep those details in CI logs so the failing case can be replayed. A small number of generated runs is useful during local development; CI can use a larger run count when test duration permits.
+
+## Further reading
+
+- [Soroban XDR Serialization Patterns](/docs/guides/soroban-xdr-serialization-patterns)
+- [Vitest Setup for Stellar dApps](/docs/guides/vitest-stellar-dapp-setup)
+- [Stellar Horizon Integration](/docs/integrations/horizon)
