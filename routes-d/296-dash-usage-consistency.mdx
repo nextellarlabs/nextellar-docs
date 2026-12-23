@@ -1,0 +1,34 @@
+---
+title: Dash Usage Consistency (Issue #296 Draft)
+description: Working draft for issue #296, which sets one rule for em dashes and en dashes across the docs.
+date: 2026-12-23
+---
+
+# Draft: Dash Usage Consistency
+
+Issue: https://github.com/nextellarlabs/nextellar-docs/issues/296
+
+This draft accompanies the rule added to `docs/guides/style-guide.mdx` and the dash fixes applied across `docs/`.
+
+## Rule
+
+- Use an em dash with one space on each side for a break or aside in prose.
+- Use an en dash without spaces (`–`) only for a range, such as `1–5 minutes` or `9.0–10.0`.
+- Do not use an en dash in place of an em dash.
+- In a table cell, a single em dash (`—`) marks an empty value.
+- Do not change dashes inside quoted material or code.
+
+## Applied changes
+
+- Added the dash rule to the punctuation section of the style guide.
+- Added spaces around unspaced em dashes in prose and table cells.
+- Replaced en dashes used as separators in prose with spaced em dashes.
+- Removed spaces around en dashes in numeric ranges.
+- Replaced en dash placeholders in the versioned template comparison table with em dashes.
+- Left dashes inside quoted material, inline code, and fenced code examples unchanged.
+
+## Verification
+
+- `pnpm build:content`
+- `pnpm check:links`
+- `pnpm validate:guide-frontmatter`
