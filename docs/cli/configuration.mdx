@@ -199,6 +199,36 @@ npx nextellar my-mainnet-app \
   mismatches, and Mainnet transactions are irreversible and spend real XLM.
 </Note>
 
+### Network passphrases
+
+Every Stellar network is identified by a canonical passphrase string that is
+hashed into every transaction before signing:
+
+| Network          | Canonical passphrase string                      | SDK constant         |
+| ---------------- | ------------------------------------------------ | -------------------- |
+| Testnet          | `Test SDF Network ; September 2015`              | `Networks.TESTNET`   |
+| Mainnet (Public) | `Public Global Stellar Network ; September 2015` | `Networks.PUBLIC`    |
+| Futurenet        | `Test SDF Future Network ; October 2022`         | `Networks.FUTURENET` |
+
+**Where to configure the passphrase:**
+
+- **App environment (`.env.local`):** Set `NEXT_PUBLIC_NETWORK` to `TESTNET` or
+  `PUBLIC` (see [Environment Options](/docs/cli/environment-options)).
+- **Nextellar CLI:** Set `NEXTELLAR_NETWORK` to `TESTNET` or `PUBLIC` for CLI
+  commands such as `nextellar doctor` and `nextellar deploy` (see
+  [Environment Variables Reference](/docs/cli/env-vars-reference)).
+- **Code & SDK calls:** Pass `Networks.TESTNET` or `Networks.PUBLIC` in
+  `src/lib/stellar-wallet-kit.ts`, `TransactionBuilder`, and wallet signing
+  requests (`signTransaction`).
+
+> **Warning — never mix networks:** Because the SHA-256 hash of the network
+> passphrase is part of the signed transaction payload, a transaction signed
+> with one network's passphrase is rejected (`tx_bad_auth`) if submitted to a
+> different network's Horizon or Soroban RPC endpoint. Always keep
+> `NEXT_PUBLIC_NETWORK`, `NEXT_PUBLIC_HORIZON_URL`, `NEXT_PUBLIC_SOROBAN_URL`,
+> and your wallet extension's active network aligned so you do not break
+> signatures or accidentally sign a Mainnet transaction while testing.
+
 ### Testnet to mainnet
 
 1. **Update Horizon URL** in `src/lib/stellar-wallet-kit.ts`:

@@ -80,6 +80,48 @@ A transaction holds one or more operations. These are the ones you will use most
 
 `Allow Trust` is deprecated; use `Operation.setTrustLineFlags` to authorize trustlines. See the [full list of operations](https://developers.stellar.org/docs/learn/fundamentals/transactions/list-of-operations) in the Stellar docs.
 
+### Create Account operation basics
+
+The `create_account` operation (`Operation.createAccount`) creates a brand-new
+Stellar account on the ledger and funds it with an initial XLM balance from an
+existing source account.
+
+**Required parameters:**
+
+- `destination` (`string`) — Public key (`G...`) of the new account to create.
+- `startingBalance` (`string`) — Initial XLM amount to transfer as a decimal
+  string (for example, `'2'`).
+- `source` (`string`, optional) — Funding account public key if different from
+  the transaction's source account.
+
+**Funding implications:**
+
+- **Minimum reserve:** `startingBalance` must be at least **2× the network base
+  reserve** (currently `1 XLM` total when the base reserve is `0.5 XLM`).
+  Funding with `2 XLM` or more leaves room for initial trustlines and fees.
+- **Source deduction:** Both `startingBalance` and the transaction fee are
+  deducted from the funding account, which must stay above its own minimum
+  balance.
+- **New accounts only:** The destination must not already exist on the ledger
+  (`op_already_exist`), and a regular `payment` operation cannot create an
+  unfunded account (`op_no_destination`). On Testnet, you can also fund new
+  accounts with Friendbot.
+
+```typescript
+const createTx = new TransactionBuilder(sourceAccount, {
+  fee: '200',
+  networkPassphrase: Networks.TESTNET,
+})
+  .addOperation(
+    Operation.createAccount({
+      destination: newAccountPublicKey,
+      startingBalance: '2',
+    })
+  )
+  .setTimeout(30)
+  .build();
+```
+
 ### Sequence number rules
 
 The sequence number on the source account increments by one for each submitted transaction, regardless of whether it succeeded. If you build two transactions from the same loaded account object and submit them both, the second will fail with `tx_bad_seq` because the first already consumed the sequence slot.
