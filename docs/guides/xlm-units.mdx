@@ -1,0 +1,68 @@
+---
+title: 'XLM Unit Reference: Lumens and Stroops'
+description: How lumens and stroops relate, when to use each unit, and short conversion examples.
+date: 2026-12-23
+---
+
+# XLM Unit Reference: Lumens and Stroops
+
+Stellar amounts use two units: **lumens** (XLM) for display and **stroops** for exact integer accounting. This page defines both units and shows when to use each one.
+
+## Lumens and Stroops
+
+A **lumen** (XLM) is the native asset of the Stellar network. A **stroop** is the smallest unit of a lumen:
+
+```text
+1 XLM = 10,000,000 stroops
+1 stroop = 0.0000001 XLM
+```
+
+Stellar stores amounts as signed 64-bit integers in stroops, so XLM amounts have seven decimal places. One base reserve is 0.5 XLM, or 5,000,000 stroops.
+
+## When to Use Each Unit
+
+| Unit    | Use it for                                                                                  | Examples                                                              |
+| ------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Lumens  | User-facing balances, prices, and payment amounts. Horizon balance strings use lumens.      | `Operation.payment({ amount: '10' })`, a wallet balance of `12.5` XLM |
+| Stroops | Integer accounting, fee fields, and ledger values. Never convert large amounts to `Number`. | `fee: '100'` for the base fee per operation, `5,000,000` stroops      |
+
+The `TransactionBuilder` `fee` field is in stroops per operation. The `Operation.payment` `amount` field and Horizon balance strings are decimal amounts in lumens.
+
+## Examples
+
+- `1 XLM` = `10,000,000` stroops.
+- `0.5 XLM` = `5,000,000` stroops (one base reserve).
+- `100` stroops = `0.00001` XLM (the minimum base fee per operation).
+- `12,345,678` stroops = `1.2345678` XLM.
+
+Convert a lumen string to integer stroops with `BigInt`:
+
+```typescript
+const STROOPS_PER_XLM = 10_000_000n;
+
+const xlm = '1.2345678';
+const [whole, fraction = ''] = xlm.split('.');
+const stroops =
+  BigInt(whole) * STROOPS_PER_XLM + BigInt(fraction.padEnd(7, '0'));
+
+console.log(stroops); // 12345678n
+```
+
+Convert stroops back to a lumen string:
+
+```typescript
+function stroopsToXlm(stroops: bigint): string {
+  const whole = stroops / STROOPS_PER_XLM;
+  const fraction = (stroops % STROOPS_PER_XLM).toString().padStart(7, '0');
+  return `${whole}.${fraction}`;
+}
+
+console.log(stroopsToXlm(100n)); // '0.0000100'
+```
+
+## Related
+
+- [Formatting Asset Amounts](/docs/guides/formatting-asset-amounts) — display precision and trailing-zero rules.
+- [Stellar SDK BigNumber Usage](/docs/sdk/bignumber-usage) — fixed-point arithmetic and conversion helpers.
+- [Fee Market Awareness](/docs/guides/fee-market-awareness) — how fee bids in stroops affect inclusion.
+- [Glossary](/docs/guides/glossary) — Stellar and Nextellar terminology.
