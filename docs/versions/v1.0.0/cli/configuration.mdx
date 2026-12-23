@@ -19,13 +19,13 @@ Nextellar supports configuration in two ways:
 
 Configure your project during scaffolding:
 
-````bash
+```bash
 npx nextellar my-app \
   --horizon-url https://horizon.stellar.org \
   --soroban-url https://soroban-rpc.stellar.org \
   --wallets freighter,xbull \
   --package-manager pnpm
-````
+```
 
 ## Template Variables
 
@@ -81,7 +81,7 @@ const allowedWallets = [
 
 **File:** `tsconfig.json`
 
-````json
+```json
 {
   "compilerOptions": {
     "strict": true,
@@ -89,7 +89,7 @@ const allowedWallets = [
     "lib": ["ES2022", "DOM"]
   }
 }
-````
+```
 
 ### 5. Tailwind Configuration
 
@@ -263,7 +263,7 @@ export const NETWORKS = {
 
 Validate configuration at runtime:
 
-````typescript
+```typescript
 // src/lib/validateConfig.ts
 export function validateConfig() {
   if (!process.env.NEXT_PUBLIC_HORIZON_URL) {
@@ -274,12 +274,14 @@ export function validateConfig() {
     throw new Error('NEXT_PUBLIC_NETWORK is required');
   }
 }
-````
+```
 
 ## Related Documentation
 
 - [CLI Commands](/docs/cli/commands) - Command reference
 - [CLI Options](/docs/cli/options) - Option reference
-- [Environment Variables](/docs/guides/deployment#environment-requirements) - Deployment config
-````
-````
+- [Environment Variables](/docs/guides/deployment#2-configure-environment-variables) - Deployment config
+
+```
+
+```

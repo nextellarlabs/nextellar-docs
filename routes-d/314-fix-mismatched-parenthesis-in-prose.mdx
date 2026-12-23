@@ -1,0 +1,39 @@
+---
+title: Fix Mismatched Parenthesis in Prose
+description: Working draft for issue #314 documenting the scan for unmatched parentheses and the fixes applied to documentation pages.
+date: 2026-12-23
+---
+
+# Fix Mismatched Parenthesis in Prose
+
+This draft tracks issue #314. The goal is to find and fix unmatched parentheses in documentation prose without changing meaning.
+
+## Review steps
+
+- Scan all files under `docs/` for unbalanced parentheses in prose, code comments, and code examples.
+- Ignore matched parentheses inside Markdown links, inline code spans, and fenced code blocks.
+- Balance or rewrite any unmatched parentheses.
+- Re-run the content build and link checks after the fixes.
+
+## Findings and fixes
+
+- No unmatched parentheses remain in prose paragraphs or headings.
+- Fixed three unmatched closing parentheses in the numbered step comments in [Optimistic UI for Payment Submissions](/docs/guides/optimistic-ui-payment-submissions). The comments now use period numbering instead of closing-parenthesis numbering.
+- Closed the `buildSetFlagsXDR` call in [Complete Hook Reference with Edge Case Coverage](/docs/hooks/hook-reference-edge-cases) by adding its missing closing brace and parenthesis. This balances the unmatched opening parenthesis in the snippet.
+- Repaired three malformed four-backtick code fences in [Complete Hook Reference with Edge Case Coverage](/docs/hooks/hook-reference-edge-cases) so the enclosed prose sections render outside the code blocks.
+- Added the missing closing parenthesis to two regex examples in `CONTENTLAYER_OPTIMIZATION.md`.
+
+## Link check follow-up
+
+`pnpm check:links` reported six pre-existing broken internal links. They are fixed in the same documentation-only change:
+
+- [nextellar add-contract](/docs/cli/add-contract): corrected the `--verbose` and `--debug` anchor.
+- [Revoking Trust for an Asset](/docs/guides/revoking-trust-for-asset): replaced two missing guide links with [useTrustlines](/docs/hooks/use-trustlines) and [Transaction Lifecycle](/docs/guides/transaction-lifecycle#common-operation-types).
+- Versioned CLI pages: replaced the missing installation troubleshooting route with [Common Error Messages](/docs/troubleshooting/common-error-messages), and corrected the deployment anchor to [Deployment](/docs/guides/deployment#2-configure-environment-variables).
+
+## Verification
+
+- `pnpm build:content`: passes with 433 documents indexed.
+- `pnpm check:links`: passes with 1550/1550 valid links.
+- All modified Markdown and MDX files have balanced parentheses, and the touched hook reference page passes fence validation.
+- `node scripts/validate-fences.cjs` still reports a pre-existing fence issue in `docs/guides/mdx-custom-components.mdx`, which is outside this issue's scope.
