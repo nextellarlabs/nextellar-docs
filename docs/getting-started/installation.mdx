@@ -92,6 +92,8 @@ Nextellar automatically detects your package manager by checking for lockfiles i
 
 If no lockfile is found, it defaults to `npm`.
 
+> **Case sensitivity:** On Linux and other case-sensitive filesystems, file and directory names must match their exact capitalization. Keep lockfile names exactly as listed above (for example, `package-lock.json`, not `Package-Lock.json`) and preserve the casing of import paths; mismatches can work on a case-insensitive machine but fail in CI.
+
 ### Verified Commands
 
 All commands in the matrix above have been verified with:
