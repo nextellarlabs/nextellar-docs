@@ -606,9 +606,12 @@ const xdr = await buildAccountMergeXDR({ source, destination, confirm: true });
 
 **Mitigation:** Pass only `clawbackEnabled: false`, or omit it. To be able to claw back from holders, set `AUTH_REVOCABLE` and `AUTH_CLAWBACK_ENABLED` on the issuer before they create their trustlines.
 
-````tsx
+```tsx
 const xdr = await buildSetFlagsXDR({
   setFlags: ['AUTH_REVOCABLE', 'AUTH_CLAWBACK_ENABLED'],
+});
+```
+
 ### 6. `network` Option Does Not Change the Fee Source (`useFeeEstimate`)
 
 **Symptom:** With `network: 'PUBLIC'`, the fee presets still reflect testnet, and mainnet transactions built with them may be slow to be included or fail with `tx_insufficient_fee`.
@@ -623,7 +626,7 @@ const { presets, loading, error } = useFeeEstimate({
 });
 
 const canUseFee = !loading && !error;
-````
+```
 
 ### 7. Polling Continues After the Stream Reconnects (`useHorizonStreaming`)
 
@@ -675,12 +678,14 @@ const merge = (signedXdr: string) => {
 
 **Mitigation:** Derive `network` from the provider configuration and pass it to the hook.
 
-````tsx
+```tsx
 const config = useWalletConfig();
 
 const { findBestPath, buildPathPaymentXDR } = usePathPayment({
   network: config?.network === Networks.PUBLIC ? 'PUBLIC' : 'TESTNET',
 });
+```
+
 ### 6. Failed Submission Resolves Instead of Throwing (`useBumpSequence`)
 
 **Symptom:** The UI reports a successful sequence bump although the network rejected the transaction, or `newSequence` is `undefined` after a successful one.
@@ -699,7 +704,7 @@ if (!result.success) {
   return;
 }
 setStatus(`Sequence is now ${targetSequence}`);
-````
+```
 
 ### 7. Deploy XDR Needs Rebuilding Before Signing (`useContractDeploy`)
 
@@ -764,7 +769,7 @@ const prepared = await server.prepareTransaction(
 
 **Mitigation:** Derive `startLedger` from the latest ledger, and render the history component once you have it. Events older than the RPC retention window need an indexer.
 
-````tsx
+```tsx
 const server = new rpc.Server('https://soroban-testnet.stellar.org');
 const { sequence } = await server.getLatestLedger();
 const startLedger = Math.max(sequence - 17_280, 1); // About one day.
@@ -773,6 +778,8 @@ const startLedger = Math.max(sequence - 17_280, 1); // About one day.
 const { events, error, fetchNextPage } = useContractEventHistory(contractId, {
   startLedger,
 });
+```
+
 ### 6. Anchor Session Missing After a Reload (`useSep10Auth`)
 
 **Symptom:** A user who already signed in to an anchor sees `isAuthenticated: false` after reloading the page, or `token` becomes `null` partway through a session.
@@ -791,7 +798,7 @@ const getAnchorToken = async (publicKey: string) => {
     return null; // The reason is also available as auth.error.
   }
 };
-````
+```
 
 ### 7. KYC Status Disappears After Submitting (`useSep12Kyc`)
 
