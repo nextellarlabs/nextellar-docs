@@ -16,6 +16,10 @@ This glossary is a lightweight starting point for common terms you will see acro
 
 A Stellar identity that can hold assets, sign transactions, and interact with the network.
 
+### AMM
+
+An Automated Market Maker built into the Stellar protocol that lets users swap assets directly against shared on-chain reserves rather than waiting for order-book matches. Related operations include `ChangeTrust` (for pool shares), `LiquidityPoolDeposit`, `LiquidityPoolWithdraw`, `PathPaymentStrictSend`, and `PathPaymentStrictReceive`. See the [DeFi dApp Tutorial](/docs/examples/defi-dapp-tutorial) and the [Stellar Liquidity Pools documentation](https://developers.stellar.org/docs/learn/fundamentals/stellar-data-structures/liquidity-pools) for deeper coverage.
+
 ### Asset
 
 A token on Stellar, such as native XLM or a custom asset issued by an account.
@@ -59,6 +63,10 @@ The Stellar API service used to read account data, balances, transactions, and n
 ### Ledger Header
 
 The metadata and summary information for a ledger, including the ledger sequence number, timestamp, base reserve, network fees, and a hash of all ledger entries. The ledger header appears in every ledger close and is used to validate ledger state and transaction history.
+
+### Liquidity Pool
+
+A shared reserve of two Stellar assets governed by a constant-product AMM (`x * y = k`, 0.3% default fee) where depositors earn proportional trading fees via pool-share trustlines. Accounts interact with pools through `ChangeTrust`, `LiquidityPoolDeposit`, and `LiquidityPoolWithdraw` operations. See the [DeFi dApp Tutorial](/docs/examples/defi-dapp-tutorial) for a working example.
 
 ### Mainnet
 

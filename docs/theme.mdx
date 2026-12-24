@@ -93,6 +93,29 @@ the docs layout does for the light and dark logo assets.
 - Third-party embeds, images, and custom code blocks may need their own dark
   mode treatment if they do not use the shared tokens.
 
+## Printing Docs Pages
+
+The docs site does not currently ship a dedicated `@media print` stylesheet or
+Tailwind `print:` overrides in `src/app/globals.css`. When you print a page or
+save it as a PDF from your browser, the output inherits the active screen
+styles and theme tokens.
+
+Keep these styling caveats in mind when printing:
+
+- **Switch to light mode first:** Printing while `.dark` is active can produce
+  dark backgrounds or low-contrast text depending on your browser's background
+  graphics setting.
+- **Navigation chrome:** Fixed headers, sidebars, and table-of-contents panels
+  can appear on printed pages or narrow the readable content column.
+- **Wide code blocks and tables:** Long code lines and wide tables may clip or
+  wrap awkwardly at paper margins; landscape orientation helps for wide tables.
+- **Mermaid diagrams:** Diagrams render client-side, so wait for the page to
+  finish loading before triggering print.
+- **Links:** Hyperlinks print with their visible label only; destination URLs
+  are not expanded automatically in print output.
+
+For full local copies of the docs, see [Offline Reading Export](/docs/guides/offline-reading).
+
 ## Summary
 
 - Switch themes with the docs navigation toggle.
