@@ -302,6 +302,14 @@ export const sidebarNav: SidebarSection[] = [
         href: '/docs/guides/rate-limiting-horizon-requests',
       },
       {
+        title: 'Fetching Account Balances with Horizon',
+        href: '/docs/guides/fetching-account-balances-horizon',
+      },
+      {
+        title: 'Property-Based Testing for XDR',
+        href: '/docs/guides/property-based-testing-xdr',
+      },
+      {
         title: 'Streaming Payments from Horizon',
         href: '/docs/guides/streaming-payments-horizon',
       },

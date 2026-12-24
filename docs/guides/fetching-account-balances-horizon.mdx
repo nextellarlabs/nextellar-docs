@@ -1,0 +1,81 @@
+---
+title: Fetching Account Balances with Horizon
+description: Fetch a Stellar account and inspect its native and issued-asset balances with the official JavaScript SDK.
+date: 2026-12-23
+---
+
+# Fetching Account Balances with Horizon
+
+Horizon exposes account data through its REST API. The official `@stellar/stellar-sdk` package provides a JavaScript client that loads an account and returns its balance entries.
+
+## Install the SDK
+
+Install the SDK in your Node.js project:
+
+```bash
+pnpm add @stellar/stellar-sdk
+```
+
+## Fetch an account
+
+The example below uses the Testnet Horizon endpoint. Set `STELLAR_ACCOUNT_ID` to an existing public account ID on Testnet before running it.
+
+```js
+import { Horizon } from '@stellar/stellar-sdk';
+
+const accountId = process.env.STELLAR_ACCOUNT_ID;
+
+if (!accountId) {
+  throw new Error('Set STELLAR_ACCOUNT_ID to a Stellar public account ID.');
+}
+
+const server = new Horizon.Server('https://horizon-testnet.stellar.org');
+
+async function main() {
+  const account = await server.loadAccount(accountId);
+
+  const balances = account.balances.map((balance) => ({
+    asset:
+      balance.asset_type === 'native'
+        ? 'XLM'
+        : `${balance.asset_code}:${balance.asset_issuer}`,
+    balance: balance.balance,
+    buyingLiabilities: balance.buying_liabilities,
+    sellingLiabilities: balance.selling_liabilities,
+  }));
+
+  console.log(JSON.stringify(balances, null, 2));
+}
+
+main().catch((error) => {
+  console.error('Unable to fetch account balances:', error);
+  process.exitCode = 1;
+});
+```
+
+Run the file with your account ID in the environment:
+
+```bash
+STELLAR_ACCOUNT_ID=G... node account-balances.js
+```
+
+Use a public account ID, never a secret seed or private key. The account must exist on the network selected by the Horizon endpoint.
+
+## Understand the output
+
+Horizon returns a `balances` array. Each entry describes one asset held by the account:
+
+- `asset_type` identifies the asset. Native XLM uses the `native` type.
+- `asset_code` and `asset_issuer` identify a non-native asset.
+- `balance` is the available balance represented as a decimal string.
+- `buying_liabilities` and `selling_liabilities` report amounts committed to open offers.
+
+A response can contain more than one entry when an account holds multiple assets. An account with no trustlines may only have its native XLM entry.
+
+## Common errors
+
+- **Not found (404):** The account does not exist on the selected network. Confirm the account ID and endpoint.
+- **Network or timeout errors:** Check connectivity and retry with backoff rather than sending repeated immediate requests.
+- **Rate limited (429):** Respect `Retry-After` when present and reduce request frequency. See [Rate Limiting Horizon Requests](/docs/guides/rate-limiting-horizon-requests).
+
+For more Horizon configuration details, see [Stellar Horizon Integration](/docs/integrations/horizon).

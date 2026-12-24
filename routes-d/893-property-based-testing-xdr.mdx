@@ -1,0 +1,16 @@
+# Issue #893 — Property-based testing for XDR
+
+Working draft for `docs/guides/property-based-testing-xdr.mdx`.
+
+## Planned coverage
+
+- Explain property-based testing and why XDR round trips are good invariants.
+- Use fast-check with Vitest and the Stellar SDK.
+- Generate valid primitive and typed values rather than arbitrary byte arrays.
+- Cover round-trip preservation, deterministic encoding, boundary values, malformed input, and reproducible failures.
+
+## Verification
+
+- Run `pnpm build:content`.
+- Run `pnpm check:links`.
+- Review SDK API compatibility for the installed `@stellar/stellar-sdk` version.
