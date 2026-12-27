@@ -21,13 +21,13 @@ Revoking trustline access affects real users and balances. Before changing trust
 
 Stellar trustline authorization is controlled by the issuing account's flags and per-trustline operations:
 
-| Flag / operation | Purpose | Typical use |
-| --- | --- | --- |
-| `AUTH_REQUIRED` (`AUTH_REQUIRED_FLAG`) | New trustlines must be authorized by issuer | KYC-gated assets |
-| `AUTH_REVOCABLE` (`AUTH_REVOCABLE_FLAG`) | Issuer can revoke existing trustline authorization | Compliance or enforcement controls |
-| `AUTH_CLAWBACK_ENABLED` (`AUTH_CLAWBACK_ENABLED_FLAG`) | Issuer can claw back issued balances | Regulated asset recovery; separate from revocation |
-| `SetTrustLineFlags` | Set/clear specific trustline flags for an asset holder | Preferred granular control |
-| `AllowTrust` (deprecated path) | Legacy operation to authorize/deauthorize trustline | Older integrations; prefer `SetTrustLineFlags` |
+| Flag / operation                                       | Purpose                                                | Typical use                                        |
+| ------------------------------------------------------ | ------------------------------------------------------ | -------------------------------------------------- |
+| `AUTH_REQUIRED` (`AUTH_REQUIRED_FLAG`)                 | New trustlines must be authorized by issuer            | KYC-gated assets                                   |
+| `AUTH_REVOCABLE` (`AUTH_REVOCABLE_FLAG`)               | Issuer can revoke existing trustline authorization     | Compliance or enforcement controls                 |
+| `AUTH_CLAWBACK_ENABLED` (`AUTH_CLAWBACK_ENABLED_FLAG`) | Issuer can claw back issued balances                   | Regulated asset recovery; separate from revocation |
+| `SetTrustLineFlags`                                    | Set/clear specific trustline flags for an asset holder | Preferred granular control                         |
+| `AllowTrust` (deprecated path)                         | Legacy operation to authorize/deauthorize trustline    | Older integrations; prefer `SetTrustLineFlags`     |
 
 > [!NOTE]
 > `AllowTrust` is a legacy operation. For new implementations, prefer `SetTrustLineFlags`, which supports explicit flag changes including authorized, authorized-to-maintain-liabilities, and clawback-enabled flags.
@@ -82,7 +82,7 @@ async function revokeTrustline({
           authorized: false,
           authorizedToMaintainLiabilities: true,
         },
-      }),
+      })
     )
     .setTimeout(30)
     .build();
@@ -134,6 +134,6 @@ Look for the asset's trustline entry and check `is_authorized` / `is_authorized_
 
 ## Related
 
-- [Handling Trustline Limit Errors](/docs/guides/handling-trustline-limit-errors)
-- [Common Operation Types](/docs/guides/common-operation-types)
+- [Managing Trustlines](/docs/hooks/use-trustlines)
+- [Common Operation Types](/docs/guides/transaction-lifecycle#common-operation-types)
 - [Stellar Horizon](/docs/integrations/horizon)
