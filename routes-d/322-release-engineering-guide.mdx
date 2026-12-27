@@ -1,0 +1,152 @@
+---
+title: Release Engineering Guide
+description: Branching, tagging, release checklists, and rollback procedures for Nextellar packages and the documentation site.
+date: 2026-12-19
+---
+
+# Release Engineering Guide
+
+This guide is the reproducible path from a merged change to a tagged release, and from a bad release back to a known-good version.
+
+It covers the Nextellar CLI/package and this documentation site. App teams that scaffold with Nextellar can reuse the same checklist with their own host.
+
+Related: [Release Notes Workflow](/docs/guides/release-notes-workflow), [Contributing](/docs/guides/contributing), [Testing Docs Changes](/docs/guides/testing-docs-changes).
+
+---
+
+## Branching model
+
+| Branch                      | Purpose                                     | Who merges                      |
+| --------------------------- | ------------------------------------------- | ------------------------------- |
+| `main`                      | Always releasable. Protected.               | Maintainers after review and CI |
+| `docs/*`, `feat/*`, `fix/*` | Short-lived work branches                   | Author opens PR into `main`     |
+| `release/*` (optional)      | Stabilization when a release needs a freeze | Release owner                   |
+
+Rules:
+
+- Do not commit directly to `main`.
+- Keep release branches short. Cherry-pick only the fixes required to ship.
+- Docs working drafts may land in `routes-d/` for review; published pages live under `docs/`.
+- One release owner is named before tagging. That person runs the checklist and owns rollback.
+
+---
+
+## Versioning and tagging
+
+Use semantic versioning for the CLI/package:
+
+- **patch** — bug fixes, docs corrections that ship with the package
+- **minor** — backward-compatible features and new CLI flags
+- **major** — breaking CLI flags, template output, or public APIs
+
+Tags:
+
+- Annotated git tags: `vMAJOR.MINOR.PATCH`
+- Tag the commit on `main` that CI built, not a dirty working tree
+- Never move or reuse a published tag
+- Docs site deploys may be tagged `docs-YYYY-MM-DD` or follow the same package version when docs and CLI ship together
+
+Create a tag only after the checklist below is green.
+
+```bash
+git checkout main
+git pull origin main
+git tag -a v1.4.0 -m "Release v1.4.0"
+git push origin v1.4.0
+```
+
+---
+
+## Release checklist
+
+Copy this list into the release issue or PR. A step is done only when the named owner marks it.
+
+### Before tagging
+
+1. `main` CI is green on the release commit.
+2. Changelog / release notes draft lists user-facing changes ([Release Notes Workflow](/docs/guides/release-notes-workflow)).
+3. Breaking changes include migration notes.
+4. Package version in `package.json` matches the intended tag.
+5. Docs that describe new flags or commands are merged or explicitly deferred.
+6. `nextellar doctor` succeeds against testnet for a freshly scaffolded app, if the CLI changed.
+7. No open Severity 1 or 2 incidents on the current production version.
+
+### Tag and publish
+
+8. Create the annotated tag and push it.
+9. Publish the package (or confirm the publish workflow ran).
+10. Confirm the registry shows the new version and `latest` points at it.
+11. Deploy the docs site from the same release commit when docs changed.
+12. Smoke-test install: `npx nextellar --help` (or the documented install command) on a clean machine.
+
+### After publish
+
+13. Verify the GitHub Release notes are public.
+14. Spot-check the docs homepage and one CLI page.
+15. Watch install and error reports for one traffic window.
+16. Close the release issue with the tag, commit SHA, and owner.
+
+If any step fails, stop. Do not "fix forward" on a half-published tag without recording the failure.
+
+---
+
+## Rollback procedures
+
+Full signal-to-action mapping lives in the rollback decision tree. The release-specific actions are:
+
+### Docs site
+
+1. Identify the last successful production deploy.
+2. Redeploy that build, or revert the merge commit and republish.
+3. Confirm the broken route and `pnpm check:links` on the restored content.
+4. Leave the bad deploy identifiable; do not delete the incident trail.
+
+### CLI / package
+
+1. Point the `latest` dist-tag at the previous version.
+2. If the bad version is unsafe to install, deprecate it with a message that names the replacement.
+3. Publish a patch from `main` after the fix is reviewed. Do not retag the bad version.
+4. Tell users which versions are affected.
+
+### Scaffolded dApp
+
+1. Redeploy the previous frontend build.
+2. Keep contract IDs unless the contract itself is faulty.
+3. If a public env var or RPC URL was wrong, restore the previous env and redeploy.
+
+Contracts are not rolled back by rewriting ledger history. Switch clients to the last safe contract ID and document the change.
+
+---
+
+## Make the release reproducible
+
+A second maintainer should be able to repeat the release from this page:
+
+- Same Node and package manager versions as CI
+- Same commit SHA as the tag
+- Same checklist, with no skipped publish steps
+- Release notes generated from merged PRs, not from memory
+
+Record in the release issue:
+
+- Commit SHA
+- Tag
+- CI run URL
+- Package version
+- Docs deploy ID, if any
+- Rollback target (previous tag)
+
+If those fields are missing, the release is not complete.
+
+---
+
+## Responsibilities
+
+| Role            | Duty                                                               |
+| --------------- | ------------------------------------------------------------------ |
+| Release owner   | Runs the checklist, tags, publishes, and starts rollback if needed |
+| Reviewer        | Confirms notes, version bump, and CI                               |
+| Docs maintainer | Confirms user-facing docs match the released behavior              |
+| On-call         | Takes Severity 1 incidents after publish                           |
+
+Do not ship a release with no named owner.

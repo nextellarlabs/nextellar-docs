@@ -1,0 +1,119 @@
+---
+title: NetworkMismatchBanner & NetworkStatusIndicator
+description: Network mismatch warning banner, RPC/Horizon connectivity indicator, and NetworkStatusProvider shipped in Nextellar templates
+date: 2026-12-17
+---
+
+# NetworkMismatchBanner & NetworkStatusIndicator
+
+Nextellar provides two network-awareness UI components and a polling context provider to protect users from signing transactions on the wrong Stellar network or interacting with stale state during RPC/Horizon outages.
+
+## Template Availability
+
+| Symbol                   | Source Path                                 | Available Templates                                    |
+| ------------------------ | ------------------------------------------- | ------------------------------------------------------ |
+| `NetworkMismatchBanner`  | `src/components/NetworkMismatchBanner.tsx`  | `default`, `full`, `js-full`, `js-template`, `minimal` |
+| `NetworkStatusIndicator` | `src/components/NetworkStatusIndicator.tsx` | `default`                                              |
+| `NetworkStatusProvider`  | `src/contexts/NetworkStatusProvider.tsx`    | `default`                                              |
+
+---
+
+## NetworkMismatchBanner
+
+Warns the user when the connected wallet reports a different Stellar network passphrase than the application's configured `WalletProvider` network (for example, a wallet extension set to `mainnet` while the app is configured for `testnet`).
+
+### Props
+
+`NetworkMismatchBanner` accepts **no props**. It reads `networkMismatch` and `walletNetworkPassphrase` from `useWallet()`, `config` from `useWalletConfig()`, and translations from `useMessageText()`.
+
+### States & Behavior
+
+- **Hidden (`null`)**: Rendered when the wallet is disconnected, when the wallet did not report a network, when the networks match, or after the user dismisses the banner for the current `(walletNetworkPassphrase, config.network)` pair.
+- **Visible (`role="alert"`)**: Displays the wallet network name and app network name resolved from `NETWORKS` (falling back to the raw passphrase if unrecognized).
+- **Keyed Dismissal**: Dismissing sets `dismissedKey` to `${walletNetworkPassphrase ?? ''}|${config?.network ?? ''}`. If the wallet later switches to a _different_ mismatched network (e.g. `mainnet` → `futurenet`), the banner automatically reappears.
+
+### Accessibility
+
+- Uses `role="alert"` on the banner container so screen readers announce mismatches immediately.
+- Decorative icons (`AlertCircle`, `X`) use `aria-hidden="true"`.
+- Dismiss button sets `aria-label={t('common.dismiss')}` with `type="button"`.
+
+### Usage
+
+```tsx
+import { NetworkMismatchBanner } from '@/components/NetworkMismatchBanner';
+
+export default function AppShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="space-y-4">
+      <NetworkMismatchBanner />
+      {children}
+    </div>
+  );
+}
+```
+
+---
+
+## NetworkStatusProvider
+
+Polls Horizon (`GET /`) and Soroban RPC (`getHealth`) and exposes derived connectivity state via `useNetworkStatus()` and `useNetworkPaused()`.
+
+### Props (`NetworkStatusProviderProps`)
+
+| Prop                | Type        | Default                                                   | Description                                                                    |
+| ------------------- | ----------- | --------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `children`          | `ReactNode` | —                                                         | Required child tree that consumes network status context.                      |
+| `horizonUrl`        | `string`    | `walletConfig?.horizonUrl ?? NETWORKS.testnet.horizonUrl` | Horizon endpoint to probe.                                                     |
+| `sorobanUrl`        | `string`    | `walletConfig?.sorobanUrl ?? NETWORKS.testnet.sorobanUrl` | Soroban RPC endpoint to probe.                                                 |
+| `healthyIntervalMs` | `number`    | `30_000` (30s)                                            | Delay between probes when both Horizon and Soroban RPC are up.                 |
+| `backoffBaseMs`     | `number`    | `2_000` (2s)                                              | Initial retry delay after a failed probe; doubles per consecutive failure.     |
+| `backoffMaxMs`      | `number`    | `60_000` (60s)                                            | Maximum retry delay cap under exponential backoff.                             |
+| `timeoutMs`         | `number`    | `HEALTH_CHECK_TIMEOUT_MS` (`5_000` / 5s)                  | Per-probe request timeout passed to `checkHorizonHealth` and `checkRpcHealth`. |
+
+### Loading & Polling Behavior
+
+- On mount or when `horizonUrl`/`sorobanUrl` changes, both `horizon` and `rpc` reset to `'checking'` and `lastCheckedAt` resets to `null`.
+- Probes run concurrently via `Promise.all`; timers and in-flight `AbortController` requests are cleaned up on unmount or endpoint change.
+- Uses exponential backoff with jitter (`computeBackoffDelay`) on failure and snaps back to `healthyIntervalMs` once both endpoints respond.
+
+---
+
+## NetworkStatusIndicator
+
+Renders a status alert banner when Horizon and/or Soroban RPC are unreachable.
+
+### Props
+
+`NetworkStatusIndicator` accepts **no props** (exported as `default`). It reads `{ status, horizon, rpc }` from `useNetworkStatus()`.
+
+### States & Accessibility
+
+- **Hidden (`null`)**: Rendered outside a `NetworkStatusProvider`, during the initial `'checking'` state, or when `status === 'online'`.
+- **Degraded (`status === 'degraded'`)**: Amber `role="alert"` banner with `data-network-status="degraded"`, naming whichever service (`Horizon` or `Soroban RPC`) is down.
+- **Offline (`status === 'offline'`)**: Red `role="alert"` banner with `data-network-status="offline"` stating both Horizon and Soroban RPC are down and live updates are paused.
+
+### Usage
+
+```tsx
+import { WalletProvider } from '@/contexts';
+import { NetworkStatusProvider } from '@/contexts/NetworkStatusProvider';
+import NetworkStatusIndicator from '@/components/NetworkStatusIndicator';
+import { NetworkMismatchBanner } from '@/components/NetworkMismatchBanner';
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <WalletProvider>
+      <NetworkStatusProvider>
+        <NetworkMismatchBanner />
+        <NetworkStatusIndicator />
+        {children}
+      </NetworkStatusProvider>
+    </WalletProvider>
+  );
+}
+```

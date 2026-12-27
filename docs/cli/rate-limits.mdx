@@ -1,0 +1,105 @@
+---
+title: CLI Rate Limits
+description: Which Nextellar CLI commands call remote services, how each handles rate limiting, and how to retry safely.
+date: 2026-12-18
+---
+
+# CLI Rate Limits
+
+The Nextellar CLI has no rate limit of its own. The services it calls can limit you, usually with an HTTP `429 Too Many Requests` response.
+
+The CLI does not retry these requests or read the `Retry-After` header. This page reflects `nextellarlabs/nextellar` at commit `30c1b09`.
+
+## Which Commands Make Requests
+
+| Activity                        | Service                          | Timeout     | If the request fails                   |
+| ------------------------------- | -------------------------------- | ----------- | -------------------------------------- |
+| Creating a project, `add`       | Your package registry            | 20 minutes  | The installation is reported as failed |
+| `doctor`                        | Horizon and Soroban RPC          | 5 seconds   | The matching check fails               |
+| `contracts deploy` and `invoke` | Soroban RPC, through Stellar CLI | Stellar CLI | The command fails                      |
+| Update notice                   | `registry.npmjs.org`             | 1.5 seconds | Nothing is shown                       |
+| Telemetry                       | `nextellar.dev`                  | 3 seconds   | Nothing is shown                       |
+
+The update notice and telemetry never block a command, so you do not need to handle their failures.
+
+## Known Limits
+
+| Service                 | Limit                                                                                                                |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Horizon and Soroban RPC | Set by whoever runs the endpoint. See [Rate Limiting Horizon Requests](/docs/guides/rate-limiting-horizon-requests). |
+| npm registry            | No fixed number to plan around. Treat a `429` as a signal to slow down.                                              |
+
+Public testnet endpoints are shared. CI runs that start many jobs from the same IP address are a common way to reach a limit.
+
+## Retry Guidance
+
+- Wait before retrying, and double the wait after each attempt.
+- Set a maximum number of attempts.
+- If the response includes `Retry-After`, wait at least that long.
+- Retry read-only commands such as `doctor` freely within those limits.
+- Do not automatically retry `contracts deploy` or `contracts invoke`. A request can reach the network even when the response is lost, so check the result before running it again.
+
+## Reducing Requests
+
+In CI, turn off the optional requests:
+
+```bash
+export NEXTELLAR_NO_UPDATE_NOTIFIER=1
+export NEXTELLAR_TELEMETRY_DISABLED=1
+```
+
+The update notice is already skipped when `CI` is set, and otherwise checks at most once a day. You can also pass `--no-telemetry` when creating a project, or run `nextellar telemetry disable` once.
+
+If you use your own endpoints, point `doctor` at them:
+
+```bash
+npx nextellar doctor \
+  --horizon-url https://horizon.example.com \
+  --soroban-url https://rpc.example.com
+```
+
+## Example Handling
+
+### Retry `doctor` When Horizon Is Rate Limited
+
+`doctor --json` reports the HTTP status in each network check, such as `https://horizon-testnet.stellar.org (429)`. Horizon is a required check, so a `429` makes `doctor` exit with code `1`. This script needs `jq`.
+
+```bash
+#!/usr/bin/env bash
+for attempt in 1 2 3 4 5; do
+  report=$(npx nextellar doctor --json)
+  status=$?
+  detail=$(echo "$report" | jq -r '.checks[] | select(.id == "horizon") | .detail')
+
+  # Stop unless Horizon answered with 429.
+  [[ "$detail" == *"(429)"* ]] || break
+  [[ "$attempt" -lt 5 ]] && sleep $((2 ** attempt))
+done
+
+echo "$report"
+exit "$status"
+```
+
+### Recover From a Failed Installation
+
+If installation fails while creating a project, the files stay on disk and the error is logged to `.nextellar/install.log`. Wait, then finish the installation with your package manager:
+
+```bash
+cd my-app
+npm install --fetch-retries=5
+```
+
+To create the files first and install later, skip the installation:
+
+```bash
+npx nextellar my-app --skip-install
+```
+
+`--install-timeout <ms>` changes how long the CLI waits for installation, from `5000` to `3600000` milliseconds. It does not add retries.
+
+## Related
+
+- [CLI Commands](/docs/cli/commands)
+- [Exit Codes & CI Integration](/docs/cli/exit-codes-and-ci)
+- [Rate Limiting Horizon Requests](/docs/guides/rate-limiting-horizon-requests)
+- [Horizon Rate Limiter](/docs/integrations/horizon-rate-limiter): the limiter built into scaffolded apps
