@@ -75,6 +75,35 @@ through a server-side proxy rather than exposing credentials in a
 | `useTrustlines`         | `POST /transactions` - ChangeTrust ops |
 | `useOfferBook`          | `GET /order_book` - DEX queries        |
 
+## Base Reserves and Minimum Balance
+
+Stellar requires every account to hold a minimum XLM balance. The unit used to calculate that balance is the **base reserve**, currently **0.5 XLM** (`5,000,000` stroops). The network sets the base reserve in the ledger header; validators can change it by vote.
+
+Compute an account's minimum balance with:
+
+```text
+minimum balance = (2 + num_subentries + num_sponsoring - num_sponsored) × base reserve
+```
+
+- The `2` covers the account itself, so a new account needs two base reserves (1 XLM).
+- `num_subentries` is the number of subentries the account owns.
+- `num_sponsoring` adds reserves the account pays for entries it sponsors for other accounts.
+- `num_sponsored` subtracts reserves that another account pays for this account's entries.
+
+For example, an account with one trustline and two open offers has three subentries, so its minimum balance is `(2 + 3) × 0.5 = 2.5 XLM`.
+
+### Subentries
+
+Each subentry adds one base reserve to the minimum balance. Subentries include:
+
+- Trustlines for issued assets (one subentry each).
+- Trustlines for liquidity pool shares (two subentries each).
+- Offers on the Stellar DEX.
+- Additional signers.
+- Data entries created with the `manageData` operation.
+
+An account can have at most 1,000 subentries. Sponsored reserves move the reserve cost from the sponsored account to the sponsor; see [useSponsoredReserves](/docs/hooks/use-sponsored-reserves).
+
 ## Account Data Entries
 
 An account can store up to 100 data entries, each with a value of up to 64 bytes. Each entry counts as a subentry and increases the account's minimum balance by one base reserve. The base reserve is set by the network.
