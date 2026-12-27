@@ -335,6 +335,10 @@ export const sidebarNav: SidebarSection[] = [
         href: '/docs/guides/formatting-asset-amounts',
       },
       {
+        title: 'XLM Units: Lumens and Stroops',
+        href: '/docs/guides/xlm-units',
+      },
+      {
         title: 'Creating and Managing DEX Offers',
         href: '/docs/guides/offer-creation-management',
       },
