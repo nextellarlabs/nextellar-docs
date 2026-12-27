@@ -20,6 +20,13 @@ A Stellar identity that can hold assets, sign transactions, and interact with th
 
 An Automated Market Maker built into the Stellar protocol that lets users swap assets directly against shared on-chain reserves rather than waiting for order-book matches. Related operations include `ChangeTrust` (for pool shares), `LiquidityPoolDeposit`, `LiquidityPoolWithdraw`, `PathPaymentStrictSend`, and `PathPaymentStrictReceive`. See the [DeFi dApp Tutorial](/docs/examples/defi-dapp-tutorial) and the [Stellar Liquidity Pools documentation](https://developers.stellar.org/docs/learn/fundamentals/stellar-data-structures/liquidity-pools) for deeper coverage.
 
+### Account Key Prefixes
+
+Stellar account keys are 56-character strings. The first character shows what the key is for:
+
+- `G` is a **public key** (account address). It is safe to share and tells others where to send funds.
+- `S` is a **secret key** (private signing key). Never share a secret key, paste it into chat, commit it to a repository, or send it to a server. Anyone who has the secret key can sign transactions and control the account.
+
 ### Asset
 
 A token on Stellar, such as native XLM or a custom asset issued by an account.
@@ -35,6 +42,10 @@ The domain of an organization that operates an anchor on Stellar — for example
 ### Balance
 
 The amount of XLM or another asset held by a Stellar account.
+
+### Base Reserve
+
+A unit used to calculate an account's minimum balance, currently 0.5 XLM (5,000,000 stroops). The network sets it in the ledger header. Each subentry an account owns adds one base reserve to its minimum balance. See [Base Reserves and Minimum Balance](/docs/integrations/horizon#base-reserves-and-minimum-balance).
 
 ### dApp
 
@@ -75,6 +86,10 @@ The live Stellar network where real assets and production transactions are used.
 ### Memo
 
 A short note attached to a Stellar transaction, often used to identify a payment.
+
+### Minimum Balance
+
+The smallest XLM balance a Stellar account can hold: `(2 + num_subentries + num_sponsoring - num_sponsored) × base reserve`. Two base reserves (currently 1 XLM) cover the account itself, and each subentry adds one more base reserve. See [Base Reserves and Minimum Balance](/docs/integrations/horizon#base-reserves-and-minimum-balance).
 
 ### Muxed Account
 

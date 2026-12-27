@@ -505,6 +505,24 @@ export const TocData: TocData = {
       ],
     },
   ],
+  'guides/xlm-units': [
+    {
+      title: 'XLM Unit Reference',
+      href: '/docs/guides/xlm-units#xlm-unit-reference-lumens-and-stroops',
+      pages: [
+        {
+          title: 'Lumens and Stroops',
+          href: '/docs/guides/xlm-units#lumens-and-stroops',
+        },
+        {
+          title: 'When to Use Each Unit',
+          href: '/docs/guides/xlm-units#when-to-use-each-unit',
+        },
+        { title: 'Examples', href: '/docs/guides/xlm-units#examples' },
+        { title: 'Related', href: '/docs/guides/xlm-units#related' },
+      ],
+    },
+  ],
   'hooks/use-sep10-auth': [
     {
       title: 'useSep10Auth',
