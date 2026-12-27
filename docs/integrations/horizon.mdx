@@ -41,9 +41,10 @@ npx nextellar my-app \
   --horizon-url https://horizon.example.com
 ```
 
-The generated project writes the value to `NEXT_PUBLIC_HORIZON_URL`. Use an
-endpoint for the same Stellar network as the wallet and network passphrase, and
-pass that value to `WalletProvider` if you configure the provider manually:
+The generated project writes the value to `NEXT_PUBLIC_HORIZON_URL` in
+`.env.example` (copy it to `.env.local`). The generated app does not read this
+variable on its own, so pass it to `WalletProvider` yourself. Use an endpoint for the same Stellar
+network as the wallet and network passphrase:
 
 ```tsx
 const horizonUrl = process.env.NEXT_PUBLIC_HORIZON_URL!;
@@ -59,21 +60,54 @@ Confirm that the custom endpoint is reachable before running the app:
 npx nextellar doctor --horizon-url https://horizon.example.com
 ```
 
+The scaffold sets `NEXT_PUBLIC_NETWORK` to `PUBLIC` only when the URL contains
+the text `public`; otherwise it writes `TESTNET`. For a custom mainnet endpoint,
+check that value and correct it.
+
 Use the Horizon server's base URL without an endpoint suffix such as
 `/accounts`. If the server requires authentication headers, route requests
 through a server-side proxy rather than exposing credentials in a
-`NEXT_PUBLIC_` variable.
+`NEXT_PUBLIC_` variable. For the default template's same-origin proxy option, see [Horizon Proxy](/docs/integrations/horizon-proxy).
 
 ### Hooks That Use Horizon
 
-| Hook                    | Horizon Operations                     |
-| ----------------------- | -------------------------------------- |
-| `useStellarBalances`    | `GET /accounts/{id}` - Fetch balances  |
-| `useStellarPayment`     | `POST /transactions` - Submit payments |
-| `useStellarWallet`      | Account queries and payments           |
-| `useTransactionHistory` | `GET /accounts/{id}/operations`        |
-| `useTrustlines`         | `POST /transactions` - ChangeTrust ops |
-| `useOfferBook`          | `GET /order_book` - DEX queries        |
+| Hook                    | Horizon Operations                                                       |
+| ----------------------- | ------------------------------------------------------------------------ |
+| `useStellarBalances`    | `GET /accounts/{id}` - Fetch balances                                    |
+| `useStellarPayment`     | `POST /transactions` - Submit payments                                   |
+| `useStellarWallet`      | Account queries and payments                                             |
+| `useTransactionHistory` | `GET /accounts/{id}/operations` (or `/payments` with `type: 'payments'`) |
+| `useTrustlines`         | `POST /transactions` - ChangeTrust ops                                   |
+| `useOfferBook`          | `GET /order_book` - DEX queries                                          |
+
+## Base Reserves and Minimum Balance
+
+Stellar requires every account to hold a minimum XLM balance. The unit used to calculate that balance is the **base reserve**, currently **0.5 XLM** (`5,000,000` stroops). The network sets the base reserve in the ledger header; validators can change it by vote.
+
+Compute an account's minimum balance with:
+
+```text
+minimum balance = (2 + num_subentries + num_sponsoring - num_sponsored) × base reserve
+```
+
+- The `2` covers the account itself, so a new account needs two base reserves (1 XLM).
+- `num_subentries` is the number of subentries the account owns.
+- `num_sponsoring` adds reserves the account pays for entries it sponsors for other accounts.
+- `num_sponsored` subtracts reserves that another account pays for this account's entries.
+
+For example, an account with one trustline and two open offers has three subentries, so its minimum balance is `(2 + 3) × 0.5 = 2.5 XLM`.
+
+### Subentries
+
+Each subentry adds one base reserve to the minimum balance. Subentries include:
+
+- Trustlines for issued assets (one subentry each).
+- Trustlines for liquidity pool shares (two subentries each).
+- Offers on the Stellar DEX.
+- Additional signers.
+- Data entries created with the `manageData` operation.
+
+An account can have at most 1,000 subentries. Sponsored reserves move the reserve cost from the sponsored account to the sponsor; see [useSponsoredReserves](/docs/hooks/use-sponsored-reserves).
 
 ## Account Data Entries
 
@@ -196,19 +230,20 @@ const sorobanUrl = process.env.NEXT_PUBLIC_SOROBAN_URL;
 
 Horizon returns specific error codes. Hooks handle common ones:
 
-| Error          | Meaning              | Hook Response                 |
-| -------------- | -------------------- | ----------------------------- |
-| 404            | Account not found    | Empty balances, `error` state |
-| 400            | Bad request          | Validation error              |
-| 429            | Rate limit exceeded  | Wait before retrying          |
-| 504            | Timeout              | Network error                 |
-| tx_bad_seq     | Sequence mismatch    | Retry needed                  |
-| op_underfunded | Insufficient balance | Payment failed                |
+| Error          | Meaning              | Hook Response                     |
+| -------------- | -------------------- | --------------------------------- |
+| 404            | Account not found    | Empty `balances`, no `error`      |
+| 400            | Bad request          | `Client error: ... (Status: 400)` |
+| 429            | Rate limit exceeded  | Wait before retrying              |
+| 5xx (e.g. 504) | Server error/timeout | `Network error: ...`              |
+| tx_bad_seq     | Sequence mismatch    | Retry needed                      |
+| op_underfunded | Insufficient balance | Payment failed                    |
 
 ```tsx
-const { error, refresh } = useStellarBalances(publicKey);
+const { balances, loading, error } = useStellarBalances(publicKey);
 
-if (error?.message.includes('404')) {
+// A 404 is not reported as an error: balances is simply empty
+if (!loading && !error && balances.length === 0) {
   return <p>Account not funded yet</p>;
 }
 ```
@@ -223,9 +258,11 @@ Ingest lag is the gap between the latest ledger closed by Stellar Core and the l
 
 Stellar's public Horizon servers have rate limits. For production:
 
-1. **Use polling sparingly** - Set `pollIntervalMs` to 10+ seconds
+1. **Use polling sparingly** - Set `pollIntervalMs` to 10+ seconds (values below 5 seconds are raised to 5 seconds)
 2. **Consider self-hosting** - Run your own Horizon instance
 3. **Use caching** - Implement client-side caching
+
+The default template also ships a client-side limiter and retry wrapper. See [Horizon Rate Limiter](/docs/integrations/horizon-rate-limiter).
 
 ```tsx
 const { balances } = useStellarBalances(publicKey, {

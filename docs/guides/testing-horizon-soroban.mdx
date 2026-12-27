@@ -12,12 +12,12 @@ Stellar apps have two external dependencies that must be handled carefully in te
 
 ## Testing philosophy
 
-| Layer | What to test | Recommended approach |
-|---|---|---|
-| Unit | Hook logic, validation, normalisation | Mock `fetch` / MSW; no real network |
-| Component | Rendered output given hook state | Mock hooks or use MSW in jsdom |
-| Integration | Full request → response → UI flow | MSW handlers against `localhost` |
-| E2E | Real wallet + real testnet transaction | Stellar Quickstart Docker + Vitest or Playwright |
+| Layer       | What to test                           | Recommended approach                             |
+| ----------- | -------------------------------------- | ------------------------------------------------ |
+| Unit        | Hook logic, validation, normalisation  | Mock `fetch` / MSW; no real network              |
+| Component   | Rendered output given hook state       | Mock hooks or use MSW in jsdom                   |
+| Integration | Full request → response → UI flow      | MSW handlers against `localhost`                 |
+| E2E         | Real wallet + real testnet transaction | Stellar Quickstart Docker + Vitest or Playwright |
 
 **Mock at the network boundary, not inside the SDK.** Let the Stellar SDK build and parse XDR normally — intercept only the HTTP requests it makes. This keeps tests close to real behaviour while removing flakiness from network latency and testnet state.
 
@@ -76,7 +76,8 @@ export const horizonHandlers = [
       hash: params.hash,
       ledger: 50001,
       created_at: '2026-07-27T10:00:00Z',
-      source_account: 'GABC1234567890123456789012345678901234567890123456789012',
+      source_account:
+        'GABC1234567890123456789012345678901234567890123456789012',
       fee_charged: '200',
       operation_count: 1,
       memo_type: 'none',
@@ -135,7 +136,10 @@ import { server } from '../setup';
 it('shows an error when the account is not found', async () => {
   server.use(
     http.get('https://horizon-testnet.stellar.org/accounts/:id', () => {
-      return HttpResponse.json({ type: 'https://stellar.org/horizon-errors/not_found' }, { status: 404 });
+      return HttpResponse.json(
+        { type: 'https://stellar.org/horizon-errors/not_found' },
+        { status: 404 }
+      );
     })
   );
 
@@ -157,7 +161,7 @@ const SOROBAN_RPC = 'https://soroban-testnet.stellar.org';
 
 export const sorobanHandlers = [
   http.post(SOROBAN_RPC, async ({ request }) => {
-    const body = await request.json() as { method: string };
+    const body = (await request.json()) as { method: string };
 
     if (body.method === 'simulateTransaction') {
       return HttpResponse.json({
@@ -199,7 +203,14 @@ export const sorobanHandlers = [
       });
     }
 
-    return HttpResponse.json({ jsonrpc: '2.0', id: 1, error: { code: -32601, message: 'Method not found' } }, { status: 404 });
+    return HttpResponse.json(
+      {
+        jsonrpc: '2.0',
+        id: 1,
+        error: { code: -32601, message: 'Method not found' },
+      },
+      { status: 404 }
+    );
   }),
 ];
 ```
@@ -225,7 +236,10 @@ import { useStellarWallet } from '@/hooks/useStellarWallet';
 describe('useStellarWallet', () => {
   it('loads balances for a connected account', async () => {
     const { result } = renderHook(() =>
-      useStellarWallet('https://horizon-testnet.stellar.org', 'Test SDF Network ; September 2015')
+      useStellarWallet(
+        'https://horizon-testnet.stellar.org',
+        'Test SDF Network ; September 2015'
+      )
     );
 
     // MSW handler returns 100 XLM for any account
@@ -245,7 +259,7 @@ describe('useStellarWallet', () => {
 import { renderHook } from '@testing-library/react';
 import { useStellarPayment } from '@/hooks/useStellarPayment';
 
-const SENDER   = 'GABC1234567890123456789012345678901234567890123456789012';
+const SENDER = 'GABC1234567890123456789012345678901234567890123456789012';
 const RECEIVER = 'GDEF1234567890123456789012345678901234567890123456789012';
 
 describe('useStellarPayment', () => {
@@ -298,7 +312,10 @@ describe('useStellarPayment', () => {
 
     const { result } = renderHook(() => useStellarPayment());
     const xdr = await result.current.buildPaymentXDR({
-      from: SENDER, to: RECEIVER, amount: '5', asset: 'XLM',
+      from: SENDER,
+      to: RECEIVER,
+      amount: '5',
+      asset: 'XLM',
     });
 
     const submitResult = await result.current.submitSignedXDR(xdr);
@@ -349,17 +366,17 @@ docker run --rm -it \
 
 Once running:
 
-| Service | URL |
-|---|---|
-| Horizon | `http://localhost:8000` |
-| Soroban RPC | `http://localhost:8000/soroban/rpc` |
-| Friendbot | `http://localhost:8000/friendbot?addr=<public_key>` |
+| Service     | URL                                                 |
+| ----------- | --------------------------------------------------- |
+| Horizon     | `http://localhost:8000`                             |
+| Soroban RPC | `http://localhost:8000/soroban/rpc`                 |
+| Friendbot   | `http://localhost:8000/friendbot?addr=<public_key>` |
 
 Point hooks at the local instance in your integration tests:
 
 ```typescript
-const HORIZON_LOCAL   = 'http://localhost:8000';
-const SOROBAN_LOCAL   = 'http://localhost:8000/soroban/rpc';
+const HORIZON_LOCAL = 'http://localhost:8000';
+const SOROBAN_LOCAL = 'http://localhost:8000/soroban/rpc';
 
 const { result } = renderHook(() =>
   useStellarPayment({ horizonUrl: HORIZON_LOCAL, network: 'TESTNET' })
@@ -370,9 +387,7 @@ Fund test accounts with Friendbot before running assertions:
 
 ```typescript
 async function fundAccount(publicKey: string) {
-  const res = await fetch(
-    `http://localhost:8000/friendbot?addr=${publicKey}`
-  );
+  const res = await fetch(`http://localhost:8000/friendbot?addr=${publicKey}`);
   if (!res.ok) throw new Error('Friendbot failed');
 }
 
@@ -382,7 +397,7 @@ beforeAll(async () => {
 });
 ```
 
-> Integration tests that hit a local Docker network are much slower than MSW unit tests. Keep them in a separate `tests/integration/` folder and run them explicitly (`vitest run tests/integration`) rather than in the default `pnpm test:unit` pass.
+> Integration tests that hit a local Docker network are much slower than MSW unit tests. Keep them in a separate `tests/integration/` directory and run them explicitly (`vitest run tests/integration`) rather than in the default `pnpm test:unit` pass.
 
 ---
 
@@ -399,9 +414,10 @@ import { useStellarPayment } from '@/hooks/useStellarPayment';
 
 // ── Fixtures ──────────────────────────────────────────────────────────────
 const HORIZON = 'https://horizon-testnet.stellar.org';
-const SENDER   = 'GABC1234567890123456789012345678901234567890123456789012';
+const SENDER = 'GABC1234567890123456789012345678901234567890123456789012';
 const RECEIVER = 'GDEF1234567890123456789012345678901234567890123456789012';
-const TX_HASH  = 'aabbcc0011223344aabbcc0011223344aabbcc0011223344aabbcc0011223344';
+const TX_HASH =
+  'aabbcc0011223344aabbcc0011223344aabbcc0011223344aabbcc0011223344';
 
 // ── MSW server ────────────────────────────────────────────────────────────
 const server = setupServer(

@@ -8,6 +8,12 @@ date: 2026-06-02
 
 Detailed reference for all command-line options available in Nextellar CLI.
 
+<Note type="tip">
+  **Copy-paste safety:** Before running any copied command, review its flags,
+  target directory, and network settings to make sure they match your
+  environment.
+</Note>
+
 The following index mirrors the current CLI registrations. Options are grouped by the command that accepts them; `doctor`, `add`, `upgrade`, and `deploy` options are not scaffold flags.
 
 | Command                        | Options                                                                                                                                                                                                                                                                                                                                      |
@@ -28,11 +34,11 @@ The global `--help` (`-h`) and `--version` (`-v`) options are also available.
 
 Generate a TypeScript project (default).
 
-````bash
+```bash
 nextellar my-app --typescript
 ## or
 nextellar my-app -t
-````
+```
 
 **Default:** `true`
 **Type:** Boolean
@@ -143,10 +149,10 @@ nextellar my-app --skip-install
 
 **After Skipping:**
 
-````bash
+```bash
 cd my-app
 npm install  # or yarn install, pnpm install
-````
+```
 
 ### --package-manager
 
@@ -242,7 +248,7 @@ git remote add origin git@github.com:you/my-app.git
 
 ## Other Scaffold Options
 
-### --template <name>
+### `--template <name>`
 
 Choose one of the three template families. The default is `default`; `--javascript` selects the JavaScript variant of the chosen family.
 
@@ -314,29 +320,52 @@ nextellar my-app -y
 
 The following options apply to the `nextellar add` command:
 
-### --list, -l
+### --list
 
-List all available features that can be added to the project.
+List every feature that can be added to the project. The CLI groups the output into two sections — `Hooks & providers:` and `UI components:` — so it is clear which entries are logic and providers and which are UI widgets.
 
 ```bash
 nextellar add --list
-## or
-nextellar add -l
 ```
+
+Output starts with an `Available features:` header and lists each feature id followed by a short description. A group is printed only when it has at least one feature:
+
+```text
+Available features:
+
+Hooks & providers:
+  wallet                   Wallet connection: WalletProvider, WalletConnectButton, stellar-wallet-kit, useStellarWallet
+  balances                 Account balances: useStellarBalances hook
+  payments                 Send payments: useStellarPayment hook
+  history                  Transaction history: useTransactionHistory hook
+  trustlines               Trust lines: useTrustlines hook
+  defi                     DEX / order book: useOfferBook and useTrustlines
+  contracts                Soroban contracts: useSorobanContract, useSorobanEvents
+  contract-event-history   Historical Soroban contract events with pagination: useContractEventHistory hook
+
+UI components:
+  network-switcher         NetworkSwitcher component (testnet/mainnet toggle)
+  balance-display          BalanceDisplay component (renders useStellarBalances)
+  send-form                SendForm component (renders useStellarPayment)
+  receive-form             ReceiveForm component (QR code + address display for incoming payments)
+  transaction-list         TransactionList component (renders useTransactionHistory)
+  contract-call            ContractCallForm + ContractCallPreview components (build, simulate, and submit a Soroban contract call)
+  components               All Nextellar UI components and the hooks they render
+```
+
+Pass any listed id to `nextellar add` to install it along with its dependencies. See [Add Command Feature Catalog](/docs/cli/add-feature-catalog) for what each feature installs.
 
 **Type:** Boolean
 **Status:** Supported
 
 ---
 
-## --force, -f
+## --force
 
 Force addition of a feature, overwriting existing files without prompting.
 
 ```bash
 nextellar add freighter --force
-## or
-nextellar add freighter -f
 ```
 
 **Default:** `false`
@@ -568,11 +597,11 @@ nextellar deploy --dry-run --size-threshold 20971520
 
 Display CLI version.
 
-````bash
+```bash
 nextellar --version
 ## or
 nextellar -v
-````
+```
 
 **Output:** Version number (e.g., `1.0.4`)
 

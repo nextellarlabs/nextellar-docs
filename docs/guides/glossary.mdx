@@ -16,6 +16,17 @@ This glossary is a lightweight starting point for common terms you will see acro
 
 A Stellar identity that can hold assets, sign transactions, and interact with the network.
 
+### AMM
+
+An Automated Market Maker built into the Stellar protocol that lets users swap assets directly against shared on-chain reserves rather than waiting for order-book matches. Related operations include `ChangeTrust` (for pool shares), `LiquidityPoolDeposit`, `LiquidityPoolWithdraw`, `PathPaymentStrictSend`, and `PathPaymentStrictReceive`. See the [DeFi dApp Tutorial](/docs/examples/defi-dapp-tutorial) and the [Stellar Liquidity Pools documentation](https://developers.stellar.org/docs/learn/fundamentals/stellar-data-structures/liquidity-pools) for deeper coverage.
+
+### Account Key Prefixes
+
+Stellar account keys are 56-character strings. The first character shows what the key is for:
+
+- `G` is a **public key** (account address). It is safe to share and tells others where to send funds.
+- `S` is a **secret key** (private signing key). Never share a secret key, paste it into chat, commit it to a repository, or send it to a server. Anyone who has the secret key can sign transactions and control the account.
+
 ### Asset
 
 A token on Stellar, such as native XLM or a custom asset issued by an account.
@@ -24,6 +35,10 @@ A token on Stellar, such as native XLM or a custom asset issued by an account.
 
 The Stellar account that creates and backs a custom asset on the network.
 
+### Anchor
+
+A business or organization that bridges the Stellar network with traditional financial systems, for example by accepting deposits or paying out fiat currency. Anchors commonly expose interoperable services through [Stellar Ecosystem Proposals (SEPs)](https://developers.stellar.org/docs/learn/fundamentals/anchors).
+
 ### Anchor Domain
 
 The domain of an organization that operates an anchor on Stellar — for example, `example.com`. Anchors publish a `stellar.toml` file at their domain so wallets and clients can discover their supported assets, SEP endpoints, and issuer accounts. The anchor domain is the trusted root that ties an on-chain asset issuer back to a real-world organization.
@@ -31,6 +46,10 @@ The domain of an organization that operates an anchor on Stellar — for example
 ### Balance
 
 The amount of XLM or another asset held by a Stellar account.
+
+### Base Reserve
+
+A unit used to calculate an account's minimum balance, currently 0.5 XLM (5,000,000 stroops). The network sets it in the ledger header. Each subentry an account owns adds one base reserve to its minimum balance. See [Base Reserves and Minimum Balance](/docs/integrations/horizon#base-reserves-and-minimum-balance).
 
 ### dApp
 
@@ -60,6 +79,10 @@ The Stellar API service used to read account data, balances, transactions, and n
 
 The metadata and summary information for a ledger, including the ledger sequence number, timestamp, base reserve, network fees, and a hash of all ledger entries. The ledger header appears in every ledger close and is used to validate ledger state and transaction history.
 
+### Liquidity Pool
+
+A shared reserve of two Stellar assets governed by a constant-product AMM (`x * y = k`, 0.3% default fee) where depositors earn proportional trading fees via pool-share trustlines. Accounts interact with pools through `ChangeTrust`, `LiquidityPoolDeposit`, and `LiquidityPoolWithdraw` operations. See the [DeFi dApp Tutorial](/docs/examples/defi-dapp-tutorial) for a working example.
+
 ### Mainnet
 
 The live Stellar network where real assets and production transactions are used.
@@ -67,6 +90,10 @@ The live Stellar network where real assets and production transactions are used.
 ### Memo
 
 A short note attached to a Stellar transaction, often used to identify a payment.
+
+### Minimum Balance
+
+The smallest XLM balance a Stellar account can hold: `(2 + num_subentries + num_sponsoring - num_sponsored) × base reserve`. Two base reserves (currently 1 XLM) cover the account itself, and each subentry adds one more base reserve. See [Base Reserves and Minimum Balance](/docs/integrations/horizon#base-reserves-and-minimum-balance).
 
 ### Muxed Account
 
@@ -87,6 +114,10 @@ A public Stellar account address that usually starts with `G`.
 ### Secret Key
 
 A private signing key that usually starts with `S` and must be kept secure.
+
+### SEP
+
+A Stellar Ecosystem Proposal (SEP) is a community-maintained specification that defines interoperable protocols for services and applications in the Stellar ecosystem. Browse the [SEP specifications](https://github.com/stellar/stellar-protocol/tree/master/ecosystem).
 
 ### Soroban
 

@@ -8,6 +8,12 @@ date: 2025-03-12
 
 This page lists scaffold options and the options available on each CLI command. Defaults distinguish parser defaults from effective scaffold behavior where those differ.
 
+<Note type="tip">
+  **Copy-paste safety:** Before running any copied command, review its flags,
+  target directory, and network settings to make sure they match your
+  environment.
+</Note>
+
 ## Scaffold options
 
 Use these options with `nextellar <project-name>`:
@@ -35,21 +41,21 @@ The CLI also accepts global `-h, --help` and `-v, --version` options. The scaffo
 
 ## Subcommand options
 
-| Command         | Option                        | Default                                   | Description                                             |
-| --------------- | ----------------------------- | ----------------------------------------- | ------------------------------------------------------- |
-| `doctor`        | `--json`                      | `false`                                   | Print diagnostic results as JSON.                       |
-| `doctor`        | `--fix`                       | `false`                                   | Offer to auto-fix safe or optional check failures.      |
-| `doctor`        | `--horizon-url <url>`         | Project configuration or testnet fallback | Override the Horizon endpoint checked.                  |
-| `doctor`        | `--soroban-url <url>`         | Project configuration or testnet fallback | Override the Soroban RPC endpoint checked.              |
-| `add [feature]` | `--list` (`-l`)               | `false`                                   | List features available to add.                         |
-| `add [feature]` | `--force` (`-f`)              | `false`                                   | Overwrite existing files.                               |
-| `add [feature]` | `--skip-install`              | `false`                                   | Skip dependency installation after adding the feature.  |
-| `add [feature]` | `--package-manager <manager>` | Auto-detected                             | Choose `npm`, `yarn`, or `pnpm`.                        |
-| `upgrade`       | `--dry-run`                   | `false`                                   | Show changes without applying them.                     |
-| `upgrade`       | `--check`                     | `false`                                   | Preview changes with upgrade notes.                     |
-| `upgrade`       | `--yes`                       | `false`                                   | Apply the upgrade without prompting.                    |
-| `deploy`        | `--dry-run`                   | `false`                                   | Validate and preview without producing a deploy bundle. |
-| `deploy`        | `--size-threshold <bytes>`    | `52428800`                                | Set the maximum bundle size in bytes.                   |
+| Command         | Option                        | Default                                   | Description                                                             |
+| --------------- | ----------------------------- | ----------------------------------------- | ----------------------------------------------------------------------- |
+| `doctor`        | `--json`                      | `false`                                   | Print diagnostic results as JSON.                                       |
+| `doctor`        | `--fix`                       | `false`                                   | Offer to auto-fix safe or optional check failures.                      |
+| `doctor`        | `--horizon-url <url>`         | Project configuration or testnet fallback | Override the Horizon endpoint checked.                                  |
+| `doctor`        | `--soroban-url <url>`         | Project configuration or testnet fallback | Override the Soroban RPC endpoint checked.                              |
+| `add [feature]` | `--list`                      | `false`                                   | List available features, grouped into hooks/providers and UI components |
+| `add [feature]` | `--force`                     | `false`                                   | Overwrite existing files.                                               |
+| `add [feature]` | `--skip-install`              | `false`                                   | Skip dependency installation after adding the feature.                  |
+| `add [feature]` | `--package-manager <manager>` | Auto-detected                             | Choose `npm`, `yarn`, or `pnpm`.                                        |
+| `upgrade`       | `--dry-run`                   | `false`                                   | Show changes without applying them.                                     |
+| `upgrade`       | `--check`                     | `false`                                   | Preview changes with upgrade notes.                                     |
+| `upgrade`       | `--yes`                       | `false`                                   | Apply the upgrade without prompting.                                    |
+| `deploy`        | `--dry-run`                   | `false`                                   | Validate and preview without producing a deploy bundle.                 |
+| `deploy`        | `--size-threshold <bytes>`    | `52428800`                                | Set the maximum bundle size in bytes.                                   |
 
 `clean` defines no command-specific options. `telemetry` takes a positional action (`status`, `enable`, or `disable`), not flags. Global `-h, --help` is available for commands.
 
@@ -229,7 +235,7 @@ npx nextellar my-app --wallets freighter,unknown-wallet,albedo
 ## Result: Only Freighter and Albedo are included; unknown-wallet is ignored
 ```
 
-There is no warning or error for unrecognized adapters—they are simply omitted. If you want to verify which adapters were actually included, check the generated `src/lib/stellar-wallet-kit.ts` file in your project.
+There is no warning or error for unrecognized adapters — they are simply omitted. If you want to verify which adapters were actually included, check the generated `src/lib/stellar-wallet-kit.ts` file in your project.
 
 ## Why Does Default Matter?
 

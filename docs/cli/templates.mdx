@@ -8,6 +8,12 @@ date: 2026-10-17
 
 Nextellar has three template families, each available in TypeScript and JavaScript. The CLI's `TEMPLATE_LIST` contains the three selectable family names: `default`, `minimal`, and `defi`. Add `--javascript` to choose the corresponding JavaScript source directory.
 
+<Note type="tip">
+  **Copy-paste safety:** Before running any copied command, review its flags,
+  target directory, and network settings to make sure they match your
+  environment.
+</Note>
+
 ```bash
 npx nextellar my-app --template default
 npx nextellar my-js-app --template default --javascript
@@ -24,14 +30,14 @@ npx nextellar my-app --template defi --javascript
 
 ## Six scaffold variants
 
-| Variant | Internal directory | Command | What it is for |
-| --- | --- | --- | --- |
-| `default` (TypeScript) | `default` | `nextellar my-app --template default` | Full Stellar starter with wallet and balances, payments, transaction history, trustlines, offer-book access, Soroban contract/event hooks, and network switching. |
-| `default` (JavaScript) | `js-template` | `nextellar my-app --template default --javascript` | The full starter in `.js`/`.jsx`, with the same broad wallet, payment, history, and Soroban use cases. |
-| `minimal` (TypeScript) | `minimal` | `nextellar my-app --template minimal` | A small starting point centered on wallet connection and balances, for apps that will add their own UI and features. |
-| `minimal` (JavaScript) | `js-minimal` | `nextellar my-app --template minimal --javascript` | The minimal starter in `.js`/`.jsx`, without TypeScript configuration or source files. |
-| `defi` (TypeScript) | `defi` | `nextellar my-app --template defi` | A DeFi-oriented starter for swap, liquidity-pool, and price-feed experiences. |
-| `defi` (JavaScript) | `js-defi` | `nextellar my-app --template defi --javascript` | The DeFi starter in `.js`/`.jsx` for teams not using TypeScript. |
+| Variant                | Internal directory | Command                                            | What it is for                                                                                                                                                    |
+| ---------------------- | ------------------ | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `default` (TypeScript) | `default`          | `nextellar my-app --template default`              | Full Stellar starter with wallet and balances, payments, transaction history, trustlines, offer-book access, Soroban contract/event hooks, and network switching. |
+| `default` (JavaScript) | `js-template`      | `nextellar my-app --template default --javascript` | The full starter in `.js`/`.jsx`, with the same broad wallet, payment, history, and Soroban use cases.                                                            |
+| `minimal` (TypeScript) | `minimal`          | `nextellar my-app --template minimal`              | A small starting point centered on wallet connection and balances, for apps that will add their own UI and features.                                              |
+| `minimal` (JavaScript) | `js-minimal`       | `nextellar my-app --template minimal --javascript` | The minimal starter in `.js`/`.jsx`, without TypeScript configuration or source files.                                                                            |
+| `defi` (TypeScript)    | `defi`             | `nextellar my-app --template defi`                 | A DeFi-oriented starter for swap, liquidity-pool, and price-feed experiences.                                                                                     |
+| `defi` (JavaScript)    | `js-defi`          | `nextellar my-app --template defi --javascript`    | The DeFi starter in `.js`/`.jsx` for teams not using TypeScript.                                                                                                  |
 
 The `--template` flag accepts only the three family names in `TEMPLATE_LIST`: `default`, `minimal`, and `defi`. The JavaScript variants are selected by combining one of those values with `--javascript` (or `-j`); passing an internal directory name such as `js-minimal` directly to `--template` is not supported.
 

@@ -1,0 +1,158 @@
+---
+title: Rollback Decision Tree
+description: A severity-branched decision tree that maps common failure signals to rollback actions, owners, and verification steps for Nextellar docs and app releases.
+date: 2026-12-19
+---
+
+# Rollback Decision Tree
+
+Use this page when a docs publish, CLI release, or scaffolded dApp deploy starts failing after a change. The goal is to pick the smallest safe rollback, name the owner, and confirm the system is healthy again.
+
+This tree applies to three surfaces:
+
+- Documentation site publishes (`docs.nextellar.dev`)
+- Nextellar CLI / package releases
+- Apps scaffolded with Nextellar that have already been deployed
+
+Related process docs: [Release Notes Workflow](/docs/guides/release-notes-workflow), [Testing Docs Changes](/docs/guides/testing-docs-changes), [Contributing](/docs/guides/contributing).
+
+---
+
+## 1. Detect the signal
+
+Start from the first reliable signal, not from the suspected commit.
+
+| Signal                                     | Typical source                   | First check                                      |
+| ------------------------------------------ | -------------------------------- | ------------------------------------------------ |
+| Docs page 404 or blank MDX                 | Site monitor, user report        | Confirm the route exists in the last good deploy |
+| Broken internal links or missing assets    | `pnpm check:links`, crawl        | Diff the last merged docs PR                     |
+| Build or content index failure             | CI `pnpm build:content`          | Identify the first failing commit on `main`      |
+| CLI command regression                     | GitHub issue, `nextellar doctor` | Reproduce on the previous tagged release         |
+| Wallet / RPC / Horizon errors after deploy | App logs, user reports           | Confirm network, RPC URL, and contract IDs       |
+| Auth, funds, or signing path broken        | Support, on-call                 | Treat as high severity immediately               |
+
+If two signals disagree, trust production user impact over a green local build.
+
+---
+
+## 2. Branch by severity
+
+### Severity 1 — User funds, signing, or auth is broken
+
+**Examples:** transactions fail to sign, wrong network passphrase, leaked secret in docs, login loop on a live dApp.
+
+**Action:** roll back immediately. Do not wait for a forward fix.
+
+**Owner:** on-call engineer. Docs maintainer is informed if the cause is published documentation.
+
+**Steps:**
+
+1. Freeze new deploys and docs publishes.
+2. Revert the production artifact to the last known-good tag or deploy.
+3. Confirm the broken path works on the restored version.
+4. Open an incident note with the bad version, good version, and user impact.
+5. Only then prepare a forward fix on a branch.
+
+### Severity 2 — Core workflow is broken, funds are safe
+
+**Examples:** docs homepage down, CLI `init` fails, search index missing, install instructions point at a yanked package.
+
+**Action:** roll back if a restore takes less time than a verified hotfix. Prefer rollback when the last good version is known.
+
+**Owner:** the releasing maintainer for CLI/docs; the app owner for a scaffolded dApp.
+
+**Steps:**
+
+1. Reproduce on production and on the previous release.
+2. If the previous release is healthy, restore it.
+3. If rollback is blocked (migration, irreversible publish), ship a hotfix and keep the incident open until verified.
+4. Re-run the release checklist before republishing.
+
+### Severity 3 — Degraded but usable
+
+**Examples:** one guide has a stale flag, a non-critical page has a typo that changes meaning, a warning appears in `doctor` but the happy path works.
+
+**Action:** do not roll back the whole release. Patch forward, or unpublish only the bad page if the platform allows it.
+
+**Owner:** docs author + reviewer for content; package maintainer for CLI.
+
+**Steps:**
+
+1. Confirm the blast radius is limited.
+2. Patch the specific page or command.
+3. If the bad content can cause users to take a harmful action, escalate to Severity 2.
+
+### Severity 4 — Cosmetic or internal only
+
+**Examples:** formatting drift, unused draft in `routes-d/`, preview-only failure.
+
+**Action:** no production rollback. Fix in the next docs PR.
+
+**Owner:** the author of the change.
+
+---
+
+## 3. Choose the rollback method
+
+| Surface         | Preferred rollback                                                                                                                   | Fallback                                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| Docs site       | Redeploy the previous successful production build                                                                                    | Revert the merge commit and republish                             |
+| CLI package     | Dist-tag `latest` back to the previous version; publish a patch if the bad version was already installed widely                      | Yank only if the release is unsafe to install                     |
+| Scaffolded dApp | Redeploy the previous frontend build; keep contract IDs unchanged unless the contract itself is faulty                               | Feature-flag the broken path off                                  |
+| Smart contract  | Contracts are usually not rolled back in place. Pause, switch the frontend to the previous contract ID, or deploy a patched contract | Never "undo" ledger state; compensate with a new transaction path |
+
+Never roll back a contract by rewriting history. Point clients at the last safe contract ID and document the switch.
+
+---
+
+## 4. Responsibilities at each step
+
+| Step                | Responsible             | Accountable          | Consulted                                       |
+| ------------------- | ----------------------- | -------------------- | ----------------------------------------------- |
+| Declare severity    | First responder         | On-call / maintainer | Support                                         |
+| Freeze deploys      | Release owner           | Maintainer           | Authors of the suspect PR                       |
+| Execute rollback    | Release owner           | Maintainer           | Infra / hosting                                 |
+| Verify recovery     | QA or second maintainer | Release owner        | Support                                         |
+| Communicate status  | Maintainer              | Maintainer           | Community channels                              |
+| Write follow-up fix | Original author         | Reviewer             | Security reviewer if wallets/keys were involved |
+
+A single person may hold more than one role on a small docs fix. Severity 1 always needs a second person to verify recovery.
+
+---
+
+## 5. Decision tree
+
+1. Is signing, auth, secrets, or fund movement broken?
+   - Yes → Severity 1 → freeze → restore last good artifact → verify → incident note.
+   - No → continue.
+2. Is a core install, deploy, or docs entry path broken?
+   - Yes → Severity 2 → if previous release is healthy, restore it; otherwise hotfix.
+   - No → continue.
+3. Can users still complete the main task with a workaround?
+   - Yes → Severity 3 → patch the specific page or command.
+   - No → treat as Severity 2.
+4. Is the issue cosmetic or limited to an unpublished draft?
+   - Yes → Severity 4 → fix forward, no rollback.
+
+---
+
+## 6. Verify the rollback
+
+A rollback is not done until all of the following are true:
+
+- The original failing signal is gone on production.
+- `nextellar doctor` (for CLI/app issues) reports the required checks healthy.
+- Docs content builds and internal links pass if the rollback touched documentation.
+- The restored version identifier is recorded in the incident note.
+- Monitoring stays quiet for at least one normal traffic window.
+
+If verification fails, escalate one severity level and restore an older known-good version.
+
+---
+
+## 7. After recovery
+
+- Keep the bad version identifiable; do not reuse its tag.
+- File or update the issue with root cause and the version range affected.
+- Add a regression check if the failure was silent.
+- Update this tree only when a new signal or owner appears in a real incident.

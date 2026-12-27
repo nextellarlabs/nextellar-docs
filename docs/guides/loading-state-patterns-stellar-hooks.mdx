@@ -15,7 +15,7 @@ Stellar hooks often perform async work: loading balances, building transactions,
 Use a boolean when there is only one async state.
 
 ```ts
-const { isLoading, data, error } = useStellarBalances(publicKey);
+const { loading, balances, error } = useStellarBalances(publicKey);
 ```
 
 **Good for:**
@@ -31,7 +31,13 @@ const { isLoading, data, error } = useStellarBalances(publicKey);
 Use an enum when multiple async phases matter.
 
 ```ts
-type Status = 'idle' | 'building' | 'awaiting_signature' | 'submitting' | 'success' | 'error';
+type Status =
+  | 'idle'
+  | 'building'
+  | 'awaiting_signature'
+  | 'submitting'
+  | 'success'
+  | 'error';
 ```
 
 **Good for:**
@@ -92,7 +98,8 @@ export function BalanceList({ load }: { load: () => Promise<string[]> }) {
     }
   }
 
-  if (state.status === 'loading') return <p role="status">Loading balances...</p>;
+  if (state.status === 'loading')
+    return <p role="status">Loading balances...</p>;
   if (state.status === 'error') return <p role="alert">{state.message}</p>;
   if (state.status === 'success' && state.balances.length === 0) {
     return <p>No balances found.</p>;
@@ -102,7 +109,11 @@ export function BalanceList({ load }: { load: () => Promise<string[]> }) {
     <div>
       <button onClick={handleLoad}>Load balances</button>
       {state.status === 'success' && (
-        <ul>{state.balances.map((b) => <li key={b}>{b}</li>)}</ul>
+        <ul>
+          {state.balances.map((b) => (
+            <li key={b}>{b}</li>
+          ))}
+        </ul>
       )}
     </div>
   );

@@ -1,0 +1,61 @@
+---
+title: Sep24InteractiveFrame
+description: Sandboxed inline or modal iframe component for Stellar SEP-24 interactive anchor flows
+date: 2026-12-17
+---
+
+# Sep24InteractiveFrame
+
+`Sep24InteractiveFrame` embeds an anchor's SEP-24 interactive deposit or withdrawal page. Pair it with `useSep24Interactive` started in `mode: 'iframe'`.
+
+## Template Availability
+
+- **Source path**: `src/components/Sep24InteractiveFrame.tsx`
+- **Available templates**: `default`, `defi`, `full`, `js-template`
+
+## Props (`Sep24InteractiveFrameProps`)
+
+| Prop         | Type         | Default                           | Description                                                                                                  |
+| ------------ | ------------ | --------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `url`        | `string`     | —                                 | Required interactive URL returned by `useSep24Interactive().url`. Validated with `assertSafeInteractiveUrl`. |
+| `title`      | `string`     | `'Anchor deposit and withdrawal'` | Accessible `title` for the `<iframe>` (and `aria-label` in modal mode).                                      |
+| `onClose`    | `() => void` | `undefined`                       | When provided, switches to modal dialog mode and renders a close button.                                     |
+| `closeLabel` | `string`     | `'Close'`                         | Text label for the modal close button.                                                                       |
+| `height`     | `number`     | `640`                             | Inline style height in pixels for the `<iframe>`.                                                            |
+| `className`  | `string`     | `''`                              | Additional CSS classes applied to the frame wrapper.                                                         |
+
+## States & Security Behavior
+
+- **URL Validation**: Passes `url` through `assertSafeInteractiveUrl(url)`. Only `https:` URLs (or `http://localhost`) are allowed so malicious anchor responses cannot inject `javascript:` or `data:` frames. If validation throws, the component renders `null`.
+- **Iframe Sandbox**: Sets `sandbox="allow-scripts allow-same-origin allow-forms allow-popups"` and `referrerPolicy="no-referrer"`.
+- **Inline Mode (`onClose` omitted)**: Renders the `<iframe>` directly inside the page flow without an overlay or close button.
+- **Modal Mode (`onClose` provided)**: Renders a fixed overlay (`fixed inset-0 z-50 bg-black/50`) containing a `role="dialog"` container with `aria-modal={true}` and `aria-label={title}`.
+
+## Accessibility
+
+- In modal mode, focus moves automatically to the close button on open and returns to the previously focused element on close/unmount.
+- `Tab` and `Shift+Tab` are trapped inside focusable elements within the dialog.
+- Pressing `Escape` invokes `onClose()`.
+
+## Usage
+
+```tsx
+import Sep24InteractiveFrame from '@/components/Sep24InteractiveFrame';
+import { useSep24Interactive } from '@/hooks/useSep24Interactive';
+
+export function DepositWidget() {
+  const sep24 = useSep24Interactive();
+
+  return (
+    <>
+      {sep24.url && sep24.status === 'interactive' && (
+        <Sep24InteractiveFrame
+          url={sep24.url}
+          title="Anchor deposit"
+          onClose={sep24.cancel}
+        />
+      )}
+    </>
+  );
+}
+```
