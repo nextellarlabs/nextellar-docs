@@ -6,35 +6,58 @@ date: 2025-03-12
 
 # Nextellar CLI Flags & Options
 
-This page collects every Nextellar CLI flag into a single reference table.
-Flags are grouped by category and include default values where relevant.
+This page lists scaffold options and the options available on each CLI command. Defaults distinguish parser defaults from effective scaffold behavior where those differ.
 
-Use the table below to find the exact flag name, alias, default, and a short description.
+<Note type="tip">
+  **Copy-paste safety:** Before running any copied command, review its flags,
+  target directory, and network settings to make sure they match your
+  environment.
+</Note>
 
-| Category     | Flag                       | Alias    | Default                               | Description                                                                                                                    |
-| ------------ | -------------------------- | -------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Language     | `--typescript`             | `-t`     | `true`                                | Generate a TypeScript project (default).                                                                                       |
-| Language     | `--javascript`             | `-j`     | `false`                               | Generate a JavaScript project instead of TypeScript. Supported today for the default template only.                            |
-| Network      | `--horizon-url <url>`      |          | `https://horizon-testnet.stellar.org` | Override the default Horizon API endpoint.                                                                                     |
-| Network      | `--soroban-url <url>`      |          | `https://soroban-testnet.stellar.org` | Override the default Soroban RPC endpoint.                                                                                     |
-| Wallet       | `--wallets <list>`         | `-w`     | `freighter,albedo,lobstr`             | Comma-separated list of supported wallet adapters to include. See [Wallet Configuration](#wallet-configuration-wallets) below. |
-| Template     | `--example <name>`         | `-e`     | none                                  | Use a named example template for the generated project.                                                                        |
-| Installation | `--skip-install`           |          | `false`                               | Generate files but skip automatic dependency installation.                                                                     |
-| Installation | `--package-manager <pm>`   |          | Auto-detected                         | Choose `npm`, `yarn`, `pnpm`, or `bun` for install.                                                                            |
-| Installation | `--install-timeout <ms>`   |          | `1200000`                             | Set dependency install timeout in milliseconds.                                                                                |
-| Automation   | `--defaults`               | `-d, -y` | `false`                               | Skip prompts and use default settings. `--yes` / `-y` is an alias.                                                             |
-| Scaffold     | `--force`                  |          | `false`                               | Overwrite an existing project directory. See warning below.                                                                    |
-| Scaffold     | `--git-init`               |          | `true`                                | Initialize a git repository in the scaffolded project (default).                                                               |
-| Scaffold     | `--no-git`                 |          | `false`                               | Skip git initialization when scaffolding.                                                                                      |
-| Telemetry    | `--no-telemetry`           |          | `false`                               | Disable telemetry for the current scaffold invocation.                                                                         |
-| Feature Add  | `--list`                   | `-l`     | `false`                               | List available features for `nextellar add`.                                                                                   |
-| Feature Add  | `--force`                  | `-f`     | `false`                               | Force feature addition, overwriting existing files.                                                                            |
-| Feature Add  | `--skip-install`           |          | `false`                               | Add feature files but skip running the package manager install step.                                                           |
-| Feature Add  | `--package-manager <pm>`   |          | Auto-detected                         | Choose `npm`, `yarn`, `pnpm`, or `bun` for the post-add install step.                                                          |
-| Deployment   | `--dry-run`                |          | `false`                               | Validate deployment without creating a final bundle.                                                                           |
-| Deployment   | `--size-threshold <bytes>` |          | `52428800` (50 MB)                    | Fail deploy if the production bundle exceeds this byte size.                                                                   |
-| Information  | `--help`                   | `-h`     | `false`                               | Show CLI help text.                                                                                                            |
-| Information  | `--version`                | `-v`     | `false`                               | Print the installed Nextellar CLI version.                                                                                     |
+## Scaffold options
+
+Use these options with `nextellar <project-name>`:
+
+| Option                        | Alias | Default                                   | Description                                                                                    |
+| ----------------------------- | ----- | ----------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `--typescript`                | `-t`  | `true`                                    | Generate TypeScript. TypeScript is the default unless `--javascript` is set.                   |
+| `--javascript`                | `-j`  | `false`                                   | Generate JavaScript instead of TypeScript.                                                     |
+| `--template <name>`           | —     | `default`                                 | Select `default`, `minimal`, or `defi`.                                                        |
+| `--horizon-url <url>`         | —     | Unset                                     | Set the Horizon endpoint; otherwise use the configured or prompted network endpoint.           |
+| `--soroban-url <url>`         | —     | Unset                                     | Set the Soroban RPC endpoint; otherwise use the configured or prompted network endpoint.       |
+| `--wallets <list>`            | `-w`  | `freighter,albedo,lobstr`                 | Comma-separated wallet adapters. See [Wallet Configuration](#wallet-configuration---wallets).  |
+| `--defaults`                  | `-d`  | `false`                                   | Skip interactive prompts and use defaults.                                                     |
+| `--yes`                       | `-y`  | `false`                                   | Alias for `--defaults`.                                                                        |
+| `--skip-install`              | —     | `false`                                   | Generate the project without installing dependencies.                                          |
+| `--package-manager <manager>` | —     | Auto-detected or prompted                 | Choose `npm`, `yarn`, `pnpm`, or `bun`.                                                        |
+| `--with-contracts`            | `-c`  | `false`; enabled automatically for `defi` | Add Soroban contract scaffolding.                                                              |
+| `--force`                     | —     | `false`                                   | Overwrite an existing project directory.                                                       |
+| `--no-git`                    | —     | Git initialization enabled                | Skip initializing a Git repository.                                                            |
+| `--git-init`                  | —     | `false`                                   | Registered explicit flag; Git initialization is already enabled unless `--no-git` is passed.   |
+| `--install-timeout <ms>`      | —     | `1200000`                                 | Set the dependency-install timeout. Accepted range: `5000`–`3600000` milliseconds.             |
+| `--no-telemetry`              | —     | `false`                                   | Disable telemetry for this invocation; stored consent and the environment override also apply. |
+
+The CLI also accepts global `-h, --help` and `-v, --version` options. The scaffold command has no `--example` option; use `--template` instead.
+
+## Subcommand options
+
+| Command         | Option                        | Default                                   | Description                                                             |
+| --------------- | ----------------------------- | ----------------------------------------- | ----------------------------------------------------------------------- |
+| `doctor`        | `--json`                      | `false`                                   | Print diagnostic results as JSON.                                       |
+| `doctor`        | `--fix`                       | `false`                                   | Offer to auto-fix safe or optional check failures.                      |
+| `doctor`        | `--horizon-url <url>`         | Project configuration or testnet fallback | Override the Horizon endpoint checked.                                  |
+| `doctor`        | `--soroban-url <url>`         | Project configuration or testnet fallback | Override the Soroban RPC endpoint checked.                              |
+| `add [feature]` | `--list`                      | `false`                                   | List available features, grouped into hooks/providers and UI components |
+| `add [feature]` | `--force`                     | `false`                                   | Overwrite existing files.                                               |
+| `add [feature]` | `--skip-install`              | `false`                                   | Skip dependency installation after adding the feature.                  |
+| `add [feature]` | `--package-manager <manager>` | Auto-detected                             | Choose `npm`, `yarn`, or `pnpm`.                                        |
+| `upgrade`       | `--dry-run`                   | `false`                                   | Show changes without applying them.                                     |
+| `upgrade`       | `--check`                     | `false`                                   | Preview changes with upgrade notes.                                     |
+| `upgrade`       | `--yes`                       | `false`                                   | Apply the upgrade without prompting.                                    |
+| `deploy`        | `--dry-run`                   | `false`                                   | Validate and preview without producing a deploy bundle.                 |
+| `deploy`        | `--size-threshold <bytes>`    | `52428800`                                | Set the maximum bundle size in bytes.                                   |
+
+`clean` defines no command-specific options. `telemetry` takes a positional action (`status`, `enable`, or `disable`), not flags. Global `-h, --help` is available for commands.
 
 ## How to use this table
 
@@ -44,28 +67,26 @@ Most options are used with the primary scaffold command:
 npx nextellar my-app --wallets freighter,xbull --package-manager pnpm --skip-install
 ```
 
-Generate a JavaScript project with `-j` / `--javascript` (default template only):
+Generate a JavaScript project with `-j` or `--javascript`:
 
 ```bash
 npx nextellar my-app --javascript
 ```
 
-Combining `--javascript` with `--template minimal` or `--template defi` fails immediately:
+Combine the language flag with any supported template:
 
 ```bash
 npx nextellar my-app --javascript --template minimal
 npx nextellar my-app --javascript --template defi
-# --javascript (or --no-typescript) currently only supports the default template.
-# Use --template default or omit --javascript/--no-typescript.
 ```
 
-See [Scaffolding Templates](/docs/cli/templates) for the restriction note.
+See [Scaffolding Templates](/docs/cli/templates) for each template's feature set.
 
 Without `--force`, scaffolding into a directory that already exists fails immediately:
 
 ```bash
 npx nextellar my-app
-# Error: Directory "my-app" already exists.
+## Error: Directory "my-app" already exists.
 ```
 
 Overwrite an existing directory with `--force`:
@@ -85,13 +106,13 @@ npx nextellar my-app --force
 Feature add options are used with `nextellar add`:
 
 ```bash
-# Force-overwrite existing files and choose a package manager
+## Force-overwrite existing files and choose a package manager
 nextellar add freighter --force --package-manager pnpm
 
-# Add feature files without running install
+## Add feature files without running install
 nextellar add freighter --skip-install
 
-# Use bun as the package manager
+## Use bun as the package manager
 nextellar add freighter --package-manager bun
 ```
 
@@ -105,16 +126,16 @@ Skip git initialization with `--no-git`:
 
 ```bash
 npx nextellar my-app --no-git
-# Scaffolds project without running `git init`
+## Scaffolds project without running `git init`
 ```
 
-Git is initialized by default (`--git-init` is `true`). Pass `--no-git` to opt out.
+Git is initialized by default. The registered `--git-init` flag does not change that behavior; pass `--no-git` to opt out.
 
 Skip all prompts with `--defaults` (also `-y` / `--yes`):
 
 ```bash
 npx nextellar my-app --defaults
-# or equivalently:
+## or equivalently:
 npx nextellar my-app --yes
 npx nextellar my-app -y
 ```
@@ -161,7 +182,7 @@ npx nextellar my-app --wallets freighter,albedo,lobstr,xbull,hana
 
 ```bash
 npx nextellar my-app
-# Includes: Freighter, Albedo, Lobstr
+## Includes: Freighter, Albedo, Lobstr
 ```
 
 **Single wallet:**
@@ -174,8 +195,8 @@ npx nextellar my-app --wallets freighter
 
 ```bash
 npx nextellar my-app --wallets freighter,xbull
-# Note: This is a custom selection, not the default.
-# Includes: Freighter, xBull (Albedo and Lobstr are excluded)
+## Note: This is a custom selection, not the default.
+## Includes: Freighter, xBull (Albedo and Lobstr are excluded)
 ```
 
 **All supported wallets:**
@@ -184,22 +205,22 @@ npx nextellar my-app --wallets freighter,xbull
 npx nextellar my-app --wallets freighter,albedo,lobstr,xbull,hana
 ```
 
-### Adapter Identifiers
+## Adapter Identifiers
 
 Use exact lowercase identifiers when specifying wallets. They are case-insensitive, but prefer lowercase for consistency:
 
 ```bash
-# Valid (preferred)
+## Valid (preferred)
 --wallets freighter,albedo,lobstr
 
-# Also valid (case-insensitive)
+## Also valid (case-insensitive)
 --wallets Freighter,Albedo,Lobstr
 
-# Invalid - will not be recognized
+## Invalid - will not be recognized
 --walletsFreighterWallet,AlbedoWallet
 ```
 
-### Unknown or Unrecognized Wallet IDs
+## Unknown or Unrecognized Wallet IDs
 
 If you pass an unrecognized wallet identifier, the CLI will:
 
@@ -211,12 +232,12 @@ For example:
 
 ```bash
 npx nextellar my-app --wallets freighter,unknown-wallet,albedo
-# Result: Only Freighter and Albedo are included; unknown-wallet is ignored
+## Result: Only Freighter and Albedo are included; unknown-wallet is ignored
 ```
 
-There is no warning or error for unrecognized adapters—they are simply omitted. If you want to verify which adapters were actually included, check the generated `src/lib/stellar-wallet-kit.ts` file in your project.
+There is no warning or error for unrecognized adapters — they are simply omitted. If you want to verify which adapters were actually included, check the generated `src/lib/stellar-wallet-kit.ts` file in your project.
 
-### Why Does Default Matter?
+## Why Does Default Matter?
 
 The default set (`freighter,albedo,lobstr`) was chosen to balance:
 

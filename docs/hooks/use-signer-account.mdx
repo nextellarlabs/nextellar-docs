@@ -1,0 +1,276 @@
+---
+title: useSignerAccount
+description: Load a Stellar account's signers, thresholds, flags and sequence number from Horizon, with unfunded accounts reported as exists false instead of an error
+date: 2026-12-17
+---
+
+# useSignerAccount
+
+`useSignerAccount` fetches the metadata that controls who can sign for a Stellar account: its signers and their weights, its low, medium and high thresholds, its authorization flags, its sequence number and its home domain. It is the data source behind the `SignerManager` component in the default template.
+
+An account that has not been funded yet is not an error. The hook resolves it to `exists: false`, `account: null` and `error: null`.
+
+<Note>
+  **Ships in:** the `default` template (TypeScript) only, at
+  `src/hooks/useSignerAccount.ts`. It is not in `minimal`, `defi`, `full` or any
+  `js-*` template, and there is no `nextellar add` feature for it. To use it
+  elsewhere, copy the file from the default template.
+</Note>
+
+## Basic Usage
+
+The hook is not re-exported from `@/hooks`, so import it from its own file.
+
+```tsx
+'use client';
+
+import { useSignerAccount } from '@/hooks/useSignerAccount';
+
+export function SignerList({ publicKey }: { publicKey: string | null }) {
+  const { signers, thresholds, exists, loading, error, refresh } =
+    useSignerAccount(publicKey);
+
+  if (!publicKey) return <p>Connect a wallet to see its signers.</p>;
+  if (loading) return <p>Loading account…</p>;
+
+  if (error) {
+    return (
+      <div role="alert">
+        <p>{error.message}</p>
+        <button onClick={() => void refresh()}>Retry</button>
+      </div>
+    );
+  }
+
+  if (!exists) return <p>This account has not been funded yet.</p>;
+
+  return (
+    <div>
+      <p>
+        Thresholds: low {thresholds?.low_threshold}, medium{' '}
+        {thresholds?.med_threshold}, high {thresholds?.high_threshold}
+      </p>
+      <ul>
+        {signers.map((signer) => (
+          <li key={signer.key}>
+            {signer.key} (weight {signer.weight}, {signer.type})
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+```
+
+## API Reference
+
+### Signature
+
+```typescript
+function useSignerAccount(
+  publicKey?: string | null,
+  options?: UseStellarAccountOptions
+): StellarAccountState;
+```
+
+### Parameters
+
+| Parameter   | Type                       | Default | Description                                                                                                                                            |
+| ----------- | -------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `publicKey` | `string \| null`           | none    | The `G...` account to load. Surrounding whitespace is trimmed. When it is empty, `null` or `undefined`, the hook clears its state and fetches nothing. |
+| `options`   | `UseStellarAccountOptions` | `{}`    | Optional endpoint overrides, below.                                                                                                                    |
+
+### Options
+
+```typescript
+interface UseStellarAccountOptions {
+  horizonUrl?: string;
+  networkPassphrase?: string;
+}
+```
+
+| Option              | Type     | Default                                                                                          | Description                                                                                       |
+| ------------------- | -------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `horizonUrl`        | `string` | The surrounding `WalletProvider`'s `horizonUrl`, otherwise `https://horizon-testnet.stellar.org` | Horizon server to query. A new `Horizon.Server` is created only when this value changes.          |
+| `networkPassphrase` | `string` | The surrounding `WalletProvider`'s network passphrase, otherwise `Networks.TESTNET`              | Returned unchanged as `networkPassphrase`. The hook does not use it to build the Horizon request. |
+
+<Note>
+  The option type is named `UseStellarAccountOptions` and the return type
+  `StellarAccountState`, the same names that `useStellarAccount` exports with
+  different fields. If you import types from both files, alias one of them.
+</Note>
+
+### Return Value
+
+```typescript
+interface StellarAccountState {
+  account: StellarAccountDetails | null;
+  signers: StellarAccountSigner[];
+  thresholds: StellarAccountThresholds | null;
+  flags: StellarAccountFlags | null;
+  sequence: string | null;
+  exists: boolean;
+  loading: boolean;
+  error: Error | null;
+  horizonUrl: string;
+  networkPassphrase: string;
+  refresh: () => Promise<void>;
+}
+```
+
+| Field               | Type                               | Description                                                                                                                 |
+| ------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `account`           | `StellarAccountDetails \| null`    | The mapped account, or `null` when there is no key, the key is invalid, the account is unfunded, or nothing has loaded yet. |
+| `signers`           | `StellarAccountSigner[]`           | `account.signers`, or `[]` when `account` is `null`.                                                                        |
+| `thresholds`        | `StellarAccountThresholds \| null` | `account.thresholds`, or `null`.                                                                                            |
+| `flags`             | `StellarAccountFlags \| null`      | `account.flags`, or `null`.                                                                                                 |
+| `sequence`          | `string \| null`                   | `account.sequence` as a string, or `null`.                                                                                  |
+| `exists`            | `boolean`                          | `true` after a successful load. `false` for unfunded accounts, invalid keys and empty keys. Starts as `false`.              |
+| `loading`           | `boolean`                          | `true` while a request is in flight. Starts as `false`.                                                                     |
+| `error`             | `Error \| null`                    | The most recent failure, or `null`. A 404 is never reported here.                                                           |
+| `horizonUrl`        | `string`                           | The Horizon URL in effect after applying the defaults above.                                                                |
+| `networkPassphrase` | `string`                           | The network passphrase in effect after applying the defaults above.                                                         |
+| `refresh`           | `() => Promise<void>`              | Fetches the account again. It never rejects, because failures are written to `error`.                                       |
+
+### Account types
+
+```typescript
+interface StellarAccountSigner {
+  key: string;
+  weight: number;
+  type: string;
+  sponsor?: string;
+}
+
+interface StellarAccountThresholds {
+  low_threshold: number;
+  med_threshold: number;
+  high_threshold: number;
+}
+
+interface StellarAccountFlags {
+  auth_required: boolean;
+  auth_revocable: boolean;
+  auth_immutable: boolean;
+  auth_clawback_enabled?: boolean;
+}
+
+interface StellarAccountDetails {
+  id: string;
+  accountId: string;
+  sequence: string;
+  subentryCount: number;
+  homeDomain?: string;
+  thresholds: StellarAccountThresholds;
+  flags: StellarAccountFlags;
+  signers: StellarAccountSigner[];
+}
+```
+
+Some fields are only present when Horizon provides them:
+
+| Field                                       | Present when                                 |
+| ------------------------------------------- | -------------------------------------------- |
+| `StellarAccountSigner.sponsor`              | The signer entry carries a string `sponsor`. |
+| `StellarAccountDetails.homeDomain`          | The account has a home domain set.           |
+| `StellarAccountFlags.auth_clawback_enabled` | Horizon includes the flag in the response.   |
+
+Numeric fields (`weight`, the three thresholds and `subentryCount`) are converted with `Number()`, and `sequence` with `String()`. Missing thresholds default to `0`, a missing `subentry_count` defaults to `0`, and each missing flag defaults to `false`.
+
+## Loading, Error and Empty States
+
+| Situation                                            | `account`      | `exists`  | `loading` | `error`                                                                                                                                      |
+| ---------------------------------------------------- | -------------- | --------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| No key (`null`, `undefined`, empty or whitespace)    | `null`         | `false`   | `false`   | `null`                                                                                                                                       |
+| Key is not a valid Ed25519 public key                | `null`         | `false`   | `false`   | `Error('Invalid Stellar public key format')`                                                                                                 |
+| Request in flight                                    | unchanged      | unchanged | `true`    | `null`                                                                                                                                       |
+| Success                                              | mapped account | `true`    | `false`   | `null`                                                                                                                                       |
+| Account does not exist (HTTP 404 or `NotFoundError`) | `null`         | `false`   | `false`   | `null`                                                                                                                                       |
+| Any other failure (network, 5xx, anything thrown)    | unchanged      | unchanged | `false`   | The thrown `Error`. A thrown non-`Error` value becomes an `Error` with its `message`, or `'Failed to load Stellar account'` when it has none |
+
+Three details are worth designing around:
+
+- **The previous account stays visible while a new one loads.** Starting a request sets `loading` and clears `error` but does not clear `account`. When `publicKey` changes from one account to another, the old account is still returned until the new response arrives, so check `loading` before rendering account data.
+- **A non-404 failure keeps the last good data.** `error` is set, and `account` and `exists` keep their previous values.
+- **The first render is not `loading`.** `loading` and `exists` both start as `false` and the request begins in an effect, so the first render after a key appears is indistinguishable from "unfunded". Branch on `!publicKey` first, as the example above does, and treat a brief first-frame "not funded" message as expected.
+
+### Request handling
+
+- The key is validated with `StrKey.isValidEd25519PublicKey`, which checks the checksum.
+- Only the latest request can update state. If `publicKey` changes or `refresh` is called again while a request is pending, the older response is ignored.
+- Responses that arrive after the component unmounts are ignored.
+- The account is fetched on mount, when `publicKey` or `horizonUrl` changes, and when you call `refresh`. There is no polling.
+
+## Examples
+
+### Check whether the signers can meet a threshold
+
+```tsx
+'use client';
+
+import { useSignerAccount } from '@/hooks/useSignerAccount';
+import type { StellarAccountSigner } from '@/hooks/useSignerAccount';
+
+function totalWeight(signers: StellarAccountSigner[]): number {
+  return signers.reduce((sum, signer) => sum + signer.weight, 0);
+}
+
+export function LockoutCheck({ publicKey }: { publicKey: string }) {
+  const { signers, thresholds, exists, loading } = useSignerAccount(publicKey);
+
+  if (loading || !exists || !thresholds) return null;
+
+  const total = totalWeight(signers);
+  const locked = total < thresholds.high_threshold;
+
+  return (
+    <p role={locked ? 'alert' : undefined}>
+      Combined signer weight is {total}.{' '}
+      {locked
+        ? `That is below the high threshold of ${thresholds.high_threshold}, so high-threshold operations cannot be signed.`
+        : 'All operation levels can be signed.'}
+    </p>
+  );
+}
+```
+
+### Query mainnet explicitly
+
+Pass both options when the app is not running on testnet and you are not inside a `WalletProvider` that already points at mainnet.
+
+```tsx
+'use client';
+
+import { Networks } from '@stellar/stellar-sdk';
+import { useSignerAccount } from '@/hooks/useSignerAccount';
+
+export function MainnetSequence({ publicKey }: { publicKey: string }) {
+  const { sequence, networkPassphrase, loading, error } = useSignerAccount(
+    publicKey,
+    {
+      horizonUrl: 'https://horizon.stellar.org',
+      networkPassphrase: Networks.PUBLIC,
+    }
+  );
+
+  if (loading) return <p>Loading…</p>;
+  if (error) return <p role="alert">{error.message}</p>;
+
+  return (
+    <p>
+      Sequence {sequence ?? 'unknown'} on {networkPassphrase}
+    </p>
+  );
+}
+```
+
+## Storybook mock
+
+Stories for `SignerManager` do not call Horizon. The default template's Storybook configuration aliases `../hooks/useSignerAccount` to `.storybook/mocks/useSignerAccount.ts`, which returns canned scenarios (`multisig`, `singleSigner`, `lockoutRisk`, `unfunded`, `loading` and `error`). The mock is only used by Storybook; your application always runs the real hook.
+
+## Related
+
+- [useStellarAccount](/docs/hooks/use-stellar-account): a smaller hook that returns Horizon's snake_case account plus sponsorship counters.
+- [WalletProvider](/docs/hooks/wallet-provider): supplies the default `horizonUrl` and network passphrase.
+- [useStellarWallet](/docs/hooks/use-stellar-wallet): provides the connected `publicKey` to pass in.
+- [Hook Reference & Edge Cases](/docs/hooks/hook-reference-edge-cases)

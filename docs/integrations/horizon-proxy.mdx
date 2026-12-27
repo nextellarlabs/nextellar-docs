@@ -1,0 +1,69 @@
+---
+title: Horizon Proxy
+description: Route Horizon reads through a same-origin proxy so a provider API key stays server-side.
+date: 2026-06-25
+---
+
+# Horizon Proxy
+
+> **Source traceability:** This guide documents the default-template helpers in `src/lib/horizonProxy.ts` and the same-origin route at `src/app/api/horizon/[...path]/route.ts` in `nextellarlabs/nextellar`.
+
+Scaffolded apps normally call Horizon directly from the browser using `NEXT_PUBLIC_HORIZON_URL`. Hosted Horizon providers often require an API key. A provider key must never be placed in a `NEXT_PUBLIC_*` variable because Next.js inlines public variables into client bundles.
+
+The default template includes an opt-in Horizon proxy for read requests. When enabled, client hooks call a same-origin `/api/horizon/...` route, and that route injects the provider key on the server.
+
+## Enable the proxy
+
+1. Set the public opt-in flag:
+
+```bash
+# .env.local
+NEXT_PUBLIC_HORIZON_PROXY=true
+```
+
+Accepted truthy values are `1`, `true`, `yes`, and `on` (case-insensitive).
+
+2. Configure server-side proxy secrets in the route environment (not as `NEXT_PUBLIC_*` variables). The route handler reads values such as `HORIZON_PROXY_API_KEY` and `HORIZON_PROXY_URL` server-side.
+
+3. Keep using your normal Horizon hooks/configuration. `resolveHorizonUrl()` selects the proxy base URL when the flag is enabled.
+
+```ts
+import { resolveHorizonUrl } from '@/lib/horizonProxy';
+
+const horizonUrl = resolveHorizonUrl(
+  process.env.NEXT_PUBLIC_HORIZON_URL ?? 'https://horizon-testnet.stellar.org'
+);
+```
+
+When the proxy is enabled in a browser, `resolveHorizonUrl()` returns an absolute same-origin URL like `https://your-app.example/api/horizon`. During server-side rendering it returns the relative `/api/horizon` path; hooks run fetches from effects, so this value is not used for SSR requests.
+
+## What it covers
+
+The proxy is intentionally narrow. It only forwards allowlisted, read-oriented Horizon paths.
+
+- **Allowed method/intent:** read requests to known Horizon endpoints (the route forwards GET-style Horizon reads).
+- **Allowed path shape:** segments must contain only `A-Z`, `a-z`, `0-9`, `_`, or `-`; empty paths, paths longer than 5 segments, and traversal-like segments are rejected.
+- **Allowlisted resources:**
+  - Accounts and sub-resources (`balances`, `claimable_balances`, `data`, `effects`, `offers`, `operations`, `payments`, `signers`, `trades`, `transactions`)
+  - Ledgers and ledger sub-resources
+  - Transactions, operations, payments, and effects lookups
+  - Reference data (`fee_stats`, `network`, `assets`, `order_book`, `trade_aggregations`)
+  - Claimable balances and liquidity pools (including pool sub-resources)
+  - Path finding (`/paths/strict-send`, `/paths/strict-receive`)
+
+Requests outside this allowlist are not forwarded.
+
+## Security considerations
+
+- **Keep provider credentials server-side.** Put provider keys in server-only environment variables (for example `HORIZON_PROXY_API_KEY`). Never expose them as `NEXT_PUBLIC_*` values.
+- **Use the explicit allowlist.** `isAllowedHorizonPath()` checks segments against a fixed set of Horizon path patterns. This prevents callers from using your app as an open proxy to arbitrary provider endpoints and from spending your provider quota on unknown routes.
+- **Path validation blocks unsafe input.** The helper rejects missing/invalid segment arrays, encoded traversal attempts, and unknown suffixes such as `/api/horizon/admin`.
+- **Same-origin only.** Clients call your app's `/api/horizon` route; the route decides the upstream Horizon URL and credentials.
+- **Reads, not secret signing.** The proxy is for Horizon reads. Transaction signing should still happen in the user's wallet; do not move wallet secrets to the server.
+- **Review route changes carefully.** If you add a new Horizon endpoint, add its pattern deliberately to `ALLOWED_PATHS` in `src/lib/horizonProxy.ts` and confirm it does not expose sensitive provider functionality.
+
+## Related
+
+- [Stellar Horizon](/docs/integrations/horizon)
+- [Horizon Rate Limiter](/docs/integrations/horizon-rate-limiter)
+- [Custom Endpoints](/docs/guides/custom-endpoints)

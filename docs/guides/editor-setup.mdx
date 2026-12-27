@@ -163,23 +163,12 @@ The project includes several configuration files that your editor should automat
 
 ### ESLint Configuration
 
-```javascript
-// eslint.config.mjs
-export default [
-  {
-    files: ['**/*.{js,jsx,ts,tsx,mdx}'],
-    rules: {
-      'no-unused-vars': 'warn',
-      'prefer-const': 'error',
-    },
-  },
-];
-```
+The repository currently has no ESLint configuration file, and `pnpm lint` fails. See [ESLint Configuration](/docs/guides/eslint-configuration) for the current state and the lint checks you can run.
 
 ### EditorConfig
 
 ```ini
-# .editorconfig
+## .editorconfig
 root = true
 
 [*]
@@ -288,19 +277,19 @@ export default [
 Before submitting contributions, run these commands to ensure quality:
 
 ```bash
-# Format all files
+## Format all files
 pnpm format
 
-# Check formatting
+## Check formatting
 pnpm format:check
 
-# Lint code
+## Lint code
 pnpm lint
 
-# Build content
+## Build content
 pnpm build:content
 
-# Validate links
+## Validate links
 pnpm check:links
 ```
 

@@ -1,0 +1,367 @@
+---
+title: useSponsoredReserves
+description: Build, sign and submit Stellar sponsored-reserves transactions, where a sponsor pays the base reserve for another account's new entries and both parties sign
+date: 2026-12-17
+---
+
+# useSponsoredReserves
+
+On Stellar, an account normally has to hold a base reserve for every entry it owns (trustlines, offers, data entries, signers). With sponsored reserves, a **sponsor** account pays those reserves on behalf of a **sponsored** account.
+
+`useSponsoredReserves` builds the transaction for you. It wraps the operations you pass in `beginSponsoringFutureReserves` and `endSponsoringFutureReserves`, then offers helpers to sign as each party and submit the result to Horizon. Because the sponsor starts the sponsorship and the sponsored account ends it, the transaction needs **two signatures** before it can be submitted.
+
+<Note>
+  **Ships in:** the `default` template (TypeScript) only, at
+  `src/hooks/useSponsoredReserves.ts`. It is not in `minimal`, `defi`, `full` or
+  any `js-*` template, and there is no `nextellar add` feature for it. To use it
+  elsewhere, copy the file from the default template.
+</Note>
+
+<Note>
+  `signAsSponsor`, `signAsSponsored` and `submitWithSecrets` take **secret
+  keys**. Use them for tests, scripts and trusted back-end code. Do not collect
+  or store secret keys in a production browser app. For wallet users, take the
+  unsigned XDR from `buildSponsoredTransaction`, have each party sign it with
+  their wallet, and pass the fully signed XDR to `submitSponsoredTransaction`.
+</Note>
+
+## Basic Usage
+
+This example creates a new account with a zero starting balance and has a sponsor pay its reserve. It uses `submitWithSecrets`, so it belongs in a test or script, not in a production UI.
+
+```tsx
+'use client';
+
+import { Operation, type xdr } from '@stellar/stellar-sdk';
+import { useSponsoredReserves } from '@/hooks/useSponsoredReserves';
+
+// See "The `operations` type" below for why this cast is needed.
+const asSponsoredOp = (op: xdr.Operation) => op as unknown as Operation;
+
+interface Props {
+  sponsor: string;
+  sponsorSecret: string;
+  newAccount: string;
+  newAccountSecret: string;
+}
+
+export function SponsorNewAccount({
+  sponsor,
+  sponsorSecret,
+  newAccount,
+  newAccountSecret,
+}: Props) {
+  const { submitWithSecrets, loading, error, clearError } =
+    useSponsoredReserves();
+
+  const handleSponsor = async () => {
+    const result = await submitWithSecrets(
+      {
+        sponsor,
+        sponsored: newAccount,
+        operations: [
+          asSponsoredOp(
+            Operation.createAccount({
+              destination: newAccount,
+              startingBalance: '0',
+            })
+          ),
+        ],
+      },
+      sponsorSecret,
+      newAccountSecret
+    );
+
+    if (result.success) {
+      console.log('Sponsored in transaction', result.hash);
+    }
+  };
+
+  return (
+    <div>
+      <button onClick={handleSponsor} disabled={loading}>
+        {loading ? 'Submitting…' : 'Sponsor account'}
+      </button>
+      {error && (
+        <p role="alert">
+          {error.message} <button onClick={clearError}>Dismiss</button>
+        </p>
+      )}
+    </div>
+  );
+}
+```
+
+## API Reference
+
+### Signature
+
+```typescript
+function useSponsoredReserves(
+  options?: UseSponsoredReservesOptions
+): SponsoredReservesState;
+```
+
+### Options
+
+```typescript
+interface UseSponsoredReservesOptions {
+  horizonUrl?: string;
+  network?: 'TESTNET' | 'PUBLIC';
+  networkPassphrase?: string;
+}
+```
+
+| Option              | Type                    | Default                                                                                          | Description                                                                               |
+| ------------------- | ----------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| `horizonUrl`        | `string`                | The surrounding `WalletProvider`'s `horizonUrl`, otherwise `https://horizon-testnet.stellar.org` | Horizon server used to load the sponsor account and to submit.                            |
+| `network`           | `'TESTNET' \| 'PUBLIC'` | `'TESTNET'`                                                                                      | Chooses the network passphrase used to build, parse and sign transactions.                |
+| `networkPassphrase` | `string`                | none                                                                                             | An explicit passphrase, for custom networks. When set it takes precedence over `network`. |
+
+`horizonUrl` falls back to `WalletProvider`, but the network does **not**. If your provider points at mainnet, also pass `network: 'PUBLIC'` (or a `networkPassphrase`). Otherwise transactions are built and signed with the testnet passphrase and Horizon rejects them.
+
+### Return Value
+
+```typescript
+interface SponsoredReservesState {
+  loading: boolean;
+  error: Error | null;
+  buildSponsoredTransaction: (
+    params: BuildSponsoredTxParams
+  ) => Promise<string>;
+  signAsSponsor: (
+    unsignedXdr: string,
+    sponsorSecretOrKeypair: string | Keypair
+  ) => string;
+  signAsSponsored: (
+    unsignedXdr: string,
+    sponsoredSecretOrKeypair: string | Keypair
+  ) => string;
+  submitSponsoredTransaction: (signedXdr: string) => Promise<SubmitResult>;
+  submitWithSecrets: (
+    params: BuildSponsoredTxParams,
+    sponsorSecret: string,
+    sponsoredSecret: string
+  ) => Promise<SubmitResult>;
+  clearError: () => void;
+}
+```
+
+| Field                        | Description                                                                                                          |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `loading`                    | `true` while `buildSponsoredTransaction` or `submitSponsoredTransaction` is running. Starts as `false`.              |
+| `error`                      | The most recent error recorded by the hook, or `null`. See [Error handling](#error-handling) for which calls set it. |
+| `buildSponsoredTransaction`  | Builds the unsigned, wrapped transaction and returns its XDR.                                                        |
+| `signAsSponsor`              | Signs an XDR with the sponsor's key and returns the new XDR.                                                         |
+| `signAsSponsored`            | Signs an XDR with the sponsored account's key and returns the new XDR.                                               |
+| `submitSponsoredTransaction` | Submits a transaction with at least two signatures to Horizon.                                                       |
+| `submitWithSecrets`          | Builds, signs as both parties and submits in one call.                                                               |
+| `clearError`                 | Sets `error` back to `null`.                                                                                         |
+
+### Parameter and result types
+
+```typescript
+interface BuildSponsoredTxParams {
+  sponsor: string;
+  sponsored: string;
+  operations: Operation[];
+  memo?: string;
+  fee?: string;
+}
+
+interface SubmitResult {
+  success: boolean;
+  hash?: string;
+  raw?: unknown;
+  error?: string;
+}
+```
+
+| `BuildSponsoredTxParams` field | Required | Default                      | Description                                                                                                                                                                                                            |
+| ------------------------------ | -------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sponsor`                      | Yes      | none                         | Public key of the sponsor. It becomes the transaction source and must exist on the network.                                                                                                                            |
+| `sponsored`                    | Yes      | none                         | Public key of the account whose reserves are sponsored. It must differ from `sponsor`.                                                                                                                                 |
+| `operations`                   | Yes      | none                         | One or more operations to sponsor. Build them with `Operation.createAccount(...)`, `Operation.changeTrust(...)` and the other builders from `@stellar/stellar-sdk`. See [The `operations` type](#the-operations-type). |
+| `memo`                         | No       | none                         | Declared on the type but **not applied**: `buildSponsoredTransaction` does not read it, so no memo is added to the transaction.                                                                                        |
+| `fee`                          | No       | `BASE_FEE` (`'100'` stroops) | Fee per operation, in stroops, as a string. The builder multiplies it by the number of operations, including the begin and end operations.                                                                             |
+
+| `SubmitResult` field | Set when                                                                                              |
+| -------------------- | ----------------------------------------------------------------------------------------------------- |
+| `success`            | Always. `true` only if Horizon accepted the transaction.                                              |
+| `hash`               | On success. The transaction hash.                                                                     |
+| `raw`                | On success, Horizon's full response. On a Horizon rejection, the response body (or the thrown value). |
+| `error`              | On failure. A human-readable message.                                                                 |
+
+### The `operations` type
+
+The hook declares `operations: Operation[]`, using the SDK's `Operation` type for _decoded_ operations. At runtime, though, each item is passed straight to the transaction builder, so it must be what the SDK builders return: an `xdr.Operation`. TypeScript treats those as different types, so passing `Operation.createAccount(...)` directly fails to compile with `Type 'Operation2<CreateAccount>' is not assignable to type 'Operation'`.
+
+Until the hook's type is corrected, convert at the call site with a small helper, as the examples on this page do:
+
+```typescript
+import { Operation, type xdr } from '@stellar/stellar-sdk';
+
+const asSponsoredOp = (op: xdr.Operation) => op as unknown as Operation;
+```
+
+This only affects types. The operation you pass in is used unchanged.
+
+### What `buildSponsoredTransaction` produces
+
+The transaction has the sponsor as its source account, a 30-second timeout, and these operations in order:
+
+1. `beginSponsoringFutureReserves` with `sponsoredId` set to `sponsored`
+2. Each operation from `params.operations`, unchanged
+3. `endSponsoringFutureReserves` with its source set to `sponsored`
+
+Set `source: sponsored` on any inner operation that acts on the sponsored account's behalf (for example `changeTrust`). Operations without a source run as the sponsor, which is the transaction source.
+
+The sponsor account is loaded from Horizon to get its sequence number, so the request must reach the network. Sign and submit within 30 seconds of building, or the transaction expires.
+
+## Error handling
+
+The hook reports problems in three different ways depending on the call. Use this table to decide where to look.
+
+| Call                                | Failure                                                                                         | `error` state | Surfaces as                      |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------- | ------------- | -------------------------------- |
+| `buildSponsoredTransaction`         | `Invalid sponsor address format` or `Invalid sponsored address format`                          | not set       | Rejected promise                 |
+| `buildSponsoredTransaction`         | `Sponsor and sponsored account cannot be the same address`                                      | not set       | Rejected promise                 |
+| `buildSponsoredTransaction`         | `At least one inner operation to sponsor must be provided`                                      | not set       | Rejected promise                 |
+| `buildSponsoredTransaction`         | `Horizon server not initialized`                                                                | set           | Rejected promise                 |
+| `buildSponsoredTransaction`         | `Sponsor account <key> does not exist on the network` (HTTP 404)                                | set           | Rejected promise                 |
+| `buildSponsoredTransaction`         | `Network error: <message>` (HTTP 5xx; the message falls back to `Failed to connect to Horizon`) | set           | Rejected promise                 |
+| `buildSponsoredTransaction`         | Any other error while loading the account or building                                           | set           | Rejected promise                 |
+| `signAsSponsor` / `signAsSponsored` | Invalid secret, invalid XDR or wrong network                                                    | set           | Thrown synchronously             |
+| `submitSponsoredTransaction`        | `Horizon server not initialized`                                                                | set           | `{ success: false, error }`      |
+| `submitSponsoredTransaction`        | `Dual signatures required: transaction currently has N signature(s), expected at least 2`       | set           | `{ success: false, error, raw }` |
+| `submitSponsoredTransaction`        | Horizon rejects it: `Transaction rejected by Horizon: {"transaction":"tx_bad_auth",...}`        | set           | `{ success: false, error, raw }` |
+| `submitSponsoredTransaction`        | Any other submission failure                                                                    | set           | `{ success: false, error, raw }` |
+| `submitWithSecrets`                 | Any failure in build, sign or submit                                                            | set           | `{ success: false, error }`      |
+
+In short:
+
+- **Validation errors thrown by `buildSponsoredTransaction` do not update `error`.** They are thrown before the hook starts loading, so wrap the call in `try/catch` if you pass user-entered keys.
+- **Submit helpers never throw.** `submitSponsoredTransaction` and `submitWithSecrets` always resolve with a `SubmitResult`, and also record the failure in `error`.
+- **Signing helpers throw.** They also record the failure in `error`.
+- **`loading` is not affected by signing.** It is `true` only during a build or a submit. With `submitWithSecrets` it turns off between the build and the submit steps.
+- `error` stays set until the next successful start of a build or submit, which clears it, or until you call `clearError`.
+- An invalid `horizonUrl` is recorded as `Invalid Horizon URL: <url>` and written to `console.error`.
+
+## Examples
+
+### Two parties sign separately
+
+In real use the sponsor and the sponsored account are often different people or services. The sponsor builds and signs, hands the XDR to the sponsored account, who signs and submits.
+
+```tsx
+import { Operation, Asset, type xdr } from '@stellar/stellar-sdk';
+import { useSponsoredReserves } from '@/hooks/useSponsoredReserves';
+
+const asSponsoredOp = (op: xdr.Operation) => op as unknown as Operation;
+
+const USDC = new Asset(
+  'USDC',
+  'GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN'
+);
+
+export function useSponsoredTrustline(sponsor: string, sponsored: string) {
+  const {
+    buildSponsoredTransaction,
+    signAsSponsor,
+    signAsSponsored,
+    submitSponsoredTransaction,
+  } = useSponsoredReserves({ network: 'TESTNET' });
+
+  // Step 1 (sponsor side): build, then sign with the sponsor key.
+  const prepare = async (sponsorSecret: string) => {
+    const unsignedXdr = await buildSponsoredTransaction({
+      sponsor,
+      sponsored,
+      operations: [
+        asSponsoredOp(
+          Operation.changeTrust({ asset: USDC, source: sponsored })
+        ),
+      ],
+    });
+    return signAsSponsor(unsignedXdr, sponsorSecret);
+  };
+
+  // Step 2 (sponsored side): add the second signature and submit.
+  const complete = async (
+    partiallySignedXdr: string,
+    sponsoredSecret: string
+  ) => {
+    const fullySignedXdr = signAsSponsored(partiallySignedXdr, sponsoredSecret);
+    return submitSponsoredTransaction(fullySignedXdr);
+  };
+
+  return { prepare, complete };
+}
+```
+
+### Handle each kind of failure
+
+```tsx
+'use client';
+
+import { Operation, type xdr } from '@stellar/stellar-sdk';
+import { useSponsoredReserves } from '@/hooks/useSponsoredReserves';
+
+const asSponsoredOp = (op: xdr.Operation) => op as unknown as Operation;
+
+export function SponsorButton({
+  sponsor,
+  sponsored,
+}: {
+  sponsor: string;
+  sponsored: string;
+}) {
+  const { buildSponsoredTransaction, loading, error, clearError } =
+    useSponsoredReserves();
+
+  const handleBuild = async () => {
+    try {
+      const xdr = await buildSponsoredTransaction({
+        sponsor,
+        sponsored,
+        operations: [
+          asSponsoredOp(
+            Operation.createAccount({
+              destination: sponsored,
+              startingBalance: '0',
+            })
+          ),
+        ],
+      });
+      console.log('Unsigned XDR', xdr);
+    } catch (err) {
+      // Validation errors are thrown here but are NOT in `error`;
+      // network errors are both thrown and stored in `error`.
+      console.warn(
+        'Could not build:',
+        err instanceof Error ? err.message : err
+      );
+    }
+  };
+
+  return (
+    <div>
+      <button onClick={handleBuild} disabled={loading}>
+        {loading ? 'Building…' : 'Build sponsored transaction'}
+      </button>
+      {error && (
+        <p role="alert">
+          {error.message} <button onClick={clearError}>Dismiss</button>
+        </p>
+      )}
+    </div>
+  );
+}
+```
+
+## Related
+
+- [useStellarAccount](/docs/hooks/use-stellar-account): shows `sponsor`, `num_sponsored` and `num_sponsoring` for an account.
+- [useStellarWallet](/docs/hooks/use-stellar-wallet): wallet signing for production flows.
+- [WalletProvider](/docs/hooks/wallet-provider): supplies the default `horizonUrl`.
+- [Hook Reference & Edge Cases](/docs/hooks/hook-reference-edge-cases)

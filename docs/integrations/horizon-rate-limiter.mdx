@@ -1,0 +1,162 @@
+---
+title: Horizon Rate Limiter
+description: How the default template's client-side Horizon rate limiter works and how to handle throttled requests.
+date: 2026-06-25
+---
+
+# Horizon Rate Limiter
+
+> **Source traceability:** This guide documents the default-template helpers in `src/lib/horizonRateLimiter.ts` and `src/lib/horizonFetch.ts` in `nextellarlabs/nextellar`.
+
+The default Nextellar template includes a small client-side rate limiter for Horizon reads. It reduces avoidable `429 Too Many Requests` responses, respects server `Retry-After` hints, and applies exponential backoff with jitter for transient Horizon failures.
+
+## What ships in the template
+
+Two helpers work together:
+
+- `HorizonRateLimiter` (`src/lib/horizonRateLimiter.ts`) tracks a local request window and a cooldown after a `429`.
+- `horizonFetch()` (`src/lib/horizonFetch.ts`) wraps `fetch()` for Horizon requests, consults the limiter, and retries safe requests.
+
+The template exports a shared `globalHorizonRateLimiter` instance so hooks can coordinate request budget across the app.
+
+## Behaviour
+
+### Rate window
+
+`HorizonRateLimiter` keeps timestamps of recent requests in memory.
+
+- Before a request is recorded, it clears timestamps older than `windowMs`.
+- If a cooldown is active (`now < rateLimitedUntil`), the limiter reports rate-limited.
+- If the number of requests in the current window is already at `maxRequests`, the limiter reports rate-limited.
+
+### Cooldown after 429
+
+When a request fails with HTTP `429`, the limiter records a cooldown:
+
+- Uses `Retry-After` seconds when present.
+- Falls back to `defaultBackoffMs` (default `5000ms`) when no header is available.
+- `getRemainingCooldownMs()` returns how long callers should wait.
+
+### Retries in `horizonFetch()`
+
+`horizonFetch()` mirrors `fetch()` but adds Horizon-specific retry behaviour:
+
+- **Methods:** retries only idempotent `GET` and `HEAD` requests.
+- **Retryable statuses:** `429`, `502`, `503`, `504`.
+- **Network errors:** retried for idempotent requests until attempts are exhausted.
+- **Backoff:** exponential backoff with full jitter (`random() * min(maxDelayMs, baseDelayMs * 2 ** attempt)`).
+- **Retry-After:** waits at least as long as the parsed `Retry-After` value and the limiter cooldown.
+- **Max retry-after guard:** if the server asks to wait longer than `maxRetryAfterMs`, `horizonFetch()` returns the retryable response instead of sleeping indefinitely.
+- **Abort support:** if `init.signal` is aborted, waits are cancelled and no further attempts are made.
+- **Limiter-aware:** every attempt goes through the limiter. If the limiter is already in cooldown/over budget, the attempt is skipped and the call waits for the remaining cooldown.
+
+After retries are exhausted, `horizonFetch()` returns the last retryable `Response` (so callers still check `res.ok`) unless the limiter blocked the request with no response or a network error was thrown.
+
+## Configuration
+
+### `HorizonRateLimiter` options
+
+```ts
+import { HorizonRateLimiter } from '@/lib/horizonRateLimiter';
+
+const limiter = new HorizonRateLimiter({
+  maxRequestsPerWindow: 30, // default: 30
+  windowMs: 10_000, // default: 10_000ms
+  defaultBackoffMs: 5_000, // default: 5_000ms
+});
+```
+
+| Option                 | Default | Meaning                                                 |
+| ---------------------- | ------- | ------------------------------------------------------- |
+| `maxRequestsPerWindow` | `30`    | Maximum requests allowed in the rolling window.         |
+| `windowMs`             | `10000` | Rolling window length in milliseconds.                  |
+| `defaultBackoffMs`     | `5000`  | Cooldown used when a `429` has no `Retry-After` header. |
+
+### `horizonFetch()` options
+
+```ts
+import { horizonFetch } from '@/lib/horizonFetch';
+import { HorizonRateLimiter } from '@/lib/horizonRateLimiter';
+
+const limiter = new HorizonRateLimiter({
+  maxRequestsPerWindow: 20,
+  windowMs: 10_000,
+});
+
+const response = await horizonFetch(
+  'https://horizon-testnet.stellar.org/accounts/G...',
+  { method: 'GET' },
+  {
+    maxRetries: 3,
+    baseDelayMs: 500,
+    maxDelayMs: 10_000,
+    maxRetryAfterMs: 60_000,
+    rateLimiter: limiter,
+  }
+);
+```
+
+| Option            | Default                    | Meaning                                                             |
+| ----------------- | -------------------------- | ------------------------------------------------------------------- |
+| `maxRetries`      | `3`                        | Retries after the first attempt (up to 4 total requests).           |
+| `baseDelayMs`     | `500`                      | Base delay for exponential backoff.                                 |
+| `maxDelayMs`      | `10000`                    | Maximum computed backoff delay.                                     |
+| `maxRetryAfterMs` | `60000`                    | If `Retry-After` is larger, return the response instead of waiting. |
+| `rateLimiter`     | `globalHorizonRateLimiter` | Limiter instance to use.                                            |
+| `random`          | `Math.random`              | Injectable randomness for tests.                                    |
+| `fetchImpl`       | `globalThis.fetch`         | Injectable fetch implementation for tests.                          |
+
+## Handling throttled requests
+
+When the client-side guard is active, `HorizonRateLimiter.execute()` throws:
+
+```text
+Client rate-limit guard active. Please wait <n>s before retrying.
+```
+
+Handle this as a temporary condition, not a fatal app error.
+
+```ts
+import { horizonFetch } from '@/lib/horizonFetch';
+
+async function loadAccount(accountId: string) {
+  try {
+    const res = await horizonFetch(
+      `https://horizon-testnet.stellar.org/accounts/${accountId}`
+    );
+
+    if (res.status === 429) {
+      // Server-side throttling was returned after retries were exhausted.
+      return { error: 'Horizon is rate limiting requests. Try again shortly.' };
+    }
+
+    if (!res.ok) {
+      return { error: `Horizon request failed: ${res.status}` };
+    }
+
+    return { data: await res.json() };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+
+    if (message.includes('Client rate-limit guard active')) {
+      return { error: message };
+    }
+
+    throw error;
+  }
+}
+```
+
+Practical guidance:
+
+- **Show a retry state.** Disable rapid-repeat actions and surface the wait time.
+- **Avoid tight polling loops.** Prefer cursor/streaming patterns or longer polling intervals.
+- **Deduplicate in-flight reads.** Multiple components should share data rather than issuing duplicate Horizon requests.
+- **Respect server hints.** Keep `Retry-After` handling enabled; do not replace it with immediate retries.
+- **Use one limiter for related reads.** The shared `globalHorizonRateLimiter` coordinates budget across hooks.
+
+## Related
+
+- [Rate Limiting Horizon Requests](/docs/guides/rate-limiting-horizon-requests)
+- [Horizon Proxy](/docs/integrations/horizon-proxy)
+- [Stellar Horizon](/docs/integrations/horizon)

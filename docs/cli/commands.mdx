@@ -8,16 +8,25 @@ date: 2026-06-02
 
 Complete reference for all Nextellar CLI commands and their usage.
 
+<Note type="tip">
+  **Copy-paste safety:** Before running any copied command, review its flags,
+  target directory, and network settings to make sure they match your
+  environment.
+</Note>
+
 ## Command Overview
 
-| Command               | Purpose                                                    |
-| --------------------- | ---------------------------------------------------------- |
-| `nextellar`           | Create a new Stellar dApp project                          |
-| `nextellar add`       | Add features to an existing Nextellar project              |
-| `nextellar doctor`    | Run environment diagnostics and system checks              |
-| `nextellar upgrade`   | Upgrade a project to the latest template files             |
-| `nextellar deploy`    | Validate and prepare project for production deployment     |
-| `nextellar telemetry` | Manage CLI telemetry preferences (status, enable, disable) |
+| Command                         | Purpose                                                                                             |
+| ------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `nextellar <project-name>`      | Scaffold a new project.                                                                             |
+| `nextellar doctor`              | Run environment diagnostics.                                                                        |
+| `nextellar add [feature]`       | Add a feature to an existing project or list available features.                                    |
+| `nextellar telemetry <action>`  | Read or change telemetry preferences (`status`, `enable`, `disable`).                               |
+| `nextellar upgrade`             | Upgrade an existing project.                                                                        |
+| `nextellar deploy`              | Validate and bundle locally (no upload yet).                                                        |
+| `nextellar clean`               | Remove `.nextellar/build` artifacts.                                                                |
+| `nextellar add-contract <name>` | Scaffold a Soroban contract, bindings and hook. See [add-contract](/docs/cli/add-contract).         |
+| `nextellar templates [name]`    | Preview template descriptions and file trees. See [Preview templates](/docs/cli/preview-templates). |
 
 ## Main Command
 
@@ -35,34 +44,36 @@ nextellar <project-name> [options]
 | -------------- | ------ | -------- | ------------------------------ |
 | `project-name` | string | Yes      | Name of your project directory |
 
+**Options:** The scaffold options are documented with aliases and defaults in [CLI Flags & Options](/docs/cli/flags#scaffold-options). Global `--help` and `--version` are also available.
+
 **Examples:**
 
 ```bash
-# Basic usage
+## Basic usage
 nextellar my-stellar-app
 
-# With custom package manager
+## With custom package manager
 nextellar my-app --package-manager pnpm
 
-# Skip installation
+## Skip installation
 nextellar my-app --skip-install
 
-# Full customization (with custom wallet selection)
+## Full customization (with custom wallet selection)
 nextellar my-app \
   --package-manager yarn \
   --horizon-url https://horizon.stellar.org \
   --wallets freighter,xbull \
   --skip-install
-# Note: freighter,xbull is a custom wallet selection. See [Wallet Configuration](/docs/cli/flags#wallet-configuration-wallets) for defaults and options.
+## Note: freighter,xbull is a custom wallet selection. See [Wallet Configuration](/docs/cli/flags#wallet-configuration---wallets) for defaults and options.
 ```
 
-### Overwriting an existing directory
+## Overwriting an existing directory
 
 By default, scaffolding into a directory that already exists fails without changing anything:
 
 ```bash
 nextellar my-app
-# Error: Directory "my-app" already exists.
+## Error: Directory "my-app" already exists.
 ```
 
 Pass `--force` to overwrite it instead:
@@ -86,49 +97,23 @@ Display help information.
 
 ```bash
 nextellar --help
-# or
+## or
 nextellar -h
 ```
 
-**Output:**
+Use `nextellar --help` to see the scaffold options and available subcommands for the installed CLI version. The [CLI Flags & Options](/docs/cli/flags) page documents scaffold flags, aliases, and defaults.
 
-```bash
-Usage: nextellar <project-name> [options]
-
-Options:
-  -t, --typescript         Generate a TypeScript project (default)
-  -j, --javascript         Generate a JavaScript project
-  --template <name>        Use a specific template (default, minimal, defi)
-  --with-contracts         Include Soroban smart contract support
-  --horizon-url <url>      Override default Horizon endpoint
-  --soroban-url <url>      Override default Soroban RPC endpoint
-  -w, --wallets <list>     Comma-separated list of wallet adapters
-  -d, --defaults           Skip prompts and use defaults
-  --skip-install           Skip dependency installation
-  --package-manager <pm>   Choose package manager (npm, yarn, pnpm)
-  --install-timeout <ms>   Installation timeout in milliseconds
-  --force                  Overwrite existing directory (use with caution)
-  --no-telemetry           Disable telemetry for this invocation
-  -v, --version            Show CLI version
-  -h, --help               Show help text
-```
-
-### --version, -v
+## --version, -v
 
 Display CLI version.
 
 ```bash
 nextellar --version
-# or
+## or
 nextellar -v
 ```
 
-**Output:**
-
-```bash
-nextellar/1.0.4 (linux-x64)
-node/20.18.0
-```
+The command prints the installed Nextellar CLI version.
 
 ## Feature Commands
 
@@ -148,27 +133,27 @@ nextellar add <feature-name> [options]
 
 **Options:**
 
-| Option                   | Alias | Description                                                     |
-| ------------------------ | ----- | --------------------------------------------------------------- |
-| `--list`                 | `-l`  | List all available features that can be added                   |
-| `--force`                | `-f`  | Force add feature, overwriting existing files without prompting |
-| `--skip-install`         |       | Skip automatic dependency installation after adding the feature |
-| `--package-manager <pm>` |       | Choose package manager (npm, yarn, pnpm) for installation       |
+| Option                   | Alias | Description                                                             |
+| ------------------------ | ----- | ----------------------------------------------------------------------- |
+| `--list`                 |       | List available features, grouped into hooks/providers and UI components |
+| `--force`                |       | Force add feature, overwriting existing files without prompting         |
+| `--skip-install`         |       | Skip automatic dependency installation after adding the feature         |
+| `--package-manager <pm>` |       | Choose package manager (npm, yarn, pnpm) for installation               |
 
 **Examples:**
 
 ```bash
-# List all available features
+## List all available features
 nextellar add --list
 
-# Add a Soroban smart contract feature to the project
+## Add a Soroban smart contract feature to the project
 nextellar add soroban
 
-# Force add Freighter wallet support, overwriting existing configuration
+## Force add Freighter wallet support, overwriting existing configuration
 nextellar add freighter --force --package-manager pnpm
 ```
 
-### nextellar doctor
+## nextellar doctor
 
 Run environment diagnostics to verify your machine is ready for Nextellar development. The doctor command checks local tooling, network connectivity to Stellar endpoints, and available system resources.
 
@@ -178,16 +163,17 @@ nextellar doctor [options]
 
 **Options:**
 
-| Option                | Description                                                       |
-| --------------------- | ----------------------------------------------------------------- |
-| `--json`              | Output results as JSON for CI integration                         |
-| `--horizon-url <url>` | Override the Horizon endpoint used for the connectivity check     |
-| `--soroban-url <url>` | Override the Soroban RPC endpoint used for the connectivity check |
+| Option                | Default                            | Description                                                        |
+| --------------------- | ---------------------------------- | ------------------------------------------------------------------ |
+| `--json`              | `false`                            | Output results as JSON for CI integration.                         |
+| `--fix`               | `false`                            | Offer to auto-fix safe or optional check failures.                 |
+| `--horizon-url <url>` | Project config or testnet fallback | Override the Horizon endpoint used for the connectivity check.     |
+| `--soroban-url <url>` | Project config or testnet fallback | Override the Soroban RPC endpoint used for the connectivity check. |
 
 By default `doctor` resolves endpoints from your project config, falling back to the testnet URLs (`https://horizon-testnet.stellar.org` and `https://soroban-testnet.stellar.org`). Pass `--horizon-url` or `--soroban-url` to check a custom or mainnet endpoint instead:
 
 ```bash
-# Check against mainnet endpoints
+## Check against mainnet endpoints
 nextellar doctor \
   --horizon-url https://horizon.stellar.org \
   --soroban-url https://soroban-rpc.stellar.org
@@ -212,10 +198,10 @@ nextellar doctor \
 **Examples:**
 
 ```bash
-# Run environment diagnostics
+## Run environment diagnostics
 nextellar doctor
 
-# Output results as JSON (useful in CI pipelines)
+## Output results as JSON (useful in CI pipelines)
 nextellar doctor --json
 ```
 
@@ -236,7 +222,7 @@ Nextellar Doctor
 ✔ Soroban RPC     https://soroban-testnet.stellar.org (200)
 ✔ Free Memory (RAM) 4096 MB RAM free
 
-10 checks passed, 1 checks failed
+7 checks passed, 4 checks failed
 ```
 
 **JSON output:**
@@ -259,20 +245,85 @@ nextellar doctor --json
       "detail": "v20.18.0 (>= 20.0.0 required)"
     },
     {
+      "id": "npm",
+      "name": "npm",
+      "required": true,
+      "ok": true,
+      "detail": "v10.8.2"
+    },
+    {
+      "id": "yarn",
+      "name": "yarn",
+      "required": false,
+      "ok": false,
+      "detail": "Not installed"
+    },
+    {
+      "id": "pnpm",
+      "name": "pnpm",
+      "required": false,
+      "ok": true,
+      "detail": "v9.15.4"
+    },
+    {
+      "id": "git",
+      "name": "Git",
+      "required": true,
+      "ok": true,
+      "detail": "v2.47.0"
+    },
+    {
+      "id": "rustc",
+      "name": "Rust",
+      "required": false,
+      "ok": false,
+      "detail": "Not installed",
+      "fix": "Install Rust from https://rustup.rs/"
+    },
+    {
+      "id": "stellar-cli",
+      "name": "Stellar CLI",
+      "required": false,
+      "ok": false,
+      "detail": "Not installed",
+      "link": "https://developers.stellar.org/docs/build/smart-contracts/getting-started/setup"
+    },
+    {
+      "id": "wasm32",
+      "name": "wasm32 target",
+      "required": false,
+      "ok": false,
+      "detail": "Not installed"
+    },
+    {
       "id": "horizon",
       "name": "Horizon API",
       "required": true,
       "ok": true,
       "detail": "https://horizon-testnet.stellar.org (200)"
+    },
+    {
+      "id": "soroban",
+      "name": "Soroban RPC",
+      "required": false,
+      "ok": true,
+      "detail": "https://soroban-testnet.stellar.org (200)"
+    },
+    {
+      "id": "disk",
+      "name": "Free Memory (RAM)",
+      "required": true,
+      "ok": true,
+      "detail": "4096 MB RAM free"
     }
   ],
-  "passed": 10,
-  "failed": 1,
+  "passed": 7,
+  "failed": 4,
   "requiredFailures": 0
 }
 ```
 
-The `checks` array is truncated above for brevity — it contains one entry per check (`node`, `npm`, `yarn`, `pnpm`, `git`, `rustc`, `stellar-cli`, `wasm32`, `horizon`, `soroban`, `disk`).
+The `checks` array above is a complete sample. It contains one object per check (`node`, `npm`, `yarn`, `pnpm`, `git`, `rustc`, `stellar-cli`, `wasm32`, `horizon`, `soroban`, `disk`).
 
 **Top-level fields:**
 
@@ -307,7 +358,7 @@ The command exits with code `0` when all required checks pass, or `1` when one o
 | `0`       | All required checks passed         |
 | `1`       | One or more required checks failed |
 
-#### Using `doctor --json` in CI/CD
+## Using `doctor --json` in CI/CD
 
 Because `nextellar doctor --json` exits non-zero when a required check fails, you can gate a pipeline on it directly, and parse the JSON for detail. Read the top-level `requiredFailures` field (there is no nested `summary` object).
 
@@ -346,17 +397,17 @@ doctor:
 **Parsing with `jq`**
 
 ```bash
-# List every failed check (required and optional)
+## List every failed check (required and optional)
 jq -r '.checks[] | select(.ok | not) | "\(.name): \(.detail)"' doctor.json
 
-# Check whether a specific check passed
+## Check whether a specific check passed
 jq -e '.checks[] | select(.id == "horizon") | .ok' doctor.json
 
-# One-line summary
+## One-line summary
 jq -r '"\(.passed) passed, \(.failed) failed, \(.requiredFailures) required failed"' doctor.json
 ```
 
-### nextellar upgrade
+## nextellar upgrade
 
 Upgrade an existing Nextellar project to the latest template files.
 
@@ -382,22 +433,24 @@ Run this command from the root of an existing Nextellar project. Use a dry run f
 **Examples:**
 
 ```bash
-# Preview upgrade changes (file diff only)
+## Preview upgrade changes (file diff only)
 nextellar upgrade --dry-run
 
-# Preview with changelog notes; exits non-zero if outdated (useful in CI)
+## Preview with changelog notes; exits non-zero if outdated (useful in CI)
 nextellar upgrade --check
 
-# Apply the upgrade interactively
+## Apply the upgrade interactively
 nextellar upgrade
 
-# Apply the upgrade without prompting
+## Apply the upgrade without prompting
 nextellar upgrade --yes
 ```
 
-### nextellar deploy
+## nextellar deploy
 
-Validate and prepare your project for production deployment. This command checks that your Horizon and Soroban RPC endpoints are properly configured, and builds a optimized production bundle of your Stellar dApp.
+Validate the current project and create a local deployment bundle. This command does **not** upload or publish the app: it checks that `package.json` exists, that `next` is a dependency, and that a production build is present at `.next/`, then writes a tarball under `.nextellar/deploy/`. It prints a "Nextellar Cloud is coming soon — deploy with Vercel" message; server upload is not implemented.
+
+Run `npm run build` first — the command errors with `Missing production build (.next). Run 'npm run build' first.` when `.next/` is absent.
 
 ```bash
 nextellar deploy [options]
@@ -405,34 +458,109 @@ nextellar deploy [options]
 
 **Options:**
 
-| Option                     | Description                                                                                       |
-| -------------------------- | ------------------------------------------------------------------------------------------------- |
-| `--dry-run`                | Validate configuration and build process without producing a deploy bundle                        |
-| `--size-threshold <bytes>` | Fail the deploy if the production bundle exceeds this size in bytes (default: `52428800` — 50 MB) |
+| Option      | Description                                                                      |
+| ----------- | -------------------------------------------------------------------------------- |
+| `--dry-run` | Validate the project and print the planned bundle path without writing a bundle. |
+
+**Bundle details:**
+
+- Location: `.nextellar/deploy/<project-name>-<timestamp>.tar.gz`
+- Excludes: `node_modules`, `.git`, `.next/cache`, and `.nextellar/deploy`
+- Metadata: `.nextellar/deploy/latest-bundle.json` records path, size, contract detection and creation time
 
 **Examples:**
 
 ```bash
-# Prepare project for deployment
+## Validate and create a local bundle after building
+npm run build
 nextellar deploy
 
-# Run a dry-run validation without actual deployment
+## Validate only; no bundle is written
 nextellar deploy --dry-run
-
-# Fail if bundle exceeds 20 MB
-nextellar deploy --size-threshold 20971520
-
-# Raise the threshold to 100 MB for large projects
-nextellar deploy --size-threshold 104857600
 ```
 
-### nextellar telemetry
+See [Deployment](/docs/guides/deployment) for the supported Vercel and self-hosting paths.
+
+## nextellar add-contract
+
+Scaffold a Soroban contract crate, TypeScript bindings and a React hook.
+
+```bash
+nextellar add-contract <name> [--kind hello|counter] [--dry-run] [--verbose]
+```
+
+`--kind` defaults to `hello`. See [nextellar add-contract](/docs/cli/add-contract) for generated files, output and failure cases.
+
+## nextellar clean
+
+Remove generated Nextellar build artifacts from the current project.
+
+```bash
+nextellar clean
+```
+
+The command deletes only `.nextellar/build`. It succeeds when the directory is already absent. See [Clean Nextellar build artifacts](/docs/cli/clean) for the preserved files and error behavior.
+
+`clean` has no command-specific options.
+
+**What it removes:**
+
+The clean command removes these directories and files:
+
+- `.nextellar/build/` and all its contents
+- Generated intermediate files from the Nextellar build process
+- Cached artifacts
+
+**What it preserves:**
+
+The clean command leaves these files and directories unchanged:
+
+- `.nextellar/config.json` — your project configuration
+- `.nextellar/deploy/` — deployment metadata
+- `.nextellar/install.log` — installation logs
+- Application source files outside `.nextellar/`
+- Framework output such as `.next/`, `dist/`, or `build/`
+
+**Examples:**
+
+```bash
+## Remove .nextellar/build (if it exists)
+nextellar clean
+
+## Safe to run even if already clean
+nextellar clean
+```
+
+**Output:**
+
+When artifacts are removed:
+
+```text
+✔️  Removed .nextellar/build
+```
+
+When nothing to clean:
+
+```text
+ℹ️  Nothing to clean — .nextellar/build does not exist.
+```
+
+**When to use:**
+
+- Reclaim disk space from cached build artifacts
+- Resolve stale cache issues before rebuilding
+- Clean up after interrupted builds
+- Prepare for fresh builds in CI/CD pipelines
+
+## nextellar telemetry
 
 Manage anonymous CLI telemetry preferences.
 
 ```bash
 nextellar telemetry <action>
 ```
+
+`telemetry` has no flags; `action` is a required positional argument.
 
 **Arguments:**
 
@@ -443,13 +571,13 @@ nextellar telemetry <action>
 **Examples:**
 
 ```bash
-# Check current telemetry status and config file location
+## Check current telemetry status and config file location
 nextellar telemetry status
 
-# Opt in to anonymous telemetry
+## Opt in to anonymous telemetry
 nextellar telemetry enable
 
-# Opt out of telemetry
+## Opt out of telemetry
 nextellar telemetry disable
 ```
 
@@ -594,20 +722,20 @@ Nextellar doesn't currently support command aliases, but you can create your own
 **Bash/Zsh:**
 
 ```bash
-# Add to ~/.bashrc or ~/.zshrc
+## Add to ~/.bashrc or ~/.zshrc
 alias nxt="npx nextellar"
 
-# Usage
+## Usage
 nxt my-app
 ```
 
 **PowerShell:**
 
-```powershell
-# Add to $PROFILE
+```bash
+## Add to $PROFILE
 function nxt { npx nextellar $args }
 
-# Usage
+## Usage
 nxt my-app
 ```
 
@@ -615,4 +743,4 @@ nxt my-app
 
 - [CLI Options](/docs/cli/options) - Detailed option reference
 - [Configuration](/docs/cli/configuration) - Project configuration
-- [Troubleshooting](/docs/troubleshooting/installation-issues) - Common issues
+- [Troubleshooting](/docs/troubleshooting/common-error-messages) - Common issues

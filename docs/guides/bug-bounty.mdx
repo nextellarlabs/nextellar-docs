@@ -48,10 +48,10 @@ Map payouts to CVSS v3 severity scores so researchers know what to expect before
 
 | Severity      | CVSS Score | Example Vulnerabilities                                                          | Payout Range                |
 | ------------- | ---------- | -------------------------------------------------------------------------------- | --------------------------- |
-| Critical      | 9.0 – 10.0 | Direct fund drain, privilege escalation, total contract compromise               | 5 000 – 50 000 XLM          |
-| High          | 7.0 – 8.9  | Partial fund drain, bypass of key access controls                                | 1 000 – 5 000 XLM           |
-| Medium        | 4.0 – 6.9  | Logic errors that cause incorrect state, denial-of-service against a single user | 100 – 1 000 XLM             |
-| Low           | 0.1 – 3.9  | Minor information disclosure, non-exploitable misconfigurations                  | 10 – 100 XLM                |
+| Critical      | 9.0–10.0   | Direct fund drain, privilege escalation, total contract compromise               | 5 000–50 000 XLM            |
+| High          | 7.0–8.9    | Partial fund drain, bypass of key access controls                                | 1 000–5 000 XLM             |
+| Medium        | 4.0–6.9    | Logic errors that cause incorrect state, denial-of-service against a single user | 100–1 000 XLM               |
+| Low           | 0.1–3.9    | Minor information disclosure, non-exploitable misconfigurations                  | 10–100 XLM                  |
 | Informational | N/A        | Best-practice recommendations, no direct security impact                         | None (acknowledgement only) |
 
 ### Payout Considerations
@@ -78,7 +78,7 @@ Set up `security@[your-domain].com` and configure GPG encryption so researchers 
 
 Add a `public/security.txt` (or `.well-known/security.txt`) to your site:
 
-```txt
+```text
 Contact: mailto:security@[your-domain].com
 Encryption: https://[your-domain]/pgp-key.txt
 Acknowledgments: https://[your-domain]/security/hall-of-fame
@@ -107,7 +107,7 @@ Set expectations for how quickly you will respond:
 ## Program Rules Template
 
 ```markdown
-# [DAPP NAME] Bug Bounty Program
+## [DAPP NAME] Bug Bounty Program
 
 **Effective date:** [DATE]
 **Contact:** security@[your-domain].com

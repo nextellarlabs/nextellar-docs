@@ -8,6 +8,12 @@ date: 2026-05-29
 
 This page is the single source of truth for environment variables used by **Nextellar-generated applications** and the **Nextellar CLI**. Variables are grouped by purpose so you can configure testnet development, production deployment, or CI scaffolding from one place.
 
+<Note type="tip">
+  **Copy-paste safety:** Before running any copied command, review its flags,
+  target directory, and network settings to make sure they match your
+  environment.
+</Note>
+
 > **Scope:** `NEXT_PUBLIC_*` variables are written into the generated `.env.example` by the scaffold command and are read at Next.js build time. `NEXTELLAR_*` variables control CLI behaviour and are never bundled into the generated app.
 
 ## Quick reference
@@ -83,6 +89,23 @@ const sorobanUrl = process.env.NEXT_PUBLIC_SOROBAN_URL;
 
 Switching networks requires updating both `NEXT_PUBLIC_HORIZON_URL` and `NEXT_PUBLIC_SOROBAN_URL` together. See [Network Switching](/docs/cli/configuration#network-switching).
 
+##### Network passphrase
+
+There is no separate passphrase variable. `NEXT_PUBLIC_NETWORK` selects the network passphrase that transactions are signed against:
+
+| `NEXT_PUBLIC_NETWORK` | Network passphrase                               | SDK constant       |
+| --------------------- | ------------------------------------------------ | ------------------ |
+| `TESTNET` (default)   | `Test SDF Network ; September 2015`              | `Networks.TESTNET` |
+| `PUBLIC`              | `Public Global Stellar Network ; September 2015` | `Networks.PUBLIC`  |
+
+Set it in `.env.local`:
+
+```bash
+NEXT_PUBLIC_NETWORK=PUBLIC
+```
+
+Scaffolded projects set it to `TESTNET` by default. Keep it in step with your Horizon and Soroban URLs; a transaction signed for one network is rejected by the other.
+
 ### App metadata
 
 #### `NEXT_PUBLIC_APP_NAME`
@@ -116,11 +139,11 @@ const appName = process.env.NEXT_PUBLIC_APP_NAME;
 This variable is commented out in `.env.example`. Uncomment it only if you need runtime wallet selection independent of the compiled list.
 
 ```bash
-# .env.local
+## .env.local
 NEXT_PUBLIC_WALLETS=freighter,albedo,lobstr
 ```
 
-### Contract IDs
+## Contract IDs
 
 #### `NEXT_PUBLIC_CONTRACT_ID`
 
@@ -145,7 +168,7 @@ NEXT_PUBLIC_WALLETS=freighter,albedo,lobstr
 | **Only with** | `npx nextellar my-app --with-contracts`                                |
 
 ```bash
-# .env.local  (only present with --with-contracts)
+## .env.local  (only present with --with-contracts)
 NEXT_PUBLIC_HELLO_WORLD_CONTRACT_ID=CABC...XYZ
 ```
 
@@ -161,22 +184,26 @@ These variables are read by the Nextellar CLI process. They are never bundled in
 
 **Effect:** Disables anonymous usage telemetry for the current CLI invocation. Takes priority over the persisted config in `~/.nextellar/config.json`. Accepts the values `1`, `true`, `yes`, or `on` (case-insensitive).
 
+**Precedence:** When set, `NEXTELLAR_TELEMETRY_DISABLED` always wins over the persisted config in `~/.nextellar/config.json` and over the `--no-telemetry` flag. Telemetry is off by default until explicitly enabled, so this variable is only needed to force telemetry off after it has been enabled in config.
+
 |                  |                                                              |
 | ---------------- | ------------------------------------------------------------ |
 | **Default**      | unset (telemetry is off by default until explicitly enabled) |
 | **Valid values** | `1`, `true`, `yes`, `on`                                     |
 
 ```bash
-# Disable telemetry for a single run
+## Disable telemetry for a single run
 NEXTELLAR_TELEMETRY_DISABLED=1 npx nextellar my-app
 
-# Or export for the session
+## Or export for the session
 export NEXTELLAR_TELEMETRY_DISABLED=true
 ```
 
+Setting this variable for a single run overrides any persisted `telemetry.enabled: true` in `~/.nextellar/config.json`; the config file is not modified.
+
 You can also pass `--no-telemetry` as a flag instead.
 
-### `NEXTELLAR_TELEMETRY_ENDPOINT`
+## `NEXTELLAR_TELEMETRY_ENDPOINT`
 
 **Source:** `src/lib/telemetry.ts` — `postTelemetryEvent()`
 
@@ -237,28 +264,30 @@ These standard variables are read by the CLI or by the underlying Node.js runtim
 The following is the verbatim `.env.example` written into every scaffolded project (all templates). Placeholders in `{{DOUBLE_BRACES}}` are replaced at scaffold time.
 
 ```bash
-# Nextellar — Environment Variables
-# Copy this file to .env.local and fill in your values
+## Nextellar — Environment Variables
+## Copy this file to .env.local and fill in your values
 
-# Stellar Network Configuration
+## Stellar Network Configuration
 NEXT_PUBLIC_HORIZON_URL={{HORIZON_URL}}
 NEXT_PUBLIC_SOROBAN_URL={{SOROBAN_URL}}
 NEXT_PUBLIC_NETWORK={{NETWORK}}
 
-# Wallet Configuration (comma-separated: freighter,albedo,lobstr,xbull,hana)
-# NEXT_PUBLIC_WALLETS=freighter,albedo,lobstr
+## Wallet Configuration (comma-separated: freighter,albedo,lobstr,xbull,hana)
+## NEXT_PUBLIC_WALLETS=freighter,albedo,lobstr
 
-# Soroban Contract IDs (add after deploying contracts)
-# NEXT_PUBLIC_CONTRACT_ID=
+## Soroban Contract IDs (add after deploying contracts)
+## NEXT_PUBLIC_CONTRACT_ID=
 
-# App Metadata
+## App Metadata
 NEXT_PUBLIC_APP_NAME={{APP_NAME}}
 ```
+
+The `{{NETWORK}}` placeholder is derived from the Horizon URL: if the URL contains "public", it becomes `PUBLIC`; otherwise, it defaults to `TESTNET`.
 
 When `--with-contracts` is used, the CLI appends:
 
 ```bash
-# Soroban Smart Contracts
+## Soroban Smart Contracts
 NEXT_PUBLIC_HELLO_WORLD_CONTRACT_ID=C_REPLACE_WITH_YOUR_CONTRACT_ID
 ```
 
@@ -269,17 +298,17 @@ NEXT_PUBLIC_HELLO_WORLD_CONTRACT_ID=C_REPLACE_WITH_YOUR_CONTRACT_ID
 ### Local development (testnet)
 
 ```bash
-# .env.local
+## .env.local
 NEXT_PUBLIC_HORIZON_URL=https://horizon-testnet.stellar.org
 NEXT_PUBLIC_SOROBAN_URL=https://soroban-testnet.stellar.org
 NEXT_PUBLIC_NETWORK=TESTNET
 NEXT_PUBLIC_APP_NAME=my-stellar-app
 ```
 
-### Production (mainnet)
+## Production (mainnet)
 
 ```bash
-# .env.production
+## .env.production
 NEXT_PUBLIC_HORIZON_URL=https://horizon.stellar.org
 NEXT_PUBLIC_SOROBAN_URL=https://soroban-rpc.stellar.org
 NEXT_PUBLIC_NETWORK=PUBLIC
