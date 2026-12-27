@@ -90,6 +90,7 @@ export const sidebarNav: SidebarSection[] = [
       { title: 'Preview Templates', href: '/docs/cli/preview-templates' },
       { title: 'Template Comparison', href: '/docs/cli/template-comparison' },
       { title: 'JavaScript Default Template', href: '/docs/cli/js-template' },
+      { title: 'JavaScript Minimal Template', href: '/docs/cli/js-minimal' },
       {
         title: 'Verified Template Matrix',
         href: '/docs/cli/verified-template-matrix',
