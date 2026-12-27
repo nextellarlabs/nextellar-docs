@@ -602,6 +602,14 @@ export const sidebarNav: SidebarSection[] = [
         href: '/docs/components/toast-provider',
       },
       {
+        title: 'ContractCallForm',
+        href: '/docs/components/contract-call-form',
+      },
+      {
+        title: 'ContractCallPreview',
+        href: '/docs/components/contract-call-preview',
+      },
+      {
         title: 'ContractEventFeed',
         href: '/docs/components/contract-event-feed',
       },
