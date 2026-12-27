@@ -1,0 +1,90 @@
+---
+title: ContractCallForm
+description: Form component for simulating and preparing Soroban contract calls
+date: 2026-12-17
+---
+
+# ContractCallForm
+
+`ContractCallForm` is the ready-to-use form shipped in the Nextellar templates for calling a Soroban contract function. The user enters a function name and its arguments, clicks **Preview** to simulate the call and see the estimated fee and return value, then clicks **Confirm & Submit** to build the unsigned transaction XDR and hand it to your wallet flow through the `onSubmit` callback.
+
+The simulation panel is rendered by [ContractCallPreview](/docs/components/contract-call-preview), so users review the cost and expected output before anything is signed.
+
+## Template Availability
+
+`ContractCallForm` ships in the **default**, **full**, and **js-template** templates:
+
+- TypeScript templates (default, full): `src/components/ContractCallForm.tsx`
+- JavaScript template (js-template): `src/components/ContractCallForm.js`
+
+The props below are the TypeScript signature from the default and full templates. The JavaScript version accepts the same props without type annotations.
+
+## Basic Usage
+
+```tsx
+'use client';
+
+import ContractCallForm from '@/components/ContractCallForm';
+
+export default function ContractPage() {
+  return (
+    <ContractCallForm
+      contractId={process.env.NEXT_PUBLIC_CONTRACT_ID!}
+      onSubmit={async (xdr) => {
+        // Hand the unsigned XDR to your wallet adapter for signing
+        // and submission.
+        console.log('Unsigned XDR:', xdr);
+      }}
+    />
+  );
+}
+```
+
+## Props
+
+| Prop              | Type                                     | Default      | Description                                                                                                                                                                                      |
+| ----------------- | ---------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `contractId`      | `string`                                 | Required     | Soroban contract ID (StrKey-encoded, starting with `C`, 56 characters). Passed directly to `useSorobanContract`.                                                                                 |
+| `sorobanRpc`      | `string`                                 | Testnet RPC  | Soroban RPC endpoint URL. When omitted, the underlying hook defaults to `https://soroban-testnet.stellar.org`.                                                                                   |
+| `network`         | `'TESTNET' \| 'PUBLIC'`                  | `'TESTNET'`  | Network to target.                                                                                                                                                                               |
+| `useContractSpec` | `boolean`                                | `false`      | When `true`, fetches the contract spec/ABI on mount and renders a function dropdown with one typed field per argument. Falls back to free-text inputs if the fetch fails or while it is loading. |
+| `onSubmit`        | `(xdr: string) => void \| Promise<void>` | Logs the XDR | Called after a successful build with the unsigned XDR string, so the parent can hand it to a wallet adapter for signing and submission. When omitted, the XDR is logged to the console.          |
+| `className`       | `string`                                 | `''`         | Extra CSS classes applied to the form root.                                                                                                                                                      |
+
+## How It Works
+
+1. The user enters a function name and comma-separated arguments, or picks a function from the spec dropdown when `useContractSpec` is enabled.
+2. **Preview** runs the simulation through `useSorobanContract` without spending fees, and [ContractCallPreview](/docs/components/contract-call-preview) shows the estimated fee and return value.
+3. **Confirm & Submit** builds the unsigned XDR and passes it to `onSubmit`. After a successful submission the form resets.
+
+### Arguments
+
+In free-text mode, arguments are comma-separated and auto-detected: `true`/`false` become booleans, integer strings become numbers, and everything else stays a string. For advanced types (u128, bytes, and similar), use the `useSorobanContract` hook directly, as the form hint notes.
+
+In spec mode (`useContractSpec`), each argument gets its own field labelled with its declared type, and values are validated and coerced against that type before simulating or building.
+
+## States
+
+| State            | Behaviour                                                                                                                               |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Empty            | The Preview button stays disabled until a function name is entered. No preview panel is shown before the first simulation.              |
+| Spec loading     | With `useContractSpec`, the function input shows a "Loading contract functions…" placeholder until the spec arrives or the fetch fails. |
+| Simulating       | The Preview button reads "Simulating…" and the preview panel shows its loading skeleton.                                                |
+| Validation       | Invalid fields show an inline error message and focus moves to the first invalid field.                                                 |
+| Simulation error | The preview panel shows the error with a "Go back" action that returns to editing.                                                      |
+| Building         | While the XDR is being built, a "Building transaction…" status message is shown.                                                        |
+| Success          | `onSubmit` receives the unsigned XDR and the form resets to its empty state.                                                            |
+
+## Accessibility
+
+- Every field has a linked `<label>`, including the per-argument fields in spec mode, which are grouped in a `<fieldset>` with an "Arguments" legend.
+- Invalid fields set `aria-invalid` and point `aria-describedby` at their error message, which is announced with `role="alert"`.
+- On a failed validation, focus moves to the first invalid field so keyboard and screen-reader users land on the problem.
+- The arguments hint and the "Building transaction…" status are wired with `aria-describedby` and `aria-live="polite"` respectively.
+- The preview panel announces its loading and error states; see [ContractCallPreview](/docs/components/contract-call-preview#accessibility).
+
+## Related
+
+- [ContractCallPreview](/docs/components/contract-call-preview) - Simulation preview panel used by this form
+- [useSorobanContract](/docs/hooks/use-soroban-contract) - Hook that powers the simulation and XDR building
+- [Components](/docs/components) - All template components

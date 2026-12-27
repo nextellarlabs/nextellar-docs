@@ -31,6 +31,8 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
+.contentlayer
+
 # env files (can opt-in for committing if needed)
 .env*
 
@@ -41,7 +43,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-.contentlayer
 .pnpm-store
 fix.md
 
@@ -55,3 +56,4 @@ fix.md
 /temp_find_bullets.py
 /temp_generated.mdx
 /test_output.txt
+/public/search-index.json

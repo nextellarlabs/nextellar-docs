@@ -1,0 +1,66 @@
+---
+title: ToastProvider
+description: Accessible transaction status toast notifications with auto-dismiss pause on hover/focus and explorer links
+date: 2026-12-17
+---
+
+# ToastProvider
+
+`ToastProvider` and `useToast` queue and render accessible transaction success/error notifications with optional Stellar Explorer links.
+
+## Template Availability
+
+- **Source path**: `src/components/ToastProvider.tsx`
+- **Available templates**: `default`
+
+## Exports
+
+- `ToastProvider({ children }: { children: ReactNode })`: Context provider and toast viewport.
+- `useToast(): (toast: TransactionToast) => void`: Hook returning the `notify` function (throws `'useToast must be used within a ToastProvider'` if called outside `ToastProvider`).
+
+## Types (`TransactionToast`)
+
+| Field         | Type                   | Required | Description                                                                                                             |
+| ------------- | ---------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `status`      | `'success' \| 'error'` | Yes      | Determines localized label (`toast.success` / `toast.error`), accent border, and ARIA live region.                      |
+| `explorerUrl` | `URL`                  | No       | Optional transaction URL; rendered as a `rel="noopener noreferrer"` link only when `explorerUrl.protocol === 'https:'`. |
+
+## Behavior & Accessibility
+
+- **Auto-dismissal**: Toasts auto-dismiss after `6000` ms (`DISMISS_AFTER_MS`), pausing the remaining timer while hovered or focused.
+- **Screen-reader live regions**: Renders `role="status"` (`aria-atomic="false"`) for success toasts and `role="alert"` (`aria-atomic="false"`) for error toasts, plus a labeled `<section>` containing the visible toast list and dismiss buttons.
+
+## Usage
+
+```tsx
+import { ToastProvider, useToast } from '@/components/ToastProvider';
+
+function SubmitButton() {
+  const notify = useToast();
+
+  return (
+    <button
+      type="button"
+      onClick={() =>
+        notify({
+          status: 'success',
+          explorerUrl: new URL(
+            'https://stellar.expert/explorer/testnet/tx/abc'
+          ),
+        })
+      }
+    >
+      Submit
+    </button>
+  );
+}
+
+export default function App({ children }: { children: React.ReactNode }) {
+  return (
+    <ToastProvider>
+      <SubmitButton />
+      {children}
+    </ToastProvider>
+  );
+}
+```

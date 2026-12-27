@@ -676,6 +676,35 @@ export default async function handler(
 
 ---
 
+## Monitoring and Logging the Docs Site
+
+The sections above cover monitoring for your own dApp. This section describes what the documentation site itself reports.
+
+| Signal                 | Source                                       | Where it appears                     |
+| ---------------------- | -------------------------------------------- | ------------------------------------ |
+| Page views             | Plausible, in `src/components/analytics.tsx` | The Plausible dashboard              |
+| Runtime errors         | Sentry, in `src/components/analytics.tsx`    | The Sentry project                   |
+| React rendering errors | `src/components/error-boundary.tsx`          | Sentry, when loaded, and the console |
+| Server-side errors     | `console.error` in `src/app/api/`            | The logs of your hosting provider    |
+
+Plausible loads only when `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` is set, and Sentry only when `NEXT_PUBLIC_SENTRY_DSN` is set. Without them, the browser console shows a warning and nothing is sent.
+
+Signals worth alerting on include a rise in new error types after a deployment, failures to load either script, and errors from `/api/versions`. That route returns an empty list with status `200` when it fails, so an HTTP status check alone does not detect the failure.
+
+### Logging Structure
+
+Start each message with the area in brackets, as the existing code does with `[Analytics]`, `[ErrorMonitoring]`, and `[ErrorBoundary]`. Choose the level by the action needed:
+
+- `console.error`: something failed and needs attention.
+- `console.warn`: a feature is off or degraded, such as a missing setting.
+- `console.log`: a normal event, used sparingly.
+
+```typescript
+console.error('[Search] Failed to load index', { status: response.status });
+```
+
+Do not log secrets, wallet keys, or personal data. See [Log Redaction Strategy](/docs/guides/log-redaction-strategy).
+
 ## Related
 
 - [Stellar dApp Analytics Pipeline Tutorial](/docs/guides/stellar-dapp-analytics-pipeline) — Deeper implementation guide
