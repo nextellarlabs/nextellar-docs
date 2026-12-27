@@ -14,6 +14,12 @@ The `useTrustlines` hook manages asset trustlines, allowing accounts to hold cus
   Not in your scaffold? Run `nextellar add trustlines`
 </Note>
 
+## Lumen reserves for trustlines
+
+An unsponsored account starts with a minimum balance of two base reserves (1 XLM). Each ordinary asset trustline adds one subentry and raises the minimum by one base reserve (0.5 XLM). Other subentries, such as offers, extra signers, and account data entries, also count toward the minimum. A liquidity pool share trustline counts as two subentries. See Stellar’s [base reserve note](https://developers.stellar.org/docs/learn/fundamentals/stellar-data-structures/accounts#base-reserves).
+
+For example, an account with two ordinary asset trustlines and no other subentries or sponsorship must keep 2 XLM (1 XLM for the account plus 0.5 XLM per trustline).
+
 ## Features
 
 - **Query Trustlines**: Fetch and list all active trustlines for an account
@@ -136,6 +142,7 @@ interface Trustline {
 }
 ```
 
+When no limit is provided, the trustline defaults to Stellar's maximum amount: `922337203685.4775807`. Set a lower limit to cap the asset balance. A limit of `0` requests trustline removal and succeeds only when the balance is zero and the trustline has no liabilities.
 Trustlines are parsed from Horizon `account.balances` entries where `asset_type !== 'native'`. `authorized` maps from Horizon `is_authorized`.
 
 ## Examples
@@ -385,6 +392,13 @@ if (error) {
 The hook uses `WalletProvider`'s `horizonUrl` as a fallback. Pass `network` yourself if you need mainnet transaction building:
 
 ```tsx
+// In your app layout
+<WalletProvider horizonUrl="https://horizon.stellar.org" network="PUBLIC">
+  <App />
+</WalletProvider>
+```
+
+```tsx
 import { WalletProvider } from '@/contexts';
 import { useStellarWallet } from '@/hooks/useStellarWallet';
 import { useTrustlines } from '@/hooks/useTrustlines';
@@ -408,7 +422,7 @@ function TrustlineList() {
 
 Or override per-component:
 
-```tsx
+```
 const { trustlines } = useTrustlines(publicKey, {
   horizonUrl: 'https://horizon-testnet.stellar.org',
   network: 'TESTNET',
@@ -420,3 +434,7 @@ const { trustlines } = useTrustlines(publicKey, {
 - [`useStellarBalances`](/docs/hooks/use-stellar-balances) - View asset balances
 - [`useStellarPayment`](/docs/hooks/use-stellar-payment) - Send custom assets
 - [`useStellarWallet`](/docs/hooks/use-stellar-wallet) - Wallet connection and management
+
+```
+
+```

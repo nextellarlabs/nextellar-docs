@@ -72,11 +72,22 @@ export const sidebarNav: SidebarSection[] = [
     defaultOpen: true,
     pages: [
       { title: 'Overview', href: '/docs/cli/overview' },
+      { title: 'Config Command', href: '/docs/cli/config' },
       { title: 'Commands', href: '/docs/cli/commands' },
       { title: 'CLI Reference', href: '/docs/cli/reference' },
       { title: 'Cheat Sheet', href: '/docs/cli/cheat-sheet' },
       { title: 'Flags & Options', href: '/docs/cli/flags' },
+      {
+        title: 'Dev Container (--with-devcontainer)',
+        href: '/docs/cli/devcontainer',
+      },
+      { title: 'PWA Overlay (--with-pwa)', href: '/docs/cli/pwa' },
+      {
+        title: 'Monorepo Workspaces (--workspace)',
+        href: '/docs/cli/workspace',
+      },
       { title: 'Scaffolding Templates', href: '/docs/cli/templates' },
+      { title: 'Preview Templates', href: '/docs/cli/preview-templates' },
       { title: 'Template Comparison', href: '/docs/cli/template-comparison' },
       { title: 'JavaScript Default Template', href: '/docs/cli/js-template' },
       {
@@ -85,6 +96,7 @@ export const sidebarNav: SidebarSection[] = [
       },
       { title: 'JavaScript DeFi Template', href: '/docs/cli/js-defi' },
       { title: 'Clean Build Artifacts', href: '/docs/cli/clean' },
+      { title: 'Add Contract', href: '/docs/cli/add-contract' },
       {
         title: 'Environment Variables Reference',
         href: '/docs/cli/env-vars-reference',
@@ -93,6 +105,7 @@ export const sidebarNav: SidebarSection[] = [
         title: 'Exit Codes & CI Integration',
         href: '/docs/cli/exit-codes-and-ci',
       },
+      { title: 'CLI Rate Limits', href: '/docs/cli/rate-limits' },
     ],
   },
 
@@ -128,6 +141,10 @@ export const sidebarNav: SidebarSection[] = [
         href: '/docs/guides/production-deployment-vercel-nextellar-cloud',
       },
       {
+        title: 'Netlify Deployment Tips',
+        href: '/docs/guides/netlify-deployment-tips',
+      },
+      {
         title: 'Observability & Analytics Pipeline',
         href: '/docs/guides/observability-analytics-guide',
       },
@@ -145,12 +162,48 @@ export const sidebarNav: SidebarSection[] = [
         title: 'Transaction Lifecycle End-to-End',
         href: '/docs/guides/transaction-lifecycle-e2e',
       },
+      {
+        title: 'Debugging Failed Transactions',
+        href: '/docs/guides/debugging-failed-transactions',
+      },
       { title: 'Extending the CLI', href: '/docs/guides/extending-the-cli' },
       { title: 'Feature Flags', href: '/docs/guides/feature-flags' },
       { title: 'Testing', href: '/docs/guides/testing' },
       {
+        title: 'Vitest Setup for Stellar dApps',
+        href: '/docs/guides/vitest-stellar-dapp-setup',
+      },
+      {
+        title: 'Unit Testing Stellar Hooks',
+        href: '/docs/guides/testing-stellar-hooks',
+      },
+      {
         title: 'Testing Horizon & Soroban',
         href: '/docs/guides/testing-horizon-soroban',
+      },
+      {
+        title: 'Local Horizon Integration Testing',
+        href: '/docs/guides/local-horizon-integration-testing',
+      },
+      {
+        title: 'Mocking Horizon in Tests',
+        href: '/docs/guides/mocking-horizon-in-tests',
+      },
+      {
+        title: 'Running a Local Horizon',
+        href: '/docs/guides/running-local-horizon',
+      },
+      {
+        title: 'Docker Compose for Local Stellar Development',
+        href: '/docs/guides/docker-compose-stellar-local',
+      },
+      {
+        title: 'Local Futurenet Setup',
+        href: '/docs/guides/local-futurenet-setup',
+      },
+      {
+        title: 'Stellar Quickstart Image Usage',
+        href: '/docs/guides/stellar-quickstart-image-usage',
       },
       {
         title: 'Testing Transactions on Testnet',
@@ -167,6 +220,10 @@ export const sidebarNav: SidebarSection[] = [
       {
         title: 'Cross-Contract Calls',
         href: '/docs/guides/cross-contract-calls',
+      },
+      {
+        title: 'Invoking a Soroban Contract from React',
+        href: '/docs/guides/invoke-soroban-contract-react',
       },
       {
         title: 'Soroban Guides Index',
@@ -191,6 +248,34 @@ export const sidebarNav: SidebarSection[] = [
       {
         title: 'Wallet UX Patterns',
         href: '/docs/guides/wallet-ux-patterns',
+      },
+      {
+        title: 'Wallet Balance Widget',
+        href: '/docs/guides/wallet-balance-widget',
+      },
+      {
+        title: 'Filter Balances by Asset Code',
+        href: '/docs/guides/filter-balances-by-asset-code',
+      },
+      {
+        title: 'Currency Localization',
+        href: '/docs/guides/currency-localization',
+      },
+      {
+        title: 'Loading State Patterns for Stellar Hooks',
+        href: '/docs/guides/loading-state-patterns-stellar-hooks',
+      },
+      {
+        title: 'Empty State UX Patterns for Wallet Flows',
+        href: '/docs/guides/empty-state-ux-wallet-flows',
+      },
+      {
+        title: 'Optimistic UI for Payment Submissions',
+        href: '/docs/guides/optimistic-ui-payment-submissions',
+      },
+      {
+        title: 'Race Conditions in Wallet Driven Flows',
+        href: '/docs/guides/race-conditions-wallet-flows',
       },
       {
         title: 'Wallet Integration Deep-Dive',
@@ -225,10 +310,22 @@ export const sidebarNav: SidebarSection[] = [
         href: '/docs/guides/rate-limiting-horizon-requests',
       },
       {
+        title: 'Fetching Account Balances with Horizon',
+        href: '/docs/guides/fetching-account-balances-horizon',
+      },
+      {
+        title: 'Property-Based Testing for XDR',
+        href: '/docs/guides/property-based-testing-xdr',
+      },
+      {
         title: 'Streaming Payments from Horizon',
         href: '/docs/guides/streaming-payments-horizon',
       },
       { title: 'Claimable Balances', href: '/docs/guides/claimable-balances' },
+      {
+        title: 'Revoking Trust for an Asset',
+        href: '/docs/guides/revoking-trust-for-asset',
+      },
       {
         title: 'Time Locked Transactions',
         href: '/docs/guides/time-locked-transactions',
@@ -240,6 +337,14 @@ export const sidebarNav: SidebarSection[] = [
       {
         title: 'Asset Authorization Flags',
         href: '/docs/guides/asset-auth-flags',
+      },
+      {
+        title: 'Formatting Asset Amounts',
+        href: '/docs/guides/formatting-asset-amounts',
+      },
+      {
+        title: 'XLM Units: Lumens and Stroops',
+        href: '/docs/guides/xlm-units',
       },
       {
         title: 'Creating and Managing DEX Offers',
@@ -287,9 +392,50 @@ export const sidebarNav: SidebarSection[] = [
         href: '/docs/hooks/use-transaction-history',
       },
       { title: 'useTrustlines', href: '/docs/hooks/use-trustlines' },
+      { title: 'useStellarAccount', href: '/docs/hooks/use-stellar-account' },
+      { title: 'useSignerAccount', href: '/docs/hooks/use-signer-account' },
+      {
+        title: 'useSponsoredReserves',
+        href: '/docs/hooks/use-sponsored-reserves',
+      },
+      {
+        title: 'useClaimableBalances',
+        href: '/docs/hooks/use-claimable-balances',
+      },
+      {
+        title: 'useClaimableBalanceList',
+        href: '/docs/hooks/use-claimable-balance-list',
+      },
+      {
+        title: 'useCreateClaimableBalance',
+        href: '/docs/hooks/use-create-claimable-balance',
+      },
       { title: 'useOfferBook', href: '/docs/hooks/use-offer-book' },
       { title: 'useSorobanContract', href: '/docs/hooks/use-soroban-contract' },
       { title: 'useSorobanEvents', href: '/docs/hooks/use-soroban-events' },
+      { title: 'useSep10Auth', href: '/docs/hooks/use-sep10-auth' },
+      { title: 'useSep12Kyc', href: '/docs/hooks/use-sep12-kyc' },
+      {
+        title: 'useSep24Interactive',
+        href: '/docs/hooks/use-sep24-interactive',
+      },
+      { title: 'useSep6', href: '/docs/hooks/use-sep6' },
+      {
+        title: 'useSep41Token',
+        href: '/docs/hooks/use-sep41-token',
+      },
+      {
+        title: 'useFederationLookup',
+        href: '/docs/hooks/use-federation-lookup',
+      },
+      {
+        title: 'useSep30Recovery',
+        href: '/docs/hooks/use-sep30-recovery',
+      },
+      {
+        title: 'useSep38Quote',
+        href: '/docs/hooks/use-sep38-quote',
+      },
     ],
   },
 
@@ -308,6 +454,11 @@ export const sidebarNav: SidebarSection[] = [
       },
       { title: 'WalletConnect', href: '/docs/integrations/walletconnect' },
       { title: 'Stellar Horizon', href: '/docs/integrations/horizon' },
+      { title: 'Horizon Proxy', href: '/docs/integrations/horizon-proxy' },
+      {
+        title: 'Horizon Rate Limiter',
+        href: '/docs/integrations/horizon-rate-limiter',
+      },
       {
         title: 'Soroban (Smart Contracts)',
         href: '/docs/integrations/soroban',
@@ -365,7 +516,12 @@ export const sidebarNav: SidebarSection[] = [
         title: 'Testing Docs Changes',
         href: '/docs/guides/testing-docs-changes',
       },
+      { title: 'Pull Request Previews', href: '/docs/guides/pr-previews' },
       { title: 'Editor Setup', href: '/docs/guides/editor-setup' },
+      {
+        title: 'ESLint Configuration',
+        href: '/docs/guides/eslint-configuration',
+      },
       {
         title: 'Diagram & Image Style',
         href: '/docs/guides/diagram-image-style',
@@ -378,6 +534,7 @@ export const sidebarNav: SidebarSection[] = [
         title: 'Docs Build Performance',
         href: '/docs/guides/docs-build-performance-tips',
       },
+      { title: 'Content Caching', href: '/docs/guides/content-caching' },
       {
         title: 'Performance Budget',
         href: '/docs/guides/performance-budget-guide',
@@ -401,6 +558,10 @@ export const sidebarNav: SidebarSection[] = [
         href: '/docs/guides/streaming-payments-horizon',
       },
       { title: 'Claimable Balances', href: '/docs/guides/claimable-balances' },
+      {
+        title: 'Revoking Trust for an Asset',
+        href: '/docs/guides/revoking-trust-for-asset',
+      },
       {
         title: 'Time Locked Transactions',
         href: '/docs/guides/time-locked-transactions',
@@ -429,10 +590,37 @@ export const sidebarNav: SidebarSection[] = [
     defaultOpen: false,
     pages: [
       {
-        title: 'ConnectWalletButton',
+        title: 'WalletConnectButton',
         href: '/docs/components/connect-wallet-button',
       },
-      { title: 'useWindowSize', href: '/docs/components/use-window-size' },
+      {
+        title: 'AccountSwitcher & DisconnectConfirmDialog',
+        href: '/docs/components/account-management',
+      },
+      {
+        title: 'AddressInput, AssetPicker & MemoInput',
+        href: '/docs/components/stellar-inputs',
+      },
+      {
+        title: 'TransactionConfirmModal & FeeSelector',
+        href: '/docs/components/transaction-confirmation',
+      },
+      {
+        title: 'ToastProvider',
+        href: '/docs/components/toast-provider',
+      },
+      {
+        title: 'ContractCallForm',
+        href: '/docs/components/contract-call-form',
+      },
+      {
+        title: 'ContractCallPreview',
+        href: '/docs/components/contract-call-preview',
+      },
+      {
+        title: 'ContractEventFeed',
+        href: '/docs/components/contract-event-feed',
+      },
     ],
   },
 ];

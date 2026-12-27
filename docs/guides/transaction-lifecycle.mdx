@@ -56,6 +56,71 @@ const tx = new TransactionBuilder(sourceAccount, {
   .build();
 ```
 
+### Transaction fee basics
+
+Stellar charges an inclusion fee for each operation. Multiply the fee per operation by the number of operations to get the total inclusion fee. The network minimum is 100 stroops per operation, and congestion can raise the price of getting into a ledger. For example, a transaction with three payment operations costs 300 stroops (0.00003 XLM) at the minimum. Soroban transactions also pay a resource fee.
+
+Check recent fees on your network with [Horizon `GET /fee_stats`](https://developers.stellar.org/docs/data/apis/horizon/api-reference/retrieve-fee-stats) or the [Stellar RPC `getFeeStats` method](https://developers.stellar.org/docs/data/apis/rpc/api-reference/methods/getFeeStats).
+
+### Common operation types
+
+A transaction holds one or more operations. These are the ones you will use most:
+
+| Operation                   | SDK builder                          | What it does                                                                        |
+| --------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------- |
+| Create Account              | `Operation.createAccount`            | Creates and funds a new account with a starting balance                             |
+| Payment                     | `Operation.payment`                  | Sends an amount of an asset to a destination account                                |
+| Path Payment Strict Send    | `Operation.pathPaymentStrictSend`    | Sends a fixed amount; the recipient may receive a different asset                   |
+| Path Payment Strict Receive | `Operation.pathPaymentStrictReceive` | Delivers a fixed amount to the recipient; the sent asset may differ                 |
+| Manage Sell Offer           | `Operation.manageSellOffer`          | Creates, updates, or deletes an offer to sell an asset                              |
+| Manage Buy Offer            | `Operation.manageBuyOffer`           | Creates, updates, or deletes an offer to buy an asset                               |
+| Create Passive Sell Offer   | `Operation.createPassiveSellOffer`   | Offers to sell without taking a reverse offer of equal price                        |
+| Change Trust                | `Operation.changeTrust`              | Creates, updates, or deletes a trustline to an asset                                |
+| Set Options                 | `Operation.setOptions`               | Sets account flags, signers, home domain, and thresholds                            |
+| Manage Data                 | `Operation.manageData`               | Sets, changes, or deletes a name/value data entry on an account                     |
+| Create Claimable Balance    | `Operation.createClaimableBalance`   | Locks an amount of an asset for one or more claimants                               |
+| Claim Claimable Balance     | `Operation.claimClaimableBalance`    | Claims a claimable balance by its ID                                                |
+| Bump Sequence               | `Operation.bumpSequence`             | Moves the account sequence number forward, invalidating lower-numbered transactions |
+| Account Merge               | `Operation.accountMerge`             | Moves an account's XLM to another account and removes the account                   |
+| Invoke Host Function        | `Operation.invokeHostFunction`       | Invokes or deploys a Soroban smart contract                                         |
+
+`Allow Trust` is deprecated; use `Operation.setTrustLineFlags` to authorize trustlines. See the [full list of operations](https://developers.stellar.org/docs/learn/fundamentals/transactions/list-of-operations) in the Stellar docs.
+
+### Create Account operation basics
+
+The `create_account` operation (`Operation.createAccount`) creates a brand-new Stellar account on the ledger and funds it with an initial XLM balance from an existing source account.
+
+**Required parameters:**
+
+- `destination` (`string`) — Public key (`G...`) of the new account to create.
+- `startingBalance` (`string`) — Initial XLM amount to transfer as a decimal string (for example, `'2'`).
+- `source` (`string`, optional) — Funding account public key if different from the transaction's source account.
+
+**Funding implications:**
+
+- **Minimum reserve:** `startingBalance` must be at least **2× the network base reserve** (currently `1 XLM` total when the base reserve is `0.5 XLM`). Funding with `2 XLM` or more leaves room for initial trustlines and fees.
+- **Source deduction:** Both `startingBalance` and the transaction fee are deducted from the funding account, which must stay above its own minimum balance.
+- **New accounts only:** The destination must not already exist on the ledger (`op_already_exist`), and a regular `payment` operation cannot create an unfunded account (`op_no_destination`). On Testnet, you can also fund new accounts with Friendbot.
+
+```typescript
+const createTx = new TransactionBuilder(sourceAccount, {
+  fee: '200',
+  networkPassphrase: Networks.TESTNET,
+})
+  .addOperation(
+    Operation.createAccount({
+      destination: newAccountPublicKey,
+      startingBalance: '2',
+    })
+  )
+  .setTimeout(30)
+  .build();
+```
+
+### Operation count limits
+
+A classic Stellar transaction can contain up to 100 operations. A batch of exactly 100 operations is valid if it meets the other transaction requirements. A 101st operation cannot fit in the same envelope. Split larger batches into separate transactions, each with its own sequence number. A Soroban transaction can contain only one operation.
+
 ### Sequence number rules
 
 The sequence number on the source account increments by one for each submitted transaction, regardless of whether it succeeded. If you build two transactions from the same loaded account object and submit them both, the second will fail with `tx_bad_seq` because the first already consumed the sequence slot.
@@ -71,6 +136,16 @@ The sequence number on the source account increments by one for each submitted t
 ## Phase 2 — Sign
 
 A transaction is not valid until it carries the required signatures. Each operation's source account must sign, plus the envelope source account.
+
+### Signer thresholds
+
+Each account sets low, medium, and high thresholds. For each operation, the combined weight of the signers authorizing it must meet or exceed the operation source account's threshold.
+
+- **Low** applies to `Bump Sequence`. The transaction source also needs to meet its low threshold to authorize the envelope.
+- **Medium** applies to most operations, including `Payment` and `Change Trust`.
+- **High** applies to `Account Merge` and to `Set Options` when changing signer settings or thresholds.
+
+See the [Stellar operation reference](https://developers.stellar.org/docs/learn/fundamentals/transactions/list-of-operations) for the threshold of each operation.
 
 ### Single signer
 

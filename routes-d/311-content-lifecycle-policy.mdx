@@ -1,0 +1,144 @@
+---
+title: Content Lifecycle Policy
+description: Policy for creating, reviewing, updating, and retiring Nextellar documentation, including owners and example stage transitions.
+date: 2026-12-19
+---
+
+# Content Lifecycle Policy
+
+Every documentation page has a lifecycle. This policy defines the stages, who is responsible at each stage, and how a page moves forward or backward. It applies to published pages under `docs/` and to working drafts under `routes-d/`.
+
+Related: [Contributing](/docs/guides/contributing), [Style Guide](/docs/guides/style-guide), [Testing Docs Changes](/docs/guides/testing-docs-changes), [Release Notes Workflow](/docs/guides/release-notes-workflow).
+
+---
+
+## Stages
+
+### 1. Proposed
+
+A need is identified: a missing guide, a stale flag, or a user report.
+
+**Entry:** issue opened with audience, scope, and success criteria.  
+**Exit:** a maintainer accepts the issue or closes it as out of scope.
+
+### 2. Draft
+
+The author writes MDX that matches existing frontmatter (`title`, `description`, `date`) and the house style.
+
+**Entry:** accepted issue.  
+**Exit:** draft is complete enough for review, content build is green, and internal links resolve.
+
+Working drafts for assigned issues may live in `routes-d/` until a maintainer approves promotion into `docs/`.
+
+### 3. In review
+
+Reviewers check accuracy, links, headings, and safety of any wallet, key, or deploy instructions.
+
+**Entry:** author requests review.  
+**Exit:** required reviewers approve, or they request changes and the page returns to Draft.
+
+### 4. Published
+
+The page is on `main` under `docs/` and included in navigation if it is part of the public IA.
+
+**Entry:** approved PR merged and docs deploy succeeded.  
+**Exit:** a later update, deprecation, or retirement.
+
+### 5. Updating
+
+A published page is being revised because the CLI, SDK, or product behavior changed.
+
+**Entry:** issue or PR that cites the published URL.  
+**Exit:** updated page republished, or the change is rejected and the published page stays as-is.
+
+### 6. Deprecated
+
+The page is still reachable but marked as superseded, with a link to the replacement.
+
+**Entry:** maintainer agrees the old path still receives traffic or inbound links.  
+**Exit:** traffic is gone or the replacement has been live long enough to retire the old page.
+
+### 7. Retired
+
+The page is removed from navigation. The URL either redirects or returns a clear gone/not-found response.
+
+**Entry:** deprecation window ended, or the page was never public (abandoned draft).  
+**Exit:** none. Retirement is terminal unless a new issue re-proposes the topic.
+
+---
+
+## Responsibilities
+
+| Stage      | Author                                        | Reviewer                             | Maintainer                  |
+| ---------- | --------------------------------------------- | ------------------------------------ | --------------------------- |
+| Proposed   | Writes the issue                              | Optional                             | Accepts or closes           |
+| Draft      | Writes MDX, runs content build and link check | —                                    | Unblocks scope questions    |
+| In review  | Responds to comments                          | Checks accuracy and style            | Final approval              |
+| Published  | Confirms the live page                        | —                                    | Owns IA / sidebar           |
+| Updating   | Revises the page                              | Re-reviews changed sections          | Approves publish            |
+| Deprecated | Adds the notice and replacement link          | Checks the replacement is correct    | Sets the deprecation window |
+| Retired    | Removes or redirects                          | Confirms no remaining required links | Approves removal            |
+
+Security-sensitive pages (wallets, signing, secrets, deploy keys) need a reviewer who understands those flows. The author cannot self-approve those pages.
+
+---
+
+## Allowed transitions
+
+```
+Proposed → Draft → In review → Published → Updating → Published
+Published → Deprecated → Retired
+Draft → Retired          (abandoned draft)
+In review → Draft        (changes requested)
+Updating → Deprecated    (feature removed)
+```
+
+Disallowed:
+
+- Proposed → Published (skips draft and review)
+- Draft → Published (skips review)
+- Retired → Published (must start a new Proposed cycle)
+- Deprecated → Draft without a new update issue
+
+A page may move backward one stage when review fails. It may not skip forward.
+
+---
+
+## Examples of transitions
+
+**New guide.** Issue accepted (Proposed → Draft). Author adds `routes-d/123-example.mdx`. Reviewer requests a missing prerequisite link (In review → Draft). Author fixes it, reviewer approves, maintainer promotes the page to `docs/guides/` (Published).
+
+**CLI flag rename.** Published install page is wrong after a release (Published → Updating). Author updates the flag name and examples. After review, the page is Published again. Release notes link to the updated page.
+
+**Superseded tutorial.** A new quick-start replaces an old walkthrough. Maintainer marks the old page Deprecated and links to the new one. After the redirect is in place and inbound links are updated, the old page is Retired.
+
+**Abandoned draft.** An issue is closed as duplicate. The unused `routes-d/` file is Retired (deleted or archived) so it is not mistaken for published docs.
+
+**Unsafe snippet found.** A published signing example skips network checks. Severity is high: the page goes to Updating immediately, a warning is added if the fix will take time, and the corrected page is republished after security review.
+
+---
+
+## Consistency rules
+
+- Stage names in issues and PRs must match this policy.
+- A page cannot be Published if `pnpm build:content` fails or `pnpm check:links` reports broken internal links.
+- Frontmatter `date` changes when the page is Published or meaningfully Updated, not on typo-only edits unless the project style guide says otherwise.
+- Deprecation notices must name the replacement page.
+- Retired URLs that were public need a redirect or an explicit removal note in the PR.
+- `routes-d/` drafts are not Published until a maintainer moves or copies them into `docs/`.
+
+If two rules conflict, prefer user safety, then accuracy, then navigation consistency.
+
+---
+
+## Verification
+
+Before a stage change is accepted:
+
+1. The current stage and requested next stage are named in the PR.
+2. The owner for that transition has approved.
+3. Content build and link checks pass for publish and update transitions.
+4. Deprecated pages link to a live replacement.
+5. Retired public URLs do not remain in the sidebar.
+
+This policy is internally consistent when every published page can name its stage, every transition has an owner, and no transition skips review.

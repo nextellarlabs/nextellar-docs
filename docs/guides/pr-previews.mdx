@@ -1,0 +1,84 @@
+---
+title: Previewing Docs in Pull Requests
+description: How the preview workflow runs on pull requests, its current limitations, and how reviewers can preview documentation changes.
+date: 2026-12-18
+---
+
+# Previewing Docs in Pull Requests
+
+The **Preview Deployment** workflow runs on pull requests, but it does not publish a hosted preview. To see a change rendered, run the site locally.
+
+## Preview Workflow
+
+`.github/workflows/preview-deploy.yml` runs when a pull request that targets `main` is opened, updated, or reopened. It is written to:
+
+1. Install dependencies with `pnpm install --frozen-lockfile`.
+2. Build the site with `pnpm run build`.
+3. Create a GitHub deployment record named `preview-<PR number>`.
+4. Start the site on the runner at `http://localhost:3000`.
+5. Check that the home page, the introduction page, and the hooks overview respond.
+6. Stop the server and post a comment with instructions for local testing.
+
+## Limitations
+
+<Note type="warning">
+  The workflow currently fails before it runs any step. It references
+  `actions/deployments@v4`, which GitHub cannot resolve. A failed **Deploy
+  Preview** check therefore says nothing about your change.
+</Note>
+
+Fixing that reference is not enough on its own:
+
+- **No hosted URL.** The server runs only on the CI runner and stops when the job ends. The deployment record points to `localhost`.
+- **Node.js version.** The workflow uses Node.js 18, but Next.js 16 needs Node.js 20.9 or later.
+- **Comment script.** The script reads `context.event`, which does not exist in `actions/github-script`. The pull request data is in `context.payload`.
+- **Pull requests from forks.** The workflow token is read-only, so creating the deployment and the comment fails.
+- **Small coverage.** Only three pages are requested, so a broken page elsewhere is not detected.
+
+Workflows from first-time contributors can also wait for a maintainer to approve them.
+
+The repository contains no Vercel or Netlify configuration. To add hosted previews, see [Production Deployment with Vercel](/docs/guides/production-deployment-vercel-nextellar-cloud).
+
+## How Reviewers Should Preview
+
+### Read the Diff First
+
+Building a branch runs its code on your computer. Before you install or build a pull request from someone you do not know, check changes to `package.json`, `pnpm-lock.yaml`, `scripts/`, `src/`, and `config/`.
+
+### Run the Branch Locally
+
+With the [GitHub CLI](https://cli.github.com), replace `123` with the pull request number:
+
+```bash
+gh pr checkout 123
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open `http://localhost:3000` and visit each changed page. A file at `docs/guides/example.mdx` is served at `/docs/guides/example`.
+
+### Check the Rendered Page
+
+- The page loads, and its headings, tables, code blocks, and notes render correctly.
+- The page appears in the sidebar, and its table of contents links work.
+- Internal links open the expected pages.
+- The page is readable in light and dark themes, and on a narrow screen.
+
+### Confirm the Production Build
+
+The development server can accept content that fails in production:
+
+```bash
+pnpm build
+pnpm start
+```
+
+### Quick Review Without Running Code
+
+For small text changes, open the **Files changed** tab and select the rich diff button on a file. GitHub renders the Markdown, but not MDX components such as `<Note>`, and it shows nothing about navigation.
+
+## Related
+
+- [Testing Docs Changes](/docs/guides/testing-docs-changes)
+- [Contributing to Documentation](/docs/guides/contributing)
+- [Link Validation](/docs/guides/link-validation)

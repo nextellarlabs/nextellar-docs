@@ -92,6 +92,8 @@ Nextellar automatically detects your package manager by checking for lockfiles i
 
 If no lockfile is found, it defaults to `npm`.
 
+> **Case sensitivity:** On Linux and other case-sensitive filesystems, file and directory names must match their exact capitalization. Keep lockfile names exactly as listed above (for example, `package-lock.json`, not `Package-Lock.json`) and preserve the casing of import paths; mismatches can work on a case-insensitive machine but fail in CI.
+
 ### Verified Commands
 
 All commands in the matrix above have been verified with:
@@ -157,7 +159,7 @@ npx nextellar my-app --horizon-url https://horizon.stellar.org
 
 ```bash
 npx nextellar my-app --wallets freighter,xbull
-## See [Wallet Configuration](/docs/cli/flags#wallet-configuration-wallets) for defaults and all supported adapters
+## See [Wallet Configuration](/docs/cli/flags#wallet-configuration---wallets) for defaults and all supported adapters
 ```
 
 ## What Gets Installed?
@@ -241,7 +243,7 @@ Need help? Jump to [Troubleshooting](#troubleshooting).
 
 ### Installation fails during scaffolding
 
-If `npx nextellar my-stellar-app` stops while installing dependencies, retry manually from the generated folder:
+If `npx nextellar my-stellar-app` stops while installing dependencies, retry manually from the generated directory:
 
 ```bash
 cd my-stellar-app

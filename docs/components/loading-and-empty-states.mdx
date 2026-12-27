@@ -1,0 +1,96 @@
+---
+title: LoadingBoundary & EmptyState
+description: Suspense skeleton boundary and accessible empty-state UI components shipped in Nextellar templates
+date: 2026-12-17
+---
+
+# LoadingBoundary & EmptyState
+
+Nextellar templates ship `LoadingBoundary` for layout-stable `<Suspense>` loading skeletons and `EmptyState` (alongside `NoWalletIcon`) for consistent empty list and disconnected-wallet views.
+
+## Template Availability
+
+| Symbol                       | Source Path                          | Available Templates                                                                     |
+| ---------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------- |
+| `LoadingBoundary`            | `src/components/LoadingBoundary.tsx` | `default`, `full`, `js-full`, `js-template`, `minimal`                                  |
+| `EmptyState`, `NoWalletIcon` | `src/components/EmptyState.tsx`      | `default`, `defi`, `full`, `js-defi`, `js-full`, `js-minimal`, `js-template`, `minimal` |
+
+---
+
+## LoadingBoundary
+
+Wraps an async Server Component or Suspense-enabled client component in React `<Suspense>` with a `SkeletonList` fallback so page layout does not jump while data loads.
+
+### Props (`LoadingBoundaryProps`)
+
+| Prop       | Type                        | Default     | Description                                                                           |
+| ---------- | --------------------------- | ----------- | ------------------------------------------------------------------------------------- |
+| `children` | `ReactNode`                 | —           | Required async or suspending child content.                                           |
+| `label`    | `string`                    | `'Loading'` | Screen-reader label forwarded to `SkeletonList`.                                      |
+| `rows`     | `SkeletonListProps['rows']` | `4`         | Number of skeleton rows in the default fallback. Ignored when `fallback` is provided. |
+| `fallback` | `ReactNode`                 | `undefined` | Custom Suspense fallback element replacing the default `SkeletonList`.                |
+
+### Accessibility & Loading Behavior
+
+- Renders `<Suspense fallback={fallback ?? <SkeletonList rows={rows} label={label} />}>`.
+- `label` provides an accessible description for the loading region inside `SkeletonList`.
+
+### Usage
+
+```tsx
+import LoadingBoundary from '@/components/LoadingBoundary';
+
+export default function BalancesSection() {
+  return (
+    <LoadingBoundary label="Loading balances" rows={3}>
+      <BalanceList />
+    </LoadingBoundary>
+  );
+}
+```
+
+---
+
+## EmptyState
+
+Displays a centered empty-state message when a list has no items or when no wallet is connected. Also exports `NoWalletIcon`, a pre-styled `Wallet` icon matching the built-in design.
+
+### Props (`EmptyStateProps`)
+
+| Prop          | Type        | Default         | Description                                                                     |
+| ------------- | ----------- | --------------- | ------------------------------------------------------------------------------- |
+| `title`       | `string`    | —               | Required primary heading/message (e.g. `"No transactions yet"`).                |
+| `icon`        | `ReactNode` | `<Inbox ... />` | Custom icon displayed above the title.                                          |
+| `description` | `string`    | `undefined`     | Optional supporting text rendered beneath `title`.                              |
+| `action`      | `ReactNode` | `undefined`     | Optional action slot (such as a connect button) rendered below the description. |
+
+### Accessibility
+
+- Uses `role="status"` on the outer container so screen readers are informed of empty-state updates.
+- Both the default `Inbox` icon and `NoWalletIcon` set `aria-hidden="true"`.
+
+### Usage
+
+```tsx
+import EmptyState, { NoWalletIcon } from '@/components/EmptyState';
+import WalletConnectButton from '@/components/WalletConnectButton';
+
+export function TransactionsEmpty({ connected }: { connected: boolean }) {
+  if (!connected) {
+    return (
+      <EmptyState
+        icon={<NoWalletIcon />}
+        title="Connect wallet to view transactions"
+        action={<WalletConnectButton />}
+      />
+    );
+  }
+
+  return (
+    <EmptyState
+      title="No transactions yet"
+      description="Your transaction history will appear here."
+    />
+  );
+}
+```

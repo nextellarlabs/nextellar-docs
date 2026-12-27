@@ -1,0 +1,11 @@
+---
+title: Case Sensitivity Notes (Issue #323)
+description: Working draft for the case-sensitivity documentation update.
+date: 2026-12-23
+---
+
+# Case Sensitivity Notes
+
+On Linux and other case-sensitive filesystems, file and directory names must match their exact capitalization. Lockfiles such as `package-lock.json`, `yarn.lock`, and `pnpm-lock.yaml` should retain the exact spelling shown in the installation guide. Import paths must also match the case of the actual files.
+
+POSIX shell environment-variable names are case-sensitive. Use the exact uppercase `NEXTELLAR_*` names documented in the environment-variable reference.

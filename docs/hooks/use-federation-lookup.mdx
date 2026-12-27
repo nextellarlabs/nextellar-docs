@@ -1,0 +1,215 @@
+---
+title: useFederationLookup
+description: Resolve SEP-2 federation addresses like name*domain.com to a Stellar account ID and required memo as the user types
+date: 2026-12-18
+---
+
+# useFederationLookup
+
+The `useFederationLookup` hook resolves a [SEP-2](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0002.md) federation address such as `alice*example.com` to a Stellar account ID, plus any memo the recipient requires. It is built for address inputs: it waits until the user stops typing, cancels requests for text that has since changed, and ignores input that is not a federation address.
+
+<Note>
+  **Ships in:** default
+  <br />
+  Source: `src/hooks/useFederationLookup.ts`, built on `src/lib/sep2.ts`. The
+  template's `SendForm` component uses it for the recipient field.
+</Note>
+
+## Features
+
+- **Debounced**: resolves 400 ms after the last change to `input` (configurable).
+- **Stale requests cancelled**: each new input aborts the previous request, so an older answer never overwrites a newer one.
+- **Passes through plain keys**: input without a `*` (a `G…` key, an `M…` muxed address, or an empty string) leaves the hook `idle`.
+- **Strict response checks**: the account ID must be a valid `G…` key, the server must answer for the address that was asked for, and the returned memo must match its declared type.
+- **Memo normalization**: SEP-2 hash memos arrive base64-encoded and are converted to hex. A 64-character hex hash is accepted as-is.
+- **Readable errors**: failures are mapped to short messages you can show under the input.
+
+## How resolution works
+
+1. Read `domain` from `name*domain`.
+2. Load `https://domain/.well-known/stellar.toml` (cached in memory) and read `FEDERATION_SERVER`.
+3. Request `GET {FEDERATION_SERVER}?q=name*domain&type=name`.
+4. Validate the response and return a `FederationRecord`.
+
+## Basic Usage
+
+```tsx
+'use client';
+
+import { useState } from 'react';
+import { useFederationLookup } from '@/hooks/useFederationLookup';
+
+export default function RecipientInput() {
+  const [to, setTo] = useState('');
+  const { status, record, error } = useFederationLookup(to);
+
+  return (
+    <div>
+      <label htmlFor="to">Recipient</label>
+      <input
+        id="to"
+        value={to}
+        onChange={(e) => setTo(e.target.value)}
+        placeholder="G... or name*domain.com"
+      />
+      <p aria-live="polite">
+        {status === 'resolving' && 'Resolving federation address...'}
+        {status === 'resolved' && record && `Resolves to ${record.accountId}`}
+        {status === 'error' && <span role="alert">{error}</span>}
+      </p>
+      {record?.memo && (
+        <p>
+          This recipient requires a {record.memo.type} memo: {record.memo.value}
+        </p>
+      )}
+    </div>
+  );
+}
+```
+
+The hook does not need `WalletProvider`. It works in any client component.
+
+## API Reference
+
+### Signature
+
+```typescript
+useFederationLookup(
+  input: string,
+  options?: UseFederationLookupOptions,
+): UseFederationLookupReturn
+```
+
+| Parameter | Type                         | Description                                                                                      |
+| --------- | ---------------------------- | ------------------------------------------------------------------------------------------------ |
+| `input`   | `string`                     | The raw text from an address field. It is trimmed before use. Pass the value on every keystroke. |
+| `options` | `UseFederationLookupOptions` | Optional settings, described below.                                                              |
+
+### Options
+
+```typescript
+interface UseFederationLookupOptions {
+  debounceMs?: number;
+  fetchImpl?: typeof fetch;
+  timeoutMs?: number;
+  allowHttp?: boolean;
+}
+```
+
+| Option       | Type           | Default | Description                                                                                                    |
+| ------------ | -------------- | ------- | -------------------------------------------------------------------------------------------------------------- |
+| `debounceMs` | `number`       | `400`   | Time to wait after the last change to `input` before resolving                                                 |
+| `fetchImpl`  | `typeof fetch` | `fetch` | Custom `fetch` for the federation server request (useful in tests). The `stellar.toml` lookup does not use it. |
+| `timeoutMs`  | `number`       | `10000` | Timeout for the `stellar.toml` lookup and for the federation server request                                    |
+| `allowHttp`  | `boolean`      | `false` | Allow `http://` for `stellar.toml` and `FEDERATION_SERVER`. Use for local testing only.                        |
+
+Changing any option starts a new lookup. Pass a stable `fetchImpl` (defined outside the component or wrapped in `useCallback`) so the hook does not re-resolve on every render.
+
+### Return Value
+
+```typescript
+type FederationLookupStatus = 'idle' | 'resolving' | 'resolved' | 'error';
+
+interface UseFederationLookupReturn {
+  status: FederationLookupStatus;
+  record: FederationRecord | null;
+  error: string | null;
+}
+```
+
+| Field    | Description                                                                                                                          |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `status` | `idle` when `input` has no `*`; `resolving` while waiting for the debounce or the server; `resolved` on success; `error` on failure. |
+| `record` | The resolved record when `status` is `resolved`, otherwise `null`.                                                                   |
+| `error`  | A user-facing message when `status` is `error`, otherwise `null`.                                                                    |
+
+`status` becomes `resolving` as soon as `input` holds a well-formed federation address, before the debounce delay ends.
+
+### Types
+
+```typescript
+interface FederationRecord {
+  /** The address that was resolved, as returned by the server. */
+  stellarAddress: string;
+  /** The G... account ID to pay. */
+  accountId: string;
+  /** Memo the recipient requires. When present, payments MUST carry it. */
+  memo?: PaymentMemo;
+}
+
+interface PaymentMemo {
+  type: 'none' | 'text' | 'id' | 'hash' | 'return';
+  value: string; // hash memos are lowercase hex
+}
+```
+
+A federation server can only return `text`, `id` or `hash` memos. Any other `memo_type` is rejected as an invalid response.
+
+<Note type="warning">
+  When `record.memo` is set, the payment **must** include that memo. Exchanges
+  and custodial wallets often use one account for many users and rely on the
+  memo to credit the right one. A payment without it can be lost.
+</Note>
+
+## Errors
+
+The hook never throws. Failures set `status` to `error` and put one of these messages in `error`:
+
+| Message                                                                       | Cause                                                                                                |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `"<address>" is not a valid federation address.`                              | The input contains `*` but is not `name*domain.tld` (checked immediately, without a network call)    |
+| `<domain> does not support federation addresses.`                             | `stellar.toml` could not be loaded, has no `FEDERATION_SERVER`, or the URL is invalid or not `https` |
+| `No Stellar account found for <address>.`                                     | The federation server returned 404                                                                   |
+| `The federation server took too long to respond. Try again.`                  | The federation request exceeded `timeoutMs`                                                          |
+| `The federation server returned an error. Try again later.`                   | A non-404 error status, or the server could not be reached                                           |
+| `The federation server returned an invalid answer. Use a G… address instead.` | Invalid JSON, an invalid account ID, an answer for a different address, or a bad memo                |
+| `Could not resolve the federation address.`                                   | Any other unexpected error                                                                           |
+
+## Examples
+
+### Use the resolved account and memo in a payment
+
+```tsx
+const { status, record } = useFederationLookup(to);
+const isFederation = to.includes('*');
+
+// Only send to a federation address once it has resolved.
+const destination = isFederation
+  ? status === 'resolved'
+    ? (record?.accountId ?? null)
+    : null
+  : to;
+
+// A memo required by the federation server overrides the user's memo.
+const memo = isFederation && status === 'resolved' ? record?.memo : undefined;
+
+<button disabled={!destination}>Send</button>;
+```
+
+This is the pattern the template's `SendForm` uses: it locks the memo field when the federation server requires a memo.
+
+### Test with a mocked federation server
+
+```tsx
+const fetchImpl: typeof fetch = async () =>
+  new Response(
+    JSON.stringify({
+      stellar_address: 'alice*example.com',
+      account_id: 'GD6WU64OEP5C4LRBH6NK3MHYIA2ADN6K6II6EXPNVUR3ERBXT4AN4ACD',
+      memo_type: 'id',
+      memo: '42',
+    }),
+    { status: 200 }
+  );
+
+const lookup = useFederationLookup(input, { fetchImpl, debounceMs: 0 });
+```
+
+`fetchImpl` replaces only the federation request. The `stellar.toml` lookup still goes to the network, so mock it separately (for example with MSW) in unit tests.
+
+## Related
+
+- [SEP-2: Federation protocol](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0002.md)
+- [Stellar inputs](/docs/components/stellar-inputs): address and memo input components
+- [`useStellarPayment`](/docs/hooks/use-stellar-payment): build and submit payments
+- [Hook error handling](/docs/guides/hook-error-handling)

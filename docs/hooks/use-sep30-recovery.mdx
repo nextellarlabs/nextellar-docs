@@ -1,0 +1,228 @@
+---
+title: useSep30Recovery
+description: Discover a SEP-30 recovery server, register recovery signers for an account and request a signed recovery transaction
+date: 2026-12-18
+---
+
+# useSep30Recovery
+
+The `useSep30Recovery` hook wraps the client side of [SEP-30 account recovery](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0030.md). It finds a recovery server from a domain's `stellar.toml`, registers recovery signers for an account, and asks the server for a signed recovery transaction. It tracks one shared `loading` flag and the last `error`.
+
+<Note>
+  **Ships in:** default, defi, js-template
+  <br />
+  Source: `src/hooks/useSep30Recovery.ts` (`.js` in js-template), built on
+  `src/lib/sep30.ts`
+</Note>
+
+## Features
+
+- **Discovery**: reads `RECOVERY_SIGNER` (and `SIGNING_KEY`, if present) from a domain's `stellar.toml`.
+- **Register**: `POST {server}/accounts/{accountId}/signers` with a bearer token.
+- **Recover**: `POST {server}/accounts/{accountId}/recover` and returns the transaction XDR from the server.
+- **Server resolution**: each call can pass a `serverUrl`. Otherwise the hook uses its own `serverUrl` option, then discovers the server from its `homeDomain` option.
+- **Nothing on mount**: the hook makes no requests until you call one of its functions.
+
+## Basic Usage
+
+```tsx
+'use client';
+
+import { useState } from 'react';
+import { useSep30Recovery } from '@/hooks/useSep30Recovery';
+
+export default function RecoverySetup({
+  accountId,
+  authToken,
+  recoverySigner,
+}: {
+  accountId: string;
+  authToken: string; // SEP-10 JWT for accountId
+  recoverySigner: string; // G... key to add as a recovery signer
+}) {
+  const { register, loading, error } = useSep30Recovery({
+    homeDomain: 'recovery.example.com',
+  });
+  const [done, setDone] = useState(false);
+
+  async function handleRegister() {
+    try {
+      await register({ accountId, authToken, signers: [recoverySigner] });
+      setDone(true);
+    } catch {
+      // The error is also available as `error`.
+    }
+  }
+
+  return (
+    <div>
+      <button onClick={handleRegister} disabled={loading}>
+        {loading ? 'Registering...' : 'Enable account recovery'}
+      </button>
+      {done && <p>Recovery signer registered.</p>}
+      {error && <p role="alert">{error.message}</p>}
+    </div>
+  );
+}
+```
+
+## API Reference
+
+### Signature
+
+```typescript
+useSep30Recovery(opts?: UseSep30RecoveryOptions): UseSep30RecoveryReturn
+```
+
+### Options
+
+```typescript
+interface UseSep30RecoveryOptions {
+  homeDomain?: string;
+  serverUrl?: string;
+}
+```
+
+| Option       | Type     | Default     | Description                                                                               |
+| ------------ | -------- | ----------- | ----------------------------------------------------------------------------------------- |
+| `serverUrl`  | `string` | `undefined` | Recovery server base URL used by `register` and `recover` when the call does not pass one |
+| `homeDomain` | `string` | `undefined` | Domain whose `stellar.toml` is read to find the server when no `serverUrl` is available   |
+
+Set at least one of them, or pass `serverUrl` to every `register` and `recover` call. `discover` ignores both options and uses the domain you pass it.
+
+### Return Value
+
+```typescript
+interface UseSep30RecoveryReturn {
+  discover: (homeDomain: string) => Promise<Sep30RecoveryServer>;
+  register: (params: {
+    accountId: string;
+    authToken: string;
+    signers: string[];
+    serverUrl?: string;
+  }) => Promise<void>;
+  recover: (params: {
+    accountId: string;
+    recoveryToken: string;
+    serverUrl?: string;
+  }) => Promise<Sep30RecoverResponse>;
+  loading: boolean;
+  error: Error | null;
+}
+```
+
+| Field      | Description                                                                                                           |
+| ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| `discover` | Reads `stellar.toml` for `homeDomain` and resolves with the recovery server URL and optional signing key.             |
+| `register` | Registers `signers` for `accountId`. Sends `authToken` as `Authorization: Bearer <authToken>`. Resolves with nothing. |
+| `recover`  | Sends `recoveryToken` for `accountId` and resolves with the server's response.                                        |
+| `loading`  | `true` while any call is in progress. All three functions share this flag.                                            |
+| `error`    | The error from the last failed call, or `null`. Cleared when a new call starts.                                       |
+
+### Request parameters
+
+| Parameter       | Used by               | Description                                                              |
+| --------------- | --------------------- | ------------------------------------------------------------------------ |
+| `accountId`     | `register`, `recover` | The `G...` account being protected or recovered                          |
+| `authToken`     | `register`            | Bearer token (for example a SEP-10 JWT) that authorizes the registration |
+| `signers`       | `register`            | Recovery signer public keys to register, sent as `{ "signers": [...] }`  |
+| `recoveryToken` | `recover`             | Recovery material from the server, sent as `{ "recovery_token": "..." }` |
+| `serverUrl`     | `register`, `recover` | Overrides the hook's server for this call. A trailing `/` is removed.    |
+
+### Server resolution order
+
+For `register` and `recover`, the server URL is chosen in this order:
+
+1. `params.serverUrl`
+2. the hook's `serverUrl` option
+3. `RECOVERY_SIGNER` from the `stellar.toml` of the hook's `homeDomain` (looked up on every call, not cached by the hook)
+
+### Types
+
+```typescript
+interface Sep30RecoveryServer {
+  /** Base URL of the SEP-30 recovery server (from RECOVERY_SIGNER in stellar.toml). */
+  serverUrl: string;
+  /** Optional SIGNING_KEY advertised by the recovery domain. */
+  signingKey?: string;
+}
+
+interface Sep30RecoverResponse {
+  /** Transaction XDR returned by the recovery server. */
+  transaction: string;
+}
+```
+
+<Note type="info">
+  `recover` returns whatever transaction the server sends. The hook does not
+  sign or submit it. Inspect it, add any other signatures it needs, and submit
+  it with your own flow (for example
+  [`useStellarPayment`](/docs/hooks/use-stellar-payment)'s `submitSignedXDR`, or
+  a wallet).
+</Note>
+
+## Errors
+
+All three functions **throw** on failure, so wrap them in `try`/`catch`. Except where noted, the error is also stored in `error`.
+
+| Message                                                                            | Cause                                                                                                                                              |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `register: serverUrl or hook homeDomain is required`                               | No server URL from the call or the hook, and no `homeDomain`. Thrown before any request; **not** stored in `error`, and `loading` does not change. |
+| `recover: serverUrl or hook homeDomain is required`                                | Same check for `recover`                                                                                                                           |
+| `discoverSep30RecoveryServer: "<domain>" stellar.toml is missing RECOVERY_SIGNER.` | The domain's `stellar.toml` has no `RECOVERY_SIGNER`                                                                                               |
+| `SEP-30 request failed (<status>): <body>`                                         | The recovery server returned a non-2xx status. `<body>` is the response text.                                                                      |
+| SDK or network error                                                               | `stellar.toml` could not be fetched or parsed, or the request to the server failed                                                                 |
+
+Values that are not `Error` instances are wrapped in `new Error(String(value))` before being stored and thrown.
+
+## Examples
+
+### Discover the server first
+
+```tsx
+const { discover } = useSep30Recovery();
+
+const { serverUrl, signingKey } = await discover('recovery.example.com');
+console.log('Recovery server:', serverUrl, 'signing key:', signingKey);
+```
+
+### Recover an account with an explicit server
+
+```tsx
+const { recover, loading, error } = useSep30Recovery();
+
+async function handleRecover(accountId: string, recoveryToken: string) {
+  try {
+    const { transaction } = await recover({
+      accountId,
+      recoveryToken,
+      serverUrl: 'https://recovery.example.com/sep30',
+    });
+    // `transaction` is XDR. Review it, collect any other signatures and submit it.
+    return transaction;
+  } catch (err) {
+    console.error('Recovery failed', err);
+  }
+}
+```
+
+### JavaScript template
+
+The `js-template` version has the same API without types:
+
+```jsx
+const recovery = useSep30Recovery({ homeDomain: 'example.com' });
+await recovery.register({
+  accountId,
+  authToken: jwt,
+  signers: [recoverySignerKey],
+});
+const { transaction } = await recovery.recover({ accountId, recoveryToken });
+```
+
+## Related
+
+- [SEP-30: Account recovery](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0030.md)
+- [`useStellarWallet`](/docs/hooks/use-stellar-wallet): sign transactions with the connected wallet
+- [Anchor onboarding and KYC](/docs/guides/anchor-onboarding-kyc): getting a SEP-10 token
+- [Hook error handling](/docs/guides/hook-error-handling)

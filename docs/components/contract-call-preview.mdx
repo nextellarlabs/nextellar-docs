@@ -1,0 +1,112 @@
+---
+title: ContractCallPreview
+description: Simulation preview panel for Soroban contract calls
+date: 2026-12-17
+---
+
+# ContractCallPreview
+
+`ContractCallPreview` displays the result of a Soroban contract call simulation before the user confirms and submits the transaction. It shows the estimated fee in stroops and XLM, the decoded return value, and the ledger at which the simulation ran, with loading and error states while the simulation RPC call is in flight or has failed.
+
+It is rendered by [ContractCallForm](/docs/components/contract-call-form) between the Preview and Confirm steps, and it can also be used on its own next to a custom submit button.
+
+## Template Availability
+
+`ContractCallPreview` ships in the **default**, **full**, and **js-template** templates:
+
+- TypeScript templates (default, full): `src/components/ContractCallPreview.tsx`
+- JavaScript template (js-template): `src/components/ContractCallPreview.js`
+
+The props below are the TypeScript signature from the default and full templates. The JavaScript version accepts the same props without type annotations.
+
+## Basic Usage
+
+```tsx
+'use client';
+
+import { useState } from 'react';
+import ContractCallPreview, {
+  type SimulationPreview,
+} from '@/components/ContractCallPreview';
+import { useSorobanContract } from '@/hooks/useSorobanContract';
+
+export default function TransferPreview({
+  contractId,
+}: {
+  contractId: string;
+}) {
+  const { simulateContractCall, loading, error } = useSorobanContract({
+    contractId,
+  });
+  const [preview, setPreview] = useState<SimulationPreview>();
+
+  const handlePreview = async () => {
+    const result = await simulateContractCall('transfer', ['GABC...', 100]);
+    setPreview(result);
+  };
+
+  return (
+    <>
+      <button type="button" onClick={handlePreview}>
+        Preview
+      </button>
+      <ContractCallPreview
+        preview={preview}
+        loading={loading}
+        error={error}
+        onConfirm={() => {
+          // Build, sign, and submit the transaction here.
+        }}
+        onCancel={() => setPreview(undefined)}
+      />
+    </>
+  );
+}
+```
+
+## Props
+
+| Prop        | Type                | Default     | Description                                                                                                                              |
+| ----------- | ------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `preview`   | `SimulationPreview` | `undefined` | Simulation data to display. When `undefined` and `loading` is `false`, the component renders nothing, so the caller controls visibility. |
+| `loading`   | `boolean`           | `false`     | True while the simulation RPC call is in flight. Shows the loading skeleton.                                                             |
+| `error`     | `Error \| null`     | `null`      | Error thrown by the simulation, if any. Shows the error panel instead of the preview.                                                    |
+| `onConfirm` | `() => void`        | `undefined` | Called when the user confirms they want to submit. The Confirm & Submit button only renders when this is provided.                       |
+| `onCancel`  | `() => void`        | `undefined` | Called when the user cancels and goes back to editing. The Cancel / Go back button only renders when this is provided.                   |
+| `className` | `string`            | `''`        | Extra CSS classes applied to the root element for layout composition.                                                                    |
+
+### SimulationPreview
+
+The `preview` object has the following fields:
+
+| Field            | Type      | Default     | Description                                                                                                                                                  |
+| ---------------- | --------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `result`         | `unknown` | Required    | Decoded return value from the contract simulation. `null`/`undefined` render as `(void)`.                                                                    |
+| `minResourceFee` | `string`  | Required    | Minimum resource fee in stroops, as reported by the Soroban RPC. Displayed in stroops and XLM.                                                               |
+| `baseFee`        | `string`  | `undefined` | Classic per-operation base fee in stroops, separate from and additive with `minResourceFee`. When omitted, the base-fee and total-fee rows are not rendered. |
+| `latestLedger`   | `number`  | Required    | Ledger sequence number at which the simulation was performed.                                                                                                |
+
+When `baseFee` is present, the panel shows three fee rows: base fee, resource fee, and their total. Without it, a single "Estimated fee" row shows `minResourceFee`.
+
+## States
+
+| State   | Behaviour                                                                                                                                                                                    |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Empty   | With no `preview`, `loading` false, and no `error`, the component renders nothing.                                                                                                           |
+| Loading | A spinner with "Simulating transaction…" and skeleton rows. This state takes priority over the error and preview states.                                                                     |
+| Error   | A "Simulation failed" panel with the error message, plus a "Go back" button when `onCancel` is provided.                                                                                     |
+| Preview | Fee rows, the return value (truncated, with the full value in the `title` attribute), the simulation ledger, and the Cancel / Confirm & Submit buttons for whichever callbacks are provided. |
+
+## Accessibility
+
+- The loading panel uses `role="status"` with `aria-live="polite"` and an `aria-label` of "Simulating contract call…", so the wait is announced without moving focus.
+- The error panel uses `role="alert"`, so simulation failures are announced as soon as they appear.
+- The preview itself is a `<section>` labelled "Simulation preview", with the fee and result rows marked up as a definition list (`<dl>`, `<dt>`, `<dd>`).
+- Decorative spinner and alert icons are hidden from assistive technology with `aria-hidden="true"`.
+- Long return values are visually truncated but remain available in full through the `title` attribute.
+
+## Related
+
+- [ContractCallForm](/docs/components/contract-call-form) - Form that renders this preview panel
+- [useSorobanContract](/docs/hooks/use-soroban-contract) - Hook that produces the simulation result
+- [Components](/docs/components) - All template components
