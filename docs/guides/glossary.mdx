@@ -16,6 +16,13 @@ This glossary is a lightweight starting point for common terms you will see acro
 
 A Stellar identity that can hold assets, sign transactions, and interact with the network.
 
+### Account Key Prefixes
+
+Stellar account keys are 56-character strings. The first character shows what the key is for:
+
+- `G` is a **public key** (account address). It is safe to share and tells others where to send funds.
+- `S` is a **secret key** (private signing key). Never share a secret key, paste it into chat, commit it to a repository, or send it to a server. Anyone who has the secret key can sign transactions and control the account.
+
 ### Asset
 
 A token on Stellar, such as native XLM or a custom asset issued by an account.
