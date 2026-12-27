@@ -302,6 +302,14 @@ export const sidebarNav: SidebarSection[] = [
         href: '/docs/guides/rate-limiting-horizon-requests',
       },
       {
+        title: 'Fetching Account Balances with Horizon',
+        href: '/docs/guides/fetching-account-balances-horizon',
+      },
+      {
+        title: 'Property-Based Testing for XDR',
+        href: '/docs/guides/property-based-testing-xdr',
+      },
+      {
         title: 'Streaming Payments from Horizon',
         href: '/docs/guides/streaming-payments-horizon',
       },
@@ -325,6 +333,10 @@ export const sidebarNav: SidebarSection[] = [
       {
         title: 'Formatting Asset Amounts',
         href: '/docs/guides/formatting-asset-amounts',
+      },
+      {
+        title: 'XLM Units: Lumens and Stroops',
+        href: '/docs/guides/xlm-units',
       },
       {
         title: 'Creating and Managing DEX Offers',
@@ -400,6 +412,22 @@ export const sidebarNav: SidebarSection[] = [
         href: '/docs/hooks/use-sep24-interactive',
       },
       { title: 'useSep6', href: '/docs/hooks/use-sep6' },
+      {
+        title: 'useSep41Token',
+        href: '/docs/hooks/use-sep41-token',
+      },
+      {
+        title: 'useFederationLookup',
+        href: '/docs/hooks/use-federation-lookup',
+      },
+      {
+        title: 'useSep30Recovery',
+        href: '/docs/hooks/use-sep30-recovery',
+      },
+      {
+        title: 'useSep38Quote',
+        href: '/docs/hooks/use-sep38-quote',
+      },
     ],
   },
 
@@ -580,6 +608,10 @@ export const sidebarNav: SidebarSection[] = [
       {
         title: 'ContractCallPreview',
         href: '/docs/components/contract-call-preview',
+      },
+      {
+        title: 'ContractEventFeed',
+        href: '/docs/components/contract-event-feed',
       },
     ],
   },

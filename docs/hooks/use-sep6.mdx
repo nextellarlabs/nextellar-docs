@@ -92,66 +92,66 @@ useSep6(options: UseSep6Options): UseSep6Return
 
 ### Options
 
-| Option           | Type           | Default        | Description                                                                          |
-| ---------------- | -------------- | -------------- | ------------------------------------------------------------------------------------ |
-| `transferServer` | `string`       | Required       | The anchor's SEP-6 `TRANSFER_SERVER` URL.                                            |
-| `authToken`      | `string`       | `undefined`    | SEP-10 JWT, sent as a Bearer token on every request.                                 |
-| `lang`           | `string`       | `undefined`    | Language for the anchor's descriptions. `deposit` and `withdraw` can override it.    |
-| `fetchImpl`      | `typeof fetch` | Global `fetch` | Custom `fetch` implementation.                                                       |
+| Option           | Type           | Default        | Description                                                                       |
+| ---------------- | -------------- | -------------- | --------------------------------------------------------------------------------- |
+| `transferServer` | `string`       | Required       | The anchor's SEP-6 `TRANSFER_SERVER` URL.                                         |
+| `authToken`      | `string`       | `undefined`    | SEP-10 JWT, sent as a Bearer token on every request.                              |
+| `lang`           | `string`       | `undefined`    | Language for the anchor's descriptions. `deposit` and `withdraw` can override it. |
+| `fetchImpl`      | `typeof fetch` | Global `fetch` | Custom `fetch` implementation.                                                    |
 
 ### Return Value
 
-| Field               | Type                                                             | Description                                                                                    |
-| ------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `getInfo`           | `() => Promise<Sep6Info>`                                        | Loads supported assets, limits, fees and required fields into `info`.                          |
-| `deposit`           | `(params: UseSep6DepositParams) => Promise<Sep6DepositResult>`   | Starts a deposit and stores the response in `result`.                                          |
-| `withdraw`          | `(params: UseSep6WithdrawParams) => Promise<Sep6WithdrawResult>` | Starts a withdrawal and stores the response in `result`.                                       |
-| `getTransaction`    | `(id: string) => Promise<Sep6Transaction>`                       | Loads a transaction by its anchor ID into `transaction`.                                       |
-| `info`              | `Sep6Info \| undefined`                                          | The last `getInfo` response.                                                                   |
-| `result`            | `Sep6DepositResult \| Sep6WithdrawResult \| undefined`           | The last deposit or withdrawal response.                                                       |
-| `transaction`       | `Sep6Transaction \| undefined`                                   | The last transaction loaded.                                                                   |
-| `needsCustomerInfo` | `boolean`                                                        | `true` when `result` is one of the two KYC kinds, including a pending or denied review.        |
-| `loading`           | `boolean`                                                        | `true` while a request is in flight.                                                           |
-| `error`             | `Error \| null`                                                  | The last request error. Cleared when a new request starts.                                     |
-| `reset`             | `() => void`                                                     | Clears all state and ignores the result of a request in flight.                                |
+| Field               | Type                                                             | Description                                                                             |
+| ------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `getInfo`           | `() => Promise<Sep6Info>`                                        | Loads supported assets, limits, fees and required fields into `info`.                   |
+| `deposit`           | `(params: UseSep6DepositParams) => Promise<Sep6DepositResult>`   | Starts a deposit and stores the response in `result`.                                   |
+| `withdraw`          | `(params: UseSep6WithdrawParams) => Promise<Sep6WithdrawResult>` | Starts a withdrawal and stores the response in `result`.                                |
+| `getTransaction`    | `(id: string) => Promise<Sep6Transaction>`                       | Loads a transaction by its anchor ID into `transaction`.                                |
+| `info`              | `Sep6Info \| undefined`                                          | The last `getInfo` response.                                                            |
+| `result`            | `Sep6DepositResult \| Sep6WithdrawResult \| undefined`           | The last deposit or withdrawal response.                                                |
+| `transaction`       | `Sep6Transaction \| undefined`                                   | The last transaction loaded.                                                            |
+| `needsCustomerInfo` | `boolean`                                                        | `true` when `result` is one of the two KYC kinds, including a pending or denied review. |
+| `loading`           | `boolean`                                                        | `true` while a request is in flight.                                                    |
+| `error`             | `Error \| null`                                                  | The last request error. Cleared when a new request starts.                              |
+| `reset`             | `() => void`                                                     | Clears all state and ignores the result of a request in flight.                         |
 
 All four methods share one `loading` and `error` state. If calls overlap, only the most recent one updates the hook's state, so await one call before starting the next. Each call still resolves or rejects with its own result.
 
 ### `deposit` Parameters
 
-| Parameter                   | Type                       | Required | Description                                                         |
-| --------------------------- | -------------------------- | -------- | ------------------------------------------------------------------- |
-| `assetCode`                 | `string`                   | Yes      | Code of the asset the user wants to receive.                        |
-| `account`                   | `string`                   | Yes      | Stellar account (`G...` or `M...`) that receives the deposit.       |
-| `type`                      | `string`                   | No       | Deposit method, from the choices in `info`.                         |
-| `amount`                    | `string`                   | No       | Amount to deposit.                                                  |
-| `memo`                      | `string`                   | No       | Memo to attach to the Stellar payment.                              |
-| `memoType`                  | `'text' \| 'id' \| 'hash'` | No       | Type of `memo`.                                                     |
-| `emailAddress`              | `string`                   | No       | The user's email address.                                           |
-| `claimableBalanceSupported` | `boolean`                  | No       | Whether your app can receive the deposit as a claimable balance.    |
-| `customerId`                | `string`                   | No       | SEP-12 customer ID.                                                 |
-| `walletName`                | `string`                   | No       | Name of your app, for the anchor to display.                        |
-| `walletUrl`                 | `string`                   | No       | URL of your app.                                                    |
-| `lang`                      | `string`                   | No       | Overrides the hook's `lang`.                                        |
+| Parameter                   | Type                       | Required | Description                                                      |
+| --------------------------- | -------------------------- | -------- | ---------------------------------------------------------------- |
+| `assetCode`                 | `string`                   | Yes      | Code of the asset the user wants to receive.                     |
+| `account`                   | `string`                   | Yes      | Stellar account (`G...` or `M...`) that receives the deposit.    |
+| `type`                      | `string`                   | No       | Deposit method, from the choices in `info`.                      |
+| `amount`                    | `string`                   | No       | Amount to deposit.                                               |
+| `memo`                      | `string`                   | No       | Memo to attach to the Stellar payment.                           |
+| `memoType`                  | `'text' \| 'id' \| 'hash'` | No       | Type of `memo`.                                                  |
+| `emailAddress`              | `string`                   | No       | The user's email address.                                        |
+| `claimableBalanceSupported` | `boolean`                  | No       | Whether your app can receive the deposit as a claimable balance. |
+| `customerId`                | `string`                   | No       | SEP-12 customer ID.                                              |
+| `walletName`                | `string`                   | No       | Name of your app, for the anchor to display.                     |
+| `walletUrl`                 | `string`                   | No       | URL of your app.                                                 |
+| `lang`                      | `string`                   | No       | Overrides the hook's `lang`.                                     |
 
 ### `withdraw` Parameters
 
-| Parameter        | Type                       | Required | Description                                                                          |
-| ---------------- | -------------------------- | -------- | ------------------------------------------------------------------------------------ |
-| `assetCode`      | `string`                   | Yes      | Code of the asset the user wants to withdraw.                                        |
-| `type`           | `string`                   | Yes      | Withdrawal method, one of the keys in `info.withdraw[assetCode].types`.              |
-| `account`        | `string`                   | No       | Stellar account the payment will come from.                                          |
-| `amount`         | `string`                   | No       | Amount to withdraw.                                                                  |
-| `dest`           | `string`                   | No       | Destination, such as a bank account number. Deprecated in SEP-6 in favor of SEP-12.  |
-| `destExtra`      | `string`                   | No       | Extra destination details, such as a routing number.                                 |
-| `memo`           | `string`                   | No       | Identifies a user of a shared account.                                               |
-| `memoType`       | `'text' \| 'id' \| 'hash'` | No       | Type of `memo`.                                                                      |
-| `refundMemo`     | `string`                   | No       | Memo to use if the anchor refunds the payment.                                       |
-| `refundMemoType` | `'text' \| 'id' \| 'hash'` | No       | Type of `refundMemo`.                                                                |
-| `customerId`     | `string`                   | No       | SEP-12 customer ID.                                                                  |
-| `walletName`     | `string`                   | No       | Name of your app, for the anchor to display.                                         |
-| `walletUrl`      | `string`                   | No       | URL of your app.                                                                     |
-| `lang`           | `string`                   | No       | Overrides the hook's `lang`.                                                         |
+| Parameter        | Type                       | Required | Description                                                                         |
+| ---------------- | -------------------------- | -------- | ----------------------------------------------------------------------------------- |
+| `assetCode`      | `string`                   | Yes      | Code of the asset the user wants to withdraw.                                       |
+| `type`           | `string`                   | Yes      | Withdrawal method, one of the keys in `info.withdraw[assetCode].types`.             |
+| `account`        | `string`                   | No       | Stellar account the payment will come from.                                         |
+| `amount`         | `string`                   | No       | Amount to withdraw.                                                                 |
+| `dest`           | `string`                   | No       | Destination, such as a bank account number. Deprecated in SEP-6 in favor of SEP-12. |
+| `destExtra`      | `string`                   | No       | Extra destination details, such as a routing number.                                |
+| `memo`           | `string`                   | No       | Identifies a user of a shared account.                                              |
+| `memoType`       | `'text' \| 'id' \| 'hash'` | No       | Type of `memo`.                                                                     |
+| `refundMemo`     | `string`                   | No       | Memo to use if the anchor refunds the payment.                                      |
+| `refundMemoType` | `'text' \| 'id' \| 'hash'` | No       | Type of `refundMemo`.                                                               |
+| `customerId`     | `string`                   | No       | SEP-12 customer ID.                                                                 |
+| `walletName`     | `string`                   | No       | Name of your app, for the anchor to display.                                        |
+| `walletUrl`      | `string`                   | No       | URL of your app.                                                                    |
+| `lang`           | `string`                   | No       | Overrides the hook's `lang`.                                                        |
 
 ### Results
 
@@ -209,15 +209,15 @@ interface Sep6Transaction {
 
 All four methods **reject** on failure and also store the error in `error`. Errors from the anchor are `Sep6Error` instances (exported from `@/lib/sep6`), with the HTTP `status` and response `body` when available.
 
-| Situation                             | Error message                                                    |
-| ------------------------------------- | ---------------------------------------------------------------- |
-| `transferServer` is empty             | `SEP-6: transferServer is required.`                             |
-| A required parameter is empty         | `<function>: <parameter> is required.`                           |
-| Network failure                       | `SEP-6 request to "<url>" failed: <reason>`                      |
-| Anchor returns an HTTP error          | `SEP-6 <endpoint> failed (<status>): <reason>`                   |
-| Response is not JSON                  | `SEP-6 response from "<url>" was not valid JSON.`                |
-| Response is empty or not an object    | `SEP-6 <endpoint> returned an empty or non-object body.`         |
-| Transaction response has no record    | `SEP-6 /transaction response is missing the transaction object.` |
+| Situation                          | Error message                                                    |
+| ---------------------------------- | ---------------------------------------------------------------- |
+| `transferServer` is empty          | `SEP-6: transferServer is required.`                             |
+| A required parameter is empty      | `<function>: <parameter> is required.`                           |
+| Network failure                    | `SEP-6 request to "<url>" failed: <reason>`                      |
+| Anchor returns an HTTP error       | `SEP-6 <endpoint> failed (<status>): <reason>`                   |
+| Response is not JSON               | `SEP-6 response from "<url>" was not valid JSON.`                |
+| Response is empty or not an object | `SEP-6 <endpoint> returned an empty or non-object body.`         |
+| Transaction response has no record | `SEP-6 /transaction response is missing the transaction object.` |
 
 For `deposit` and `withdraw`, a 403 response that describes a KYC requirement is returned as a result and does not set `error`. Any other 403 is an error.
 
@@ -249,12 +249,16 @@ async function startWithdrawal(publicKey: string) {
 The hook does not poll. Call `getTransaction` when you want a new status, using the `id` from the deposit or withdrawal result.
 
 ```tsx
-{result?.kind === 'deposit' && result.id && (
-  <button onClick={() => getTransaction(result.id!).catch(() => undefined)}>
-    Refresh status
-  </button>
-)}
-{transaction && <p>Status: {transaction.status}</p>}
+{
+  result?.kind === 'deposit' && result.id && (
+    <button onClick={() => getTransaction(result.id!).catch(() => undefined)}>
+      Refresh status
+    </button>
+  );
+}
+{
+  transaction && <p>Status: {transaction.status}</p>;
+}
 ```
 
 ## Related

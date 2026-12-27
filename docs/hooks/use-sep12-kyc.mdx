@@ -105,24 +105,24 @@ useSep12Kyc(options: UseSep12KycOptions): UseSep12KycReturn
 
 ### Options
 
-| Option      | Type           | Default        | Description                                             |
-| ----------- | -------------- | -------------- | ------------------------------------------------------- |
-| `kycServer` | `string`       | Required       | The anchor's SEP-12 `KYC_SERVER` URL.                   |
-| `authToken` | `string`       | Required       | SEP-10 JWT, sent as a Bearer token on every request.    |
-| `fetchImpl` | `typeof fetch` | Global `fetch` | Custom `fetch` implementation.                          |
+| Option      | Type           | Default        | Description                                          |
+| ----------- | -------------- | -------------- | ---------------------------------------------------- |
+| `kycServer` | `string`       | Required       | The anchor's SEP-12 `KYC_SERVER` URL.                |
+| `authToken` | `string`       | Required       | SEP-10 JWT, sent as a Bearer token on every request. |
+| `fetchImpl` | `typeof fetch` | Global `fetch` | Custom `fetch` implementation.                       |
 
 ### Return Value
 
-| Field                | Type                                                          | Description                                                                               |
-| -------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `getCustomer`        | `(params: Sep12CustomerQuery) => Promise<Sep12Customer>`      | Loads the customer with `GET /customer`.                                                  |
-| `submitCustomerInfo` | `(params: Sep12CustomerSubmission) => Promise<Sep12Customer>` | Sends fields and files with `PUT /customer`. Requires at least one field or file.         |
-| `customer`           | `Sep12Customer \| undefined`                                  | The last successful response from either method.                                           |
-| `status`             | `Sep12KycStatus \| undefined`                                 | Shortcut for `customer.status`.                                                           |
-| `fields`             | `Record<string, Sep12CustomerField>`                          | Fields the anchor still needs. `{}` when there are none.                                  |
-| `loading`            | `boolean`                                                     | `true` while a request is in flight.                                                      |
-| `error`              | `Error \| null`                                               | The last request error. Cleared when a new request starts.                                |
-| `reset`              | `() => void`                                                  | Clears `customer`, `error` and `loading`, and ignores the result of a request in flight.  |
+| Field                | Type                                                          | Description                                                                              |
+| -------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `getCustomer`        | `(params: Sep12CustomerQuery) => Promise<Sep12Customer>`      | Loads the customer with `GET /customer`.                                                 |
+| `submitCustomerInfo` | `(params: Sep12CustomerSubmission) => Promise<Sep12Customer>` | Sends fields and files with `PUT /customer`. Requires at least one field or file.        |
+| `customer`           | `Sep12Customer \| undefined`                                  | The last successful response from either method.                                         |
+| `status`             | `Sep12KycStatus \| undefined`                                 | Shortcut for `customer.status`.                                                          |
+| `fields`             | `Record<string, Sep12CustomerField>`                          | Fields the anchor still needs. `{}` when there are none.                                 |
+| `loading`            | `boolean`                                                     | `true` while a request is in flight.                                                     |
+| `error`              | `Error \| null`                                               | The last request error. Cleared when a new request starts.                               |
+| `reset`              | `() => void`                                                  | Clears `customer`, `error` and `loading`, and ignores the result of a request in flight. |
 
 If requests overlap, only the most recent one updates the hook's state. Each call still resolves or rejects with its own result.
 
@@ -130,22 +130,22 @@ If requests overlap, only the most recent one updates the hook's state. Each cal
 
 Both methods accept these optional parameters:
 
-| Parameter       | Sent as          | Type                       | Description                                         |
-| --------------- | ---------------- | -------------------------- | --------------------------------------------------- |
-| `account`       | `account`        | `string`                   | The customer's Stellar account.                     |
-| `id`            | `id`             | `string`                   | Customer ID from an earlier response.               |
-| `type`          | `type`           | `string`                   | The type of customer, as defined by the anchor.     |
-| `transactionId` | `transaction_id` | `string`                   | Transaction the KYC request relates to.             |
-| `memo`          | `memo`           | `string`                   | Identifies a user of a shared account.              |
-| `memoType`      | `memo_type`      | `'text' \| 'id' \| 'hash'` | Type of `memo`.                                     |
-| `lang`          | `lang`           | `string`                   | Language for descriptions in the response.          |
+| Parameter       | Sent as          | Type                       | Description                                     |
+| --------------- | ---------------- | -------------------------- | ----------------------------------------------- |
+| `account`       | `account`        | `string`                   | The customer's Stellar account.                 |
+| `id`            | `id`             | `string`                   | Customer ID from an earlier response.           |
+| `type`          | `type`           | `string`                   | The type of customer, as defined by the anchor. |
+| `transactionId` | `transaction_id` | `string`                   | Transaction the KYC request relates to.         |
+| `memo`          | `memo`           | `string`                   | Identifies a user of a shared account.          |
+| `memoType`      | `memo_type`      | `'text' \| 'id' \| 'hash'` | Type of `memo`.                                 |
+| `lang`          | `lang`           | `string`                   | Language for descriptions in the response.      |
 
 `submitCustomerInfo` also accepts:
 
-| Parameter | Type                              | Description                                                                    |
-| --------- | --------------------------------- | ------------------------------------------------------------------------------ |
-| `fields`  | `Record<string, string>`          | Text values, keyed by the field names the anchor requested.                    |
-| `files`   | `Record<string, Sep12FileUpload>` | Files, keyed the same way.                                                     |
+| Parameter | Type                              | Description                                                 |
+| --------- | --------------------------------- | ----------------------------------------------------------- |
+| `fields`  | `Record<string, string>`          | Text values, keyed by the field names the anchor requested. |
+| `files`   | `Record<string, Sep12FileUpload>` | Files, keyed the same way.                                  |
 
 ### Types
 
@@ -184,13 +184,13 @@ interface Sep12FileUpload {
 
 ### Customer Statuses
 
-| Status       | Meaning                           | What to show                                        |
-| ------------ | --------------------------------- | --------------------------------------------------- |
-| `NEEDS_INFO` | The anchor needs more information | A form built from `fields`                          |
-| `PROCESSING` | The information is being reviewed | A waiting message, and a way to check again         |
-| `ACCEPTED`   | The customer is approved          | The deposit or withdrawal flow                      |
-| `REJECTED`   | The customer was rejected         | `customer.message`, when the anchor sends one       |
-| `undefined`  | No status has been loaded         | Call `getCustomer`                                  |
+| Status       | Meaning                           | What to show                                  |
+| ------------ | --------------------------------- | --------------------------------------------- |
+| `NEEDS_INFO` | The anchor needs more information | A form built from `fields`                    |
+| `PROCESSING` | The information is being reviewed | A waiting message, and a way to check again   |
+| `ACCEPTED`   | The customer is approved          | The deposit or withdrawal flow                |
+| `REJECTED`   | The customer was rejected         | `customer.message`, when the anchor sends one |
+| `undefined`  | No status has been loaded         | Call `getCustomer`                            |
 
 The hook does not poll. An anchor may also reply to a submission with only an `id`, which leaves `status` as `undefined`, so call `getCustomer` after each submission.
 
@@ -198,19 +198,19 @@ The hook does not poll. An anchor may also reply to a submission with only an `i
 
 Both methods **reject** on failure and also store the error in `error`.
 
-| Situation                                | Error message                                                   |
-| ---------------------------------------- | --------------------------------------------------------------- |
-| `kycServer` is empty                     | `SEP-12 kycServer is required.`                                 |
-| `authToken` is empty                     | `A SEP-10 JWT is required for SEP-12 requests.`                 |
-| Submission has no fields or files        | `SEP-12 submission requires at least one field or file.`        |
-| Network failure                          | `SEP-12 request failed: <reason>`                               |
-| Anchor returns an HTTP error             | `SEP-12 /customer failed (<status>): <reason>`                  |
-| Response is not JSON                     | `SEP-12 /customer returned invalid JSON (HTTP <status>).`       |
-| Response is not an object                | `SEP-12 /customer returned an invalid response body.`           |
-| `GET` response has no status             | `SEP-12 /customer response is missing customer status.`         |
-| Status is not one of the four above      | `SEP-12 /customer returned an unsupported customer status.`     |
-| `fields` is not an object                | `SEP-12 /customer returned invalid requested fields.`           |
-| `PUT` response has neither ID nor status | `SEP-12 /customer PUT response is missing a customer id.`       |
+| Situation                                | Error message                                               |
+| ---------------------------------------- | ----------------------------------------------------------- |
+| `kycServer` is empty                     | `SEP-12 kycServer is required.`                             |
+| `authToken` is empty                     | `A SEP-10 JWT is required for SEP-12 requests.`             |
+| Submission has no fields or files        | `SEP-12 submission requires at least one field or file.`    |
+| Network failure                          | `SEP-12 request failed: <reason>`                           |
+| Anchor returns an HTTP error             | `SEP-12 /customer failed (<status>): <reason>`              |
+| Response is not JSON                     | `SEP-12 /customer returned invalid JSON (HTTP <status>).`   |
+| Response is not an object                | `SEP-12 /customer returned an invalid response body.`       |
+| `GET` response has no status             | `SEP-12 /customer response is missing customer status.`     |
+| Status is not one of the four above      | `SEP-12 /customer returned an unsupported customer status.` |
+| `fields` is not an object                | `SEP-12 /customer returned invalid requested fields.`       |
+| `PUT` response has neither ID nor status | `SEP-12 /customer PUT response is missing a customer id.`   |
 
 A `REJECTED` customer is a successful response, not an error. File data that is not valid base64 also causes a rejection.
 

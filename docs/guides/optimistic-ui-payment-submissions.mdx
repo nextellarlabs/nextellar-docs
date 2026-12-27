@@ -42,23 +42,22 @@ export function OptimisticPayments() {
       status: 'pending',
     };
 
-    // 1) Optimistic apply
+    // 1. Optimistic apply
     setRows((current) => [optimisticRow, ...current]);
 
     try {
       const hash = await sendPaymentToWalletAndHorizon({ amount, destination });
 
-      // 2) Confirm
+      // 2. Confirm
       setRows((current) =>
         current.map((row) =>
           row.id === optimisticId ? { ...row, status: 'confirmed', hash } : row
         )
       );
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : 'Payment failed';
+      const message = error instanceof Error ? error.message : 'Payment failed';
 
-      // 3) Rollback: keep the row visible with failed state for user feedback.
+      // 3. Rollback: keep the row visible with failed state for user feedback.
       setRows((current) =>
         current.map((row) =>
           row.id === optimisticId
@@ -103,7 +102,8 @@ Treat optimistic state as temporary until the network confirms it.
 function getPaymentErrorMessage(error: any): string {
   const code = error?.response?.data?.extras?.result_codes?.transaction;
   if (code === 'tx_bad_seq') return 'Account sequence changed. Please retry.';
-  if (code === 'op_underfunded') return 'Insufficient balance for this payment.';
+  if (code === 'op_underfunded')
+    return 'Insufficient balance for this payment.';
   if (code) return `Transaction failed: ${code}`;
   return error instanceof Error ? error.message : 'Unexpected payment error.';
 }

@@ -312,16 +312,19 @@ The MDX renderer also customizes standard Markdown output for `h1`, `h2`, `h3`, 
 | Lists and tables        | Standard HTML props                           | Keep tables narrow enough to scan on mobile.           |
 | `code`                  | `className` with `language-*` for code fences | Fenced `mermaid` code blocks render through `Mermaid`. |
 
-````markdown
+```markdown
 ## Example Heading
 
 Use [internal links](/docs/guides/link-validation) with the `/docs` prefix.
-
-````
-graph LR
-  Docs --> Build
-```text
 ```
+
+graph LR
+Docs --> Build
+
+```text
+
+```
+
 ````
 
 ## Color Tokens
