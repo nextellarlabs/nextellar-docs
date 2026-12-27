@@ -8,6 +8,12 @@ date: 2026-09-24
 
 Use `nextellar add` when an existing app needs one capability from another starter template without regenerating the whole project. The command copies feature files, includes required dependencies, and skips files that already exist unless `--force` is used.
 
+<Note type="tip">
+  **Copy-paste safety:** Before running any copied command, review its flags,
+  target directory, and network settings to make sure they match your
+  environment.
+</Note>
+
 ```bash
 npx nextellar add wallet
 npx nextellar add defi
@@ -58,7 +64,7 @@ npx nextellar add history
 npx nextellar add wallet --force
 ```
 
-After adding a feature, import the copied hook or component from the generated `src/hooks`, `src/components`, `src/contexts`, or `src/lib` folders. Review skipped files before using `--force`, because that flag can replace local customizations.
+After adding a feature, import the copied hook or component from the generated `src/hooks`, `src/components`, `src/contexts`, or `src/lib` directories. Review skipped files before using `--force`, because that flag can replace local customizations.
 
 ## Related
 

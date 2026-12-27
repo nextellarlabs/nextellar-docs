@@ -302,6 +302,14 @@ export const sidebarNav: SidebarSection[] = [
         href: '/docs/guides/rate-limiting-horizon-requests',
       },
       {
+        title: 'Fetching Account Balances with Horizon',
+        href: '/docs/guides/fetching-account-balances-horizon',
+      },
+      {
+        title: 'Property-Based Testing for XDR',
+        href: '/docs/guides/property-based-testing-xdr',
+      },
+      {
         title: 'Streaming Payments from Horizon',
         href: '/docs/guides/streaming-payments-horizon',
       },
@@ -325,6 +333,10 @@ export const sidebarNav: SidebarSection[] = [
       {
         title: 'Formatting Asset Amounts',
         href: '/docs/guides/formatting-asset-amounts',
+      },
+      {
+        title: 'XLM Units: Lumens and Stroops',
+        href: '/docs/guides/xlm-units',
       },
       {
         title: 'Creating and Managing DEX Offers',
@@ -588,6 +600,18 @@ export const sidebarNav: SidebarSection[] = [
       {
         title: 'ToastProvider',
         href: '/docs/components/toast-provider',
+      },
+      {
+        title: 'ContractCallForm',
+        href: '/docs/components/contract-call-form',
+      },
+      {
+        title: 'ContractCallPreview',
+        href: '/docs/components/contract-call-preview',
+      },
+      {
+        title: 'ContractEventFeed',
+        href: '/docs/components/contract-event-feed',
       },
     ],
   },
