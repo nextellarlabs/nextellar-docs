@@ -23,14 +23,14 @@ The exact dates can change with release risk and team size, but publish the free
 
 Track each gate against the exact candidate tag and commit. A failed gate blocks promotion until it passes or an explicitly authorized exception is recorded with an owner and follow-up.
 
-| Gate | Required evidence |
-| --- | --- |
-| CI and build | Clean production build; lint, type checks, and required unit tests pass on the release branch. |
-| Integration and regression | Critical workflows pass in the target-like test environment, including affected integrations and regression coverage for fixed issues. |
-| Security and compatibility | Required security checks pass; dependency, configuration, and migration changes are reviewed for compatibility and rollback impact. |
-| Release smoke test | The published RC artifact is installed or deployed in staging; the primary user journeys and release-specific changes work as expected. |
-| Documentation and release notes | User-facing changes, upgrade or migration instructions, and known limitations are complete and render correctly. |
-| Approval | Release owner and designated engineering/QA approvers record go-ahead; no unresolved release-blocking issues remain. |
+| Gate                            | Required evidence                                                                                                                       |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| CI and build                    | Clean production build; lint, type checks, and required unit tests pass on the release branch.                                          |
+| Integration and regression      | Critical workflows pass in the target-like test environment, including affected integrations and regression coverage for fixed issues.  |
+| Security and compatibility      | Required security checks pass; dependency, configuration, and migration changes are reviewed for compatibility and rollback impact.     |
+| Release smoke test              | The published RC artifact is installed or deployed in staging; the primary user journeys and release-specific changes work as expected. |
+| Documentation and release notes | User-facing changes, upgrade or migration instructions, and known limitations are complete and render correctly.                        |
+| Approval                        | Release owner and designated engineering/QA approvers record go-ahead; no unresolved release-blocking issues remain.                    |
 
 Keep links to test runs, smoke-test results, open issues, and approvals together in the release tracking issue. A passing result for a previous RC is not evidence for a later candidate; rerun all required gates for each new build.
 

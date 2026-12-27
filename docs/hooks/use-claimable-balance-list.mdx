@@ -11,15 +11,16 @@ The `useClaimableBalanceList` hook loads every claimable balance for a given acc
 <Note>
   **Ships in:** default
   <br />
-  Source: `src/hooks/useClaimableBalanceList.ts`, with a Storybook mock at `.storybook/mocks/useClaimableBalanceList.ts`
+  Source: `src/hooks/useClaimableBalanceList.ts`, with a Storybook mock at
+  `.storybook/mocks/useClaimableBalanceList.ts`
 </Note>
 
 ## When to use it
 
-| Use                         | When                                                                                                           |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `useClaimableBalanceList`   | You pass the account explicitly, need every page, or want per-claim progress state                              |
-| [`useClaimableBalances`](/docs/hooks/use-claimable-balances) | You only need the connected wallet's balances and parsed asset fields                  |
+| Use                                                          | When                                                                               |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `useClaimableBalanceList`                                    | You pass the account explicitly, need every page, or want per-claim progress state |
+| [`useClaimableBalances`](/docs/hooks/use-claimable-balances) | You only need the connected wallet's balances and parsed asset fields              |
 
 ## Features
 
@@ -36,12 +37,23 @@ The `useClaimableBalanceList` hook loads every claimable balance for a given acc
 'use client';
 
 import { useWallet } from '@/contexts';
-import { canClaimBalance, useClaimableBalanceList } from '@/hooks/useClaimableBalanceList';
+import {
+  canClaimBalance,
+  useClaimableBalanceList,
+} from '@/hooks/useClaimableBalanceList';
 
 export default function ClaimInbox() {
   const { publicKey } = useWallet();
-  const { balances, loading, error, refresh, claim, claimingId, claimError, claimedId } =
-    useClaimableBalanceList(publicKey);
+  const {
+    balances,
+    loading,
+    error,
+    refresh,
+    claim,
+    claimingId,
+    claimError,
+    claimedId,
+  } = useClaimableBalanceList(publicKey);
 
   if (!publicKey) return <p>Connect a wallet to see claimable balances.</p>;
   if (loading) return <p>Loading...</p>;
@@ -57,12 +69,17 @@ export default function ClaimInbox() {
           const eligible = canClaimBalance(balance, publicKey);
           return (
             <li key={balance.id}>
-              {balance.amount} {balance.asset === 'native' ? 'XLM' : balance.asset.split(':')[0]}
+              {balance.amount}{' '}
+              {balance.asset === 'native' ? 'XLM' : balance.asset.split(':')[0]}
               <button
                 disabled={!eligible || claimingId !== null}
                 onClick={() => claim(balance.id).catch(() => {})}
               >
-                {claimingId === balance.id ? 'Claiming…' : eligible ? 'Claim' : 'Not claimable yet'}
+                {claimingId === balance.id
+                  ? 'Claiming…'
+                  : eligible
+                    ? 'Claim'
+                    : 'Not claimable yet'}
               </button>
             </li>
           );
@@ -97,25 +114,25 @@ useClaimableBalanceList(
 
 ### Parameters
 
-| Parameter    | Type             | Default                                                        | Description                          |
-| ------------ | ---------------- | -------------------------------------------------------------- | ------------------------------------ |
-| `publicKey`  | `string \| null` | `undefined`                                                    | Account whose balances are loaded    |
-| `horizonUrl` | `string`         | `WalletProvider` config, then `https://horizon-testnet.stellar.org` | Horizon server                       |
+| Parameter    | Type             | Default                                                             | Description                       |
+| ------------ | ---------------- | ------------------------------------------------------------------- | --------------------------------- |
+| `publicKey`  | `string \| null` | `undefined`                                                         | Account whose balances are loaded |
+| `horizonUrl` | `string`         | `WalletProvider` config, then `https://horizon-testnet.stellar.org` | Horizon server                    |
 
 There is no `network` option. The claim transaction always uses `WalletProvider`'s network, or `TESTNET` when there is no provider. The hook must be rendered inside `WalletProvider`, because it reads the connected wallet with `useWallet()`.
 
 ### Return Value
 
-| Field        | Description                                                                                         |
-| ------------ | --------------------------------------------------------------------------------------------------- |
-| `balances`   | Claimable balances for `publicKey`. Empty when `publicKey` is not set.                              |
-| `loading`    | `true` while the list is loading.                                                                   |
-| `error`      | Load error, or `null`.                                                                              |
-| `refresh`    | Reloads the list.                                                                                   |
+| Field        | Description                                                                                           |
+| ------------ | ----------------------------------------------------------------------------------------------------- |
+| `balances`   | Claimable balances for `publicKey`. Empty when `publicKey` is not set.                                |
+| `loading`    | `true` while the list is loading.                                                                     |
+| `error`      | Load error, or `null`.                                                                                |
+| `refresh`    | Reloads the list.                                                                                     |
 | `claim`      | Claims a balance with the connected wallet. Resolves when the claim is submitted; rejects on failure. |
-| `claimingId` | ID of the balance currently being claimed, or `null`.                                               |
-| `claimError` | Error from the last claim, or `null`.                                                               |
-| `claimedId`  | ID of the last balance claimed successfully, or `null`.                                             |
+| `claimingId` | ID of the balance currently being claimed, or `null`.                                                 |
+| `claimError` | Error from the last claim, or `null`.                                                                 |
+| `claimedId`  | ID of the last balance claimed successfully, or `null`.                                               |
 
 `claimError` and `claimedId` are cleared when `publicKey` or `horizonUrl` changes, and when a new claim starts.
 
@@ -158,12 +175,12 @@ Any Horizon or network failure sets `error` to the thrown `Error`, or to `Failed
 
 ### Claiming
 
-| Situation                                                    | Result                                                                              |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| A claim is already in progress                               | The call returns without doing anything                                              |
+| Situation                                                                                                                                            | Result                                                              |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| A claim is already in progress                                                                                                                       | The call returns without doing anything                             |
 | No `publicKey`, wallet not connected, connected wallet differs from `publicKey`, wallet on the wrong network, unknown ID, or predicate not satisfied | Throws `This balance cannot be claimed by the connected wallet yet` |
-| Signing rejected or submit fails                             | `claimError` is set and the error is rethrown                                       |
-| Claim succeeds but `wallet.refreshBalances()` fails          | Ignored; the claim is still reported as successful                                  |
+| Signing rejected or submit fails                                                                                                                     | `claimError` is set and the error is rethrown                       |
+| Claim succeeds but `wallet.refreshBalances()` fails                                                                                                  | Ignored; the claim is still reported as successful                  |
 
 ## Testing with Storybook
 

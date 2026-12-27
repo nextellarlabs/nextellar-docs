@@ -16,12 +16,12 @@ If you have not chosen a host yet, start with the [Deployment](docs/guides/deplo
 
 Netlify detects Next.js automatically, but Nextellar projects depend on the package manager and build command you use locally. Set them explicitly in **Site configuration > Build & deploy settings**.
 
-| Setting          | Value                 |
-| ---------------- | -------------------- |
-| Build command    | `pnpn build`          |
-| Publish directory | `.next` (Next.js)      |
-| Node version     | 20 or later           |
-| Package manager  | `pnpm`                 |
+| Setting           | Value             |
+| ----------------- | ----------------- |
+| Build command     | `pnpn build`      |
+| Publish directory | `.next` (Next.js) |
+| Node version      | 20 or later       |
+| Package manager   | `pnpm`            |
 
 If you use `npm` or `yarn`, swap the build command and package manager accordingly. Commit the matching lockfile (`pnpm-lock.yaml`, `package-lock.json`, or `yarn.lock`) and keep it in sync with `package.json`.
 
@@ -37,7 +37,7 @@ Secrets must not be prefixed with `NEXT_PUBLIC_`. Only values safe to ship to th
 
 ## Redirects
 
-Netlify reads redirects from a file at the repository root or from the **Redirects & rewrites** section in the Netlify UIŠ. For Nextellar apps, keep redirects declarative in a committed file so they are reviewed with the code.
+Netlify reads redirects from a file at the repository root or from the **Redirects & rewrites** section in the Netlify UIï¿½. For Nextellar apps, keep redirects declarative in a committed file so they are reviewed with the code.
 
 ```
 # public/_redirects
@@ -47,6 +47,7 @@ Netlify reads redirects from a file at the repository root or from the **Redirec
 ```
 
 Rules to keep in mind:
+
 - Place the file at `public/_redirects` if you want it served with the static assets, or at the repository root for Netlify to pick it up during build.
 - Use `301` for permanent moves and `302` for temporary ones.
 - Netlify applies redirects in order, and the first match wins. Put specific rules above catch-all rules.
@@ -66,6 +67,7 @@ To keep old URLs reachable across moved pages, see the [Redirects Map](docs/guid
 ## Verify the guide renders
 
 Before opening a PR:
+
 - Run `pnpm build:content` to confirm the MDX compiles without errors.
 - Run `pnpm check:links` to confirm internal links resolve.
 - Open the page in a local preview and confirm the code blocks, table, and lists render as expected.

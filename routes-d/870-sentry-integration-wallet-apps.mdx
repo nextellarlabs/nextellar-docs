@@ -59,7 +59,8 @@ Use `beforeSend` as a last safety boundary. Keep the scrubber allow-list-oriente
 ```typescript
 import type { Event } from '@sentry/nextjs';
 
-const sensitiveKey = /seed|secret|private.?key|token|authorization|cookie|password|mnemonic|xdr|signature|address/i;
+const sensitiveKey =
+  /seed|secret|private.?key|token|authorization|cookie|password|mnemonic|xdr|signature|address/i;
 
 function scrubValue(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(scrubValue);
@@ -69,7 +70,7 @@ function scrubValue(value: unknown): unknown {
     Object.entries(value).map(([key, child]) => [
       key,
       sensitiveKey.test(key) ? '[Filtered]' : scrubValue(child),
-    ]),
+    ])
   );
 }
 
@@ -118,9 +119,15 @@ Set tags immediately before capturing an error, or use a scope so that concurren
 ```typescript
 import * as Sentry from '@sentry/nextjs';
 
-export function reportWalletSubmitFailure(error: unknown, network: 'testnet' | 'public') {
+export function reportWalletSubmitFailure(
+  error: unknown,
+  network: 'testnet' | 'public'
+) {
   Sentry.withScope((scope) => {
-    scope.setTag('app.environment', process.env.NEXT_PUBLIC_APP_ENV ?? 'development');
+    scope.setTag(
+      'app.environment',
+      process.env.NEXT_PUBLIC_APP_ENV ?? 'development'
+    );
     scope.setTag('stellar.network', network);
     scope.setTag('wallet.operation', 'submit');
     scope.setTag('wallet.provider', 'wallet-sdk');

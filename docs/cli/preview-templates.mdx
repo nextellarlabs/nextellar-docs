@@ -22,11 +22,11 @@ This page was checked against `nextellarlabs/nextellar` at commit `3900007ec81e2
 nextellar templates [name] [--json]
 ```
 
-| Argument / flag | Default | Description |
-| --- | --- | --- |
-| `[name]` | all templates | Preview only this template. One of `default`, `minimal`, `defi`, `full`. |
-| `--json` | off | Print the preview data as JSON instead of the formatted tree. |
-| `-h, --help` | | Show help. |
+| Argument / flag | Default       | Description                                                              |
+| --------------- | ------------- | ------------------------------------------------------------------------ |
+| `[name]`        | all templates | Preview only this template. One of `default`, `minimal`, `defi`, `full`. |
+| `--json`        | off           | Print the preview data as JSON instead of the formatted tree.            |
+| `-h, --help`    |               | Show help.                                                               |
 
 The template is a positional argument, not `--template`. The root command already defines `--template` for scaffolding, and a subcommand would never receive it.
 
@@ -69,23 +69,23 @@ nextellar templates default --json
 
 Prints a JSON array. Each element has:
 
-| Field | Type | Description |
-| --- | --- | --- |
-| `name` | string | Template name. |
-| `description` | string | One-line description. |
-| `language` | `"typescript"` or `"javascript"` | Variant. |
-| `dir` | string | Absolute path of the template directory on the machine running the command. |
-| `tree` | string[] | Rendered tree lines (without terminal colors when stdout is not a color terminal). |
+| Field         | Type                             | Description                                                                        |
+| ------------- | -------------------------------- | ---------------------------------------------------------------------------------- |
+| `name`        | string                           | Template name.                                                                     |
+| `description` | string                           | One-line description.                                                              |
+| `language`    | `"typescript"` or `"javascript"` | Variant.                                                                           |
+| `dir`         | string                           | Absolute path of the template directory on the machine running the command.        |
+| `tree`        | string[]                         | Rendered tree lines (without terminal colors when stdout is not a color terminal). |
 
 Running `nextellar templates --json` with no name returns eight entries: `default`, `minimal`, `defi` and `full`, each in `typescript` and `javascript`.
 
 ## Failure cases and exit codes
 
-| Situation | Output | Exit code |
-| --- | --- | --- |
-| Success, including `--json` | Preview on stdout | `0` |
-| Unknown template name | `Unknown template "nope". Available templates: default, minimal, defi, full.` on stderr | `1` |
-| Unexpected error | `Failed to preview templates: <message>` | `1` |
+| Situation                   | Output                                                                                  | Exit code |
+| --------------------------- | --------------------------------------------------------------------------------------- | --------- |
+| Success, including `--json` | Preview on stdout                                                                       | `0`       |
+| Unknown template name       | `Unknown template "nope". Available templates: default, minimal, defi, full.` on stderr | `1`       |
+| Unexpected error            | `Failed to preview templates: <message>`                                                | `1`       |
 
 ```bash
 nextellar templates nope

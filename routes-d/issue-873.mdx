@@ -38,4 +38,4 @@ When rendering currency symbols across locales, you must account for the followi
 
 - **Symbol Placement:** The position of the currency symbol (before or after the number) varies by locale. For example, USD in `en-US` is formatted as `$100`, but in `fr-FR` it is formatted as `100 $US`.
 - **Spacing Characters:** Many locales insert a non-breaking space (`&nbsp;`) between the number and the symbol. Attempting to manually parse or split these strings can lead to layout breaks.
-- **Currency vs. Locale Definition:** The `currency` parameter strictly dictates *what* currency is displayed (e.g., USD or EUR), while the locale string (`en-US`, `de-DE`) dictates *how* it is formatted. Always define both.
+- **Currency vs. Locale Definition:** The `currency` parameter strictly dictates _what_ currency is displayed (e.g., USD or EUR), while the locale string (`en-US`, `de-DE`) dictates _how_ it is formatted. Always define both.

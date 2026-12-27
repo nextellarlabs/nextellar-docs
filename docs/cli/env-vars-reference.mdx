@@ -21,16 +21,16 @@ This page is the complete reference for environment variables that control **Nex
 ## Quick Reference
 
 | Variable                       | Type    | Default                | Required | Scope |
-| -------------------------------- | ------- | ---------------------- | -------- | ----- |
+| ------------------------------ | ------- | ---------------------- | -------- | ----- |
 | `NEXTELLAR_TELEMETRY_DISABLED` | boolean | `false` (off)          | No       | CLI   |
 | `NEXTELLAR_TELEMETRY_ENDPOINT` | string  | `https://nextellar...` | No       | CLI   |
 | `NEXTELLAR_HORIZON_URL`        | string  | testnet URL            | No       | CLI   |
 | `NEXTELLAR_SOROBAN_URL`        | string  | testnet URL            | No       | CLI   |
-| `NEXTELLAR_NETWORK`             | string  | `TESTNET`              | No       | CLI   |
-| `NEXTELLAR_SKIP_INSTALL`        | boolean | `false`                | No       | CLI   |
+| `NEXTELLAR_NETWORK`            | string  | `TESTNET`              | No       | CLI   |
+| `NEXTELLAR_SKIP_INSTALL`       | boolean | `false`                | No       | CLI   |
 | `NEXTELLAR_PACKAGE_MANAGER`    | string  | auto-detect            | No       | CLI   |
-| `NEXTELLAR_LOG_LEVEL`          | string  | `info`                | No       | CLI   |
-| `NEXTELLAR_NO_ANALYTICS`        | boolean | `false`                | No       | CLI   |
+| `NEXTELLAR_LOG_LEVEL`          | string  | `info`                 | No       | CLI   |
+| `NEXTELLAR_NO_ANALYTICS`       | boolean | `false`                | No       | CLI   |
 
 ---
 
@@ -180,9 +180,9 @@ NEXTELLAR_SOROBAN_URL=http://localhost:8001 nextellar upgrade --check
 
 **Valid values:**
 
-| Value     | Network              | Horizon Passphrase                           |
-| --------- | -------------------- | ---------------------------------------------- |
-| `TESTNET` | Stellar test network | `Test SDF Network ; September 2015`             |
+| Value     | Network              | Horizon Passphrase                               |
+| --------- | -------------------- | ------------------------------------------------ |
+| `TESTNET` | Stellar test network | `Test SDF Network ; September 2015`              |
 | `PUBLIC`  | Stellar mainnet      | `Public Global Stellar Network ; September 2015` |
 
 **Examples:**
@@ -266,11 +266,11 @@ NEXTELLAR_PACKAGE_MANAGER=npm nextellar my-app
 **Valid values:**
 
 | Level    | Description              | Example Output        |
-| -------- | ---------------------- | ------------------- |
+| -------- | ------------------------ | --------------------- |
 | `debug`  | Verbose debugging output | All steps logged      |
 | `info`   | Normal operation info    | Key milestones logged |
 | `warn`   | Warnings and errors only | Issues only           |
-| `error`  | Errors only            | Fatal errors only     |
+| `error`  | Errors only              | Fatal errors only     |
 | `silent` | No output                | (nothing)             |
 
 **Examples:**
@@ -344,6 +344,7 @@ NEXTELLAR_LOG_LEVEL=debug
 Then run CLI commands:
 
 ```bash nextellar add useHorizonServer
+
 ```
 
 ## In CI/CD Pipelines

@@ -26,24 +26,24 @@ Only `contractId` is required. Polling starts automatically every 10 seconds, an
 
 ## Props
 
-| Prop             | Type                                   | Default | Description                                                                 |
-| ---------------- | -------------------------------------- | ------- | --------------------------------------------------------------------------- |
-| `contractId`     | `string`                               | -       | Soroban contract address to stream and paginate events for. Required.       |
-| `sorobanRpc`     | `string`                               | -       | Soroban RPC endpoint URL passed to both hooks.                              |
-| `startLedger`    | `number`                               | -       | Starting ledger for historical pagination (`useContractEventHistory`).      |
-| `fromCursor`     | `string`                               | -       | Starting cursor for live polling (`useSorobanEvents`).                      |
-| `pollIntervalMs` | `number \| null`                       | `10000` | Polling interval in milliseconds. Pass `null` to disable live polling.      |
-| `topics`         | `string[][]`                           | -       | RPC-level XDR topic filters passed to both hooks.                           |
-| `limit`          | `number`                               | `100`   | Maximum number of events per RPC page.                                      |
-| `height`         | `number`                               | `480`   | Height of the virtualized scroll viewport in pixels.                        |
-| `itemHeight`     | `number`                               | `116`   | Fixed row height in pixels used for virtualization math.                    |
-| `overscan`       | `number`                               | `5`     | Extra rows rendered above and below the viewport.                           |
-| `onEventSelect`  | `(event: DecodedContractEvent) => void` | -      | Called when a user clicks an event row or activates it with Enter/Space.    |
-| `className`      | `string`                               | `''`    | Extra CSS classes applied to the root section.                              |
-| `events`         | `SorobanEvent[]`                       | -       | Controlled events override; pauses RPC polling and renders these directly.  |
-| `loading`        | `boolean`                              | -       | Loading override for controlled previews.                                   |
-| `error`          | `Error \| null`                        | -       | Error override for controlled previews.                                     |
-| `isRecovering`   | `boolean`                              | -       | Recovering-state override for controlled previews.                          |
+| Prop             | Type                                    | Default | Description                                                                |
+| ---------------- | --------------------------------------- | ------- | -------------------------------------------------------------------------- |
+| `contractId`     | `string`                                | -       | Soroban contract address to stream and paginate events for. Required.      |
+| `sorobanRpc`     | `string`                                | -       | Soroban RPC endpoint URL passed to both hooks.                             |
+| `startLedger`    | `number`                                | -       | Starting ledger for historical pagination (`useContractEventHistory`).     |
+| `fromCursor`     | `string`                                | -       | Starting cursor for live polling (`useSorobanEvents`).                     |
+| `pollIntervalMs` | `number \| null`                        | `10000` | Polling interval in milliseconds. Pass `null` to disable live polling.     |
+| `topics`         | `string[][]`                            | -       | RPC-level XDR topic filters passed to both hooks.                          |
+| `limit`          | `number`                                | `100`   | Maximum number of events per RPC page.                                     |
+| `height`         | `number`                                | `480`   | Height of the virtualized scroll viewport in pixels.                       |
+| `itemHeight`     | `number`                                | `116`   | Fixed row height in pixels used for virtualization math.                   |
+| `overscan`       | `number`                                | `5`     | Extra rows rendered above and below the viewport.                          |
+| `onEventSelect`  | `(event: DecodedContractEvent) => void` | -       | Called when a user clicks an event row or activates it with Enter/Space.   |
+| `className`      | `string`                                | `''`    | Extra CSS classes applied to the root section.                             |
+| `events`         | `SorobanEvent[]`                        | -       | Controlled events override; pauses RPC polling and renders these directly. |
+| `loading`        | `boolean`                               | -       | Loading override for controlled previews.                                  |
+| `error`          | `Error \| null`                         | -       | Error override for controlled previews.                                    |
+| `isRecovering`   | `boolean`                               | -       | Recovering-state override for controlled previews.                         |
 
 The `onEventSelect` callback receives a `DecodedContractEvent`: the `raw` `SorobanEvent`, its `decodedTopics` and `decodedValue` as display strings, and a `decodeFailed` flag that is `true` when XDR decoding failed and raw values are shown instead.
 
@@ -77,7 +77,10 @@ Rows only become interactive (clickable and keyboard-focusable) when `onEventSel
 Pass `pollIntervalMs={null}` to render history without live updates. The feed starts in the paused state, and the header badge shows "Paused" instead of "Live"; users can still resume polling from the header button.
 
 ```tsx
-<ContractEventFeed contractId="CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4" pollIntervalMs={null} />
+<ContractEventFeed
+  contractId="CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4"
+  pollIntervalMs={null}
+/>
 ```
 
 ## Controlled Preview
@@ -114,15 +117,15 @@ export default function Preview() {
 
 ## States
 
-| State      | What renders                                                                 |
-| ---------- | ---------------------------------------------------------------------------- |
+| State      | What renders                                                                   |
+| ---------- | ------------------------------------------------------------------------------ |
 | Loading    | Spinner with skeleton rows while the first page loads and no events exist yet. |
-| Error      | Red alert with the error message and a retry button that refreshes polling.  |
-| Recovering | Amber status banner while the live hook recovers from a dropped connection.  |
-| Empty      | Dashed placeholder when no events exist for the contract.                    |
-| Filtered   | Dashed placeholder when events exist but none match the topic filter/search. |
-| Paused     | Gray "Paused" badge; polling stops until the user resumes it.                |
-| Live       | Pulsing green "Live" badge with the current event count.                     |
+| Error      | Red alert with the error message and a retry button that refreshes polling.    |
+| Recovering | Amber status banner while the live hook recovers from a dropped connection.    |
+| Empty      | Dashed placeholder when no events exist for the contract.                      |
+| Filtered   | Dashed placeholder when events exist but none match the topic filter/search.   |
+| Paused     | Gray "Paused" badge; polling stops until the user resumes it.                  |
+| Live       | Pulsing green "Live" badge with the current event count.                       |
 
 Each event row shows its decoded topics, a success/failed badge from `inSuccessfulContractCall`, the decoded value (with a "raw" marker when decoding failed), the ledger number, a truncated transaction hash, and the ledger close time. The footer offers "load more" for historical pages until history is exhausted.
 

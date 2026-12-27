@@ -1,6 +1,6 @@
 ---
-title: "CDN caching for the hooks bundle"
-description: "Configure cache headers and release-based invalidation for the hooks bundle served from a CDN."
+title: 'CDN caching for the hooks bundle'
+description: 'Configure cache headers and release-based invalidation for the hooks bundle served from a CDN.'
 ---
 
 The hooks bundle is a static asset, so it can be served from a CDN and cached aggressively. This guide covers the cache headers to send, how to invalidate the bundle on release, and a small example you can adapt to your setup.
@@ -20,6 +20,7 @@ A safe default for versioned assets:
 
 ``jhttp
 Cache-Control: public, max-age=31536000, immutable
+
 ```
 
 The `immutable` directive tells clients and intermediaries not to revalidate the resource, which is correct because the URL changes whenever the content changes.

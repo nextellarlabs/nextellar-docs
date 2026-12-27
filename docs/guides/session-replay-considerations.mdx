@@ -43,7 +43,13 @@ These controls are defense in depth, not a guarantee that recordings are anonymo
 Mark sensitive UI regions in the application, then map these conceptual selectors to the blocking and masking options supported by your replay provider. Provider APIs and the point at which they apply masking differ, so verify the resulting recording rather than copying these option names as a specific SDK contract.
 
 ```tsx
-function PaymentReview({ recipient, amount }: { recipient: string; amount: string }) {
+function PaymentReview({
+  recipient,
+  amount,
+}: {
+  recipient: string;
+  amount: string;
+}) {
   return (
     <section data-replay="block" aria-label="Payment details">
       <p>Recipient: {recipient}</p>

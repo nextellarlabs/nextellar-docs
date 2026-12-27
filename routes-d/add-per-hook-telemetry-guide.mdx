@@ -39,9 +39,9 @@ Keep telemetry designed around aggregation and anonymity from the start:
 The following example wraps a hook with a small helper that records invocations, outcomes, and bucketed latency. The helper accepts only a hook name and a closed set of outcomes, so it cannot accidentally leak arguments or identifiers.
 
 ```ts
-import type { HookContext } from "stellar";
+import type { HookContext } from 'stellar';
 
-type HookOutcome = "success" | "failure" | "skip";
+type HookOutcome = 'success' | 'failure' | 'skip';
 
 const latencyBuckets = [10, 100, 1000] as const;
 
@@ -56,18 +56,18 @@ function bucketLatency(msLabel: string): string {
 export async function withTelemetry<T>(
   hookName: string,
   ctx: HookContext,
-  fn: () => Promise<T>,
+  fn: () => Promise<T>
 ): Promise<T> {
   const start = Date.now();
-  let outcome: HookOutcome = "success";
+  let outcome: HookOutcome = 'success';
   try {
     return await fn();
   } catch (err) {
-    outcome = "failure";
+    outcome = 'failure';
     throw err;
   } finally {
-    ctx.metrics.increment("hook_invocations", { hook: hookName, outcome });
-    ctx.metrics.increment("hook_latency", {
+    ctx.metrics.increment('hook_invocations', { hook: hookName, outcome });
+    ctx.metrics.increment('hook_latency', {
       hook: hookName,
       bucket: bucketLatency(String(Date.now() - start)),
     });
@@ -75,7 +75,7 @@ export async function withTelemetry<T>(
 }
 
 export async function onBeforeSubmit(ctx: HookContext): Promise<void> {
-  await withTelemetry("before_submit", ctx, async () => {
+  await withTelemetry('before_submit', ctx, async () => {
     await ctx.validate();
   });
 }

@@ -35,11 +35,7 @@ The SDK exposes `nativeToScVal`, `scValToNative`, and the generated XDR classes.
 ```ts
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import {
-  nativeToScVal,
-  scValToNative,
-  xdr,
-} from '@stellar/stellar-sdk';
+import { nativeToScVal, scValToNative, xdr } from '@stellar/stellar-sdk';
 
 describe('ScVal XDR properties', () => {
   it('preserves primitive values through an XDR round trip', () => {
@@ -48,7 +44,7 @@ describe('ScVal XDR properties', () => {
         fc.oneof(
           fc.string(),
           fc.boolean(),
-          fc.integer({ min: -100_000, max: 100_000 }),
+          fc.integer({ min: -100_000, max: 100_000 })
         ),
         (value) => {
           const original = nativeToScVal(value);
@@ -57,9 +53,9 @@ describe('ScVal XDR properties', () => {
 
           expect(scValToNative(decoded)).toEqual(value);
           expect(decoded.switch()).toBe(original.switch());
-        },
+        }
       ),
-      { numRuns: 200 },
+      { numRuns: 200 }
     );
   });
 
@@ -70,7 +66,7 @@ describe('ScVal XDR properties', () => {
         const second = nativeToScVal(value).toXDR('base64');
 
         expect(second).toBe(first);
-      }),
+      })
     );
   });
 });
@@ -94,7 +90,7 @@ fc.assert(
     const decoded = xdr.ScVal.fromXDR(encoded, 'base64');
 
     expect(scValToNative(decoded)).toBe(value);
-  }),
+  })
 );
 ```
 

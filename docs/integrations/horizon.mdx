@@ -238,6 +238,7 @@ Horizon returns specific error codes. Hooks handle common ones:
 | 5xx (e.g. 504) | Server error/timeout | `Network error: ...`              |
 | tx_bad_seq     | Sequence mismatch    | Retry needed                      |
 | op_underfunded | Insufficient balance | Payment failed                    |
+
 ```tsx
 const { balances, loading, error } = useStellarBalances(publicKey);
 

@@ -30,7 +30,8 @@ The `useClaimableBalances` hook loads every [claimable balance](/docs/guides/cla
 import { useClaimableBalances } from '@/hooks/useClaimableBalances';
 
 export default function ClaimableBalances() {
-  const { balances, loading, error, refresh, claimBalance } = useClaimableBalances();
+  const { balances, loading, error, refresh, claimBalance } =
+    useClaimableBalances();
 
   if (loading) return <p>Loading claimable balances...</p>;
   if (error) return <p role="alert">Error: {error.message}</p>;
@@ -42,7 +43,8 @@ export default function ClaimableBalances() {
       <ul>
         {balances.map((balance) => (
           <li key={balance.id}>
-            {balance.amount} {balance.asset_type === 'native' ? 'XLM' : balance.asset_code}
+            {balance.amount}{' '}
+            {balance.asset_type === 'native' ? 'XLM' : balance.asset_code}
             <button
               disabled={!balance.isClaimable}
               onClick={async () => {
@@ -83,10 +85,10 @@ interface UseClaimableBalancesOptions {
 }
 ```
 
-| Option       | Type                    | Default                                                        | Description                                                  |
-| ------------ | ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------ |
-| `horizonUrl` | `string`                | `WalletProvider` config, then `https://horizon-testnet.stellar.org` | Horizon server used to load and submit                       |
-| `network`    | `'TESTNET' \| 'PUBLIC'` | `WalletProvider` network, then `TESTNET`                       | Network passphrase used to build the claim transaction       |
+| Option       | Type                    | Default                                                             | Description                                            |
+| ------------ | ----------------------- | ------------------------------------------------------------------- | ------------------------------------------------------ |
+| `horizonUrl` | `string`                | `WalletProvider` config, then `https://horizon-testnet.stellar.org` | Horizon server used to load and submit                 |
+| `network`    | `'TESTNET' \| 'PUBLIC'` | `WalletProvider` network, then `TESTNET`                            | Network passphrase used to build the claim transaction |
 
 Both options fall back to `WalletProvider`: when `network` is not passed, the provider's network passphrase is used.
 
@@ -98,17 +100,19 @@ interface ClaimableBalancesState {
   loading: boolean;
   error: Error | null;
   refresh: () => Promise<void>;
-  claimBalance: (balanceId: string) => Promise<Horizon.HorizonApi.SubmitTransactionResponse>;
+  claimBalance: (
+    balanceId: string
+  ) => Promise<Horizon.HorizonApi.SubmitTransactionResponse>;
 }
 ```
 
-| Field          | Description                                                                                                  |
-| -------------- | ------------------------------------------------------------------------------------------------------------ |
-| `balances`     | Claimable balances where the connected wallet is a claimant. Empty when no wallet is connected.             |
-| `loading`      | `true` while the list is being fetched.                                                                      |
-| `error`        | Last load or claim error, or `null`.                                                                         |
-| `refresh`      | Re-fetches the list. A call made while a request is already in flight is ignored.                            |
-| `claimBalance` | Claims a balance by ID and resolves with Horizon's submit response. Refreshes the list after success.       |
+| Field          | Description                                                                                           |
+| -------------- | ----------------------------------------------------------------------------------------------------- |
+| `balances`     | Claimable balances where the connected wallet is a claimant. Empty when no wallet is connected.       |
+| `loading`      | `true` while the list is being fetched.                                                               |
+| `error`        | Last load or claim error, or `null`.                                                                  |
+| `refresh`      | Re-fetches the list. A call made while a request is already in flight is ignored.                     |
+| `claimBalance` | Claims a balance by ID and resolves with Horizon's submit response. Refreshes the list after success. |
 
 ### Types
 
@@ -147,13 +151,13 @@ type ClaimableBalancePredicate = {
 
 `isClaimable` is computed once, when the list loads, using the current time:
 
-| Predicate                          | Claimable when                                                                 |
-| ---------------------------------- | ------------------------------------------------------------------------------ |
-| `unconditional` or empty predicate | Always                                                                         |
-| `abs_before_epoch` / `abs_before`  | Now is before the deadline (epoch seconds or an ISO date)                       |
-| `rel_before`                       | Now is before `last_modified_time` + `rel_before` seconds                       |
-| `and` / `or` / `not`               | Combined from the nested predicates                                            |
-| anything else                      | Never (unknown predicates are treated as not claimable)                        |
+| Predicate                          | Claimable when                                            |
+| ---------------------------------- | --------------------------------------------------------- |
+| `unconditional` or empty predicate | Always                                                    |
+| `abs_before_epoch` / `abs_before`  | Now is before the deadline (epoch seconds or an ISO date) |
+| `rel_before`                       | Now is before `last_modified_time` + `rel_before` seconds |
+| `and` / `or` / `not`               | Combined from the nested predicates                       |
+| anything else                      | Never (unknown predicates are treated as not claimable)   |
 
 `rel_before` is measured from the balance's `last_modified_time`. `claimBalance` checks the predicate again at claim time, so a deadline that passes after loading is caught before anything is signed.
 
@@ -161,26 +165,26 @@ type ClaimableBalancePredicate = {
 
 ### Loading
 
-| Situation                         | Result                                                                            |
-| --------------------------------- | --------------------------------------------------------------------------------- |
-| No wallet connected               | `balances` is `[]`, `error` is `null`; nothing is fetched                         |
-| Horizon returns 404               | Treated as no balances: `balances` is `[]`, `error` is `null`                     |
-| Other 4xx                         | `error`: `Client error: <message> (Status: <code>)`                               |
-| 5xx or a failed `fetch`           | `error`: `Network error: <message>`                                               |
-| Invalid `horizonUrl`              | `error`: `Invalid Horizon URL: <url>`                                             |
-| Rendered on the server            | `error`: `Browser environment required`                                           |
+| Situation               | Result                                                        |
+| ----------------------- | ------------------------------------------------------------- |
+| No wallet connected     | `balances` is `[]`, `error` is `null`; nothing is fetched     |
+| Horizon returns 404     | Treated as no balances: `balances` is `[]`, `error` is `null` |
+| Other 4xx               | `error`: `Client error: <message> (Status: <code>)`           |
+| 5xx or a failed `fetch` | `error`: `Network error: <message>`                           |
+| Invalid `horizonUrl`    | `error`: `Invalid Horizon URL: <url>`                         |
+| Rendered on the server  | `error`: `Browser environment required`                       |
 
 ### Claiming
 
 `claimBalance` **throws**, so wrap it in `try`/`catch`:
 
-| Message                                          | Cause                                                              |
-| ------------------------------------------------ | ------------------------------------------------------------------ |
-| `Wallet not connected`                           | No connected wallet                                                |
-| `Horizon server not initialized`                 | The Horizon client could not be created                            |
-| `Claimable balance not found`                    | The ID is not in the current `balances` list (try `refresh()`)     |
-| `Claimable balance is not currently claimable`   | The connected wallet's predicate is not satisfied right now        |
-| Wallet or Horizon error                          | Signing was rejected, or the submit failed; also stored in `error` |
+| Message                                        | Cause                                                              |
+| ---------------------------------------------- | ------------------------------------------------------------------ |
+| `Wallet not connected`                         | No connected wallet                                                |
+| `Horizon server not initialized`               | The Horizon client could not be created                            |
+| `Claimable balance not found`                  | The ID is not in the current `balances` list (try `refresh()`)     |
+| `Claimable balance is not currently claimable` | The connected wallet's predicate is not satisfied right now        |
+| Wallet or Horizon error                        | Signing was rejected, or the submit failed; also stored in `error` |
 
 ## Examples
 
@@ -203,11 +207,14 @@ async function claim(id: string) {
 ### Show who else can claim
 
 ```tsx
-{balance.claimants.map((claimant) => (
-  <span key={claimant.destination}>
-    {claimant.destination.slice(0, 6)}…{claimant.isClaimable ? ' (you, claimable)' : ''}
-  </span>
-))}
+{
+  balance.claimants.map((claimant) => (
+    <span key={claimant.destination}>
+      {claimant.destination.slice(0, 6)}…
+      {claimant.isClaimable ? ' (you, claimable)' : ''}
+    </span>
+  ));
+}
 ```
 
 ## Related

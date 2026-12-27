@@ -11,25 +11,25 @@ Flags are grouped by category and include default values where relevant.
 
 Use the table below to find the exact flag name, alias, default, and a short description.
 
-| Category     | Flag                     | Alias | Default                               | Description                                                                  |
-| ------------ | ------------------------ | ----- | ------------------------------------- | ---------------------------------------------------------------------------- |
-| Language     | `--typescript`           | `-t`  | `true`                                | Generate a TypeScript project (default).                                     |
+| Category     | Flag                     | Alias | Default                               | Description                                                                                           |
+| ------------ | ------------------------ | ----- | ------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Language     | `--typescript`           | `-t`  | `true`                                | Generate a TypeScript project (default).                                                              |
 | Language     | `--javascript`           | `-j`  | `false`                               | Generate a JavaScript project instead of TypeScript. Supports all templates (default, minimal, defi). |
-| Network      | `--horizon-url <url>`    |       | `https://horizon-testnet.stellar.org` | Override the default Horizon API endpoint.                                   |
-| Network      | `--soroban-url <url>`    |       | `https://soroban-testnet.stellar.org` | Override the default Soroban RPC endpoint.                                   |
-| Wallet       | `--wallets <list>`       | `-w`  | `freighter,albedo,lobstr`             | Comma-separated list of wallet adapters to include.                          |
-| Template     | `--example <name>`       | `-e`  | none                                  | Use a named example template for the generated project.                      |
-| Installation | `--skip-install`         |       | `false`                               | Generate files but skip automatic dependency installation.                   |
-| Installation | `--package-manager <pm>` |       | Auto-detected                         | Choose `npm`, `yarn`, or `pnpm` for install.                                 |
-| Installation | `--install-timeout <ms>` |       | `1200000`                             | Set dependency install timeout in milliseconds.                              |
-| Automation   | `--defaults`             | `-d`  | `false`                               | Skip prompts and use default settings.                                       |
-| Scaffold     | `--force`                |       | `false`                               | Overwrite an existing project directory. See warning below.                  |
-| Telemetry    | `--no-telemetry`         |       | `false`                               | Disable telemetry for the current scaffold invocation.                       |
-| Feature Add  | `--list`                 |       | `false`                               | List available features for `nextellar add`, grouped into hooks/providers and UI components. |
-| Feature Add  | `--force`                |       | `false`                               | Force feature addition, overwriting existing files.                          |
-| Deployment   | `--dry-run`              |       | `false`                               | Validate deployment without creating a final bundle.                         |
-| Information  | `--help`                 | `-h`  | `false`                               | Show CLI help text.                                                          |
-| Information  | `--version`              | `-v`  | `false`                               | Print the installed Nextellar CLI version.                                   |
+| Network      | `--horizon-url <url>`    |       | `https://horizon-testnet.stellar.org` | Override the default Horizon API endpoint.                                                            |
+| Network      | `--soroban-url <url>`    |       | `https://soroban-testnet.stellar.org` | Override the default Soroban RPC endpoint.                                                            |
+| Wallet       | `--wallets <list>`       | `-w`  | `freighter,albedo,lobstr`             | Comma-separated list of wallet adapters to include.                                                   |
+| Template     | `--example <name>`       | `-e`  | none                                  | Use a named example template for the generated project.                                               |
+| Installation | `--skip-install`         |       | `false`                               | Generate files but skip automatic dependency installation.                                            |
+| Installation | `--package-manager <pm>` |       | Auto-detected                         | Choose `npm`, `yarn`, or `pnpm` for install.                                                          |
+| Installation | `--install-timeout <ms>` |       | `1200000`                             | Set dependency install timeout in milliseconds.                                                       |
+| Automation   | `--defaults`             | `-d`  | `false`                               | Skip prompts and use default settings.                                                                |
+| Scaffold     | `--force`                |       | `false`                               | Overwrite an existing project directory. See warning below.                                           |
+| Telemetry    | `--no-telemetry`         |       | `false`                               | Disable telemetry for the current scaffold invocation.                                                |
+| Feature Add  | `--list`                 |       | `false`                               | List available features for `nextellar add`, grouped into hooks/providers and UI components.          |
+| Feature Add  | `--force`                |       | `false`                               | Force feature addition, overwriting existing files.                                                   |
+| Deployment   | `--dry-run`              |       | `false`                               | Validate deployment without creating a final bundle.                                                  |
+| Information  | `--help`                 | `-h`  | `false`                               | Show CLI help text.                                                                                   |
+| Information  | `--version`              | `-v`  | `false`                               | Print the installed Nextellar CLI version.                                                            |
 
 ## How to use this table
 
@@ -68,10 +68,11 @@ npx nextellar my-app --force
 ```
 
 <Note type="warning">
-  `--force` deletes the existing directory before scaffolding — this cannot be undone. In an
-  interactive terminal (both stdin and stdout are a TTY) it asks you to confirm first, unless
-  `--defaults` is also set. In CI, in a non-TTY shell, or when `--defaults` is set, it deletes the
-  directory immediately with no confirmation prompt.
+  `--force` deletes the existing directory before scaffolding — this cannot be
+  undone. In an interactive terminal (both stdin and stdout are a TTY) it asks
+  you to confirm first, unless `--defaults` is also set. In CI, in a non-TTY
+  shell, or when `--defaults` is set, it deletes the directory immediately with
+  no confirmation prompt.
 </Note>
 
 Feature add options are used with `nextellar add`:

@@ -12,7 +12,7 @@
  * Validation: scripts/validate-sidebar.cjs
  * Future additions → run validation script first:
  *   node scripts/validate-sidebar.cjs
-*/
+ */
 import React from 'react';
 import {
   Component,
@@ -315,6 +315,10 @@ export const sidebarNav: SidebarSection[] = [
         href: '/docs/guides/bundle-size-analysis',
       },
       {
+        title: 'Stellar Memo Best Practices',
+        href: '/docs/guides/stellar-memo-best-practices',
+      },
+      {
         title: 'Transaction Batching',
         href: '/docs/guides/transaction-batching',
       },
@@ -542,6 +546,14 @@ export const sidebarNav: SidebarSection[] = [
       {
         title: 'Diagram & Image Style',
         href: '/docs/guides/diagram-image-style',
+      },
+      {
+        title: 'Stellar Memo Best Practices',
+        href: '/docs/guides/stellar-memo-best-practices',
+      },
+      {
+        title: 'Optimizing Transaction Sizes',
+        href: '/docs/guides/optimizing-transaction-sizes',
       },
       {
         title: 'Screenshot Workflow',

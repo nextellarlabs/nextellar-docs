@@ -66,12 +66,12 @@ Vercel distinguishes between variables available at build time, at runtime, and 
 
 Only variables prefixed with `NEXT_PUBLIC_` are exposed to the browser. Everything else stays on the server.
 
-| Variable | Exposed to browser? | Typical use |
-| --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Yes | Canonical URL for metadata, sitemap, Open Graph |
-| `NEXT_PUBLIC_ANALYTICS_ID` | Yes | Client-side analytics key |
-| `DATABASE_URL` | No | Server-only secrets |
-| `VERCEL_URL` | No (injected by Vercel) | Preview deployment URL |
+| Variable                   | Exposed to browser?     | Typical use                                     |
+| -------------------------- | ----------------------- | ----------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`     | Yes                     | Canonical URL for metadata, sitemap, Open Graph |
+| `NEXT_PUBLIC_ANALYTICS_ID` | Yes                     | Client-side analytics key                       |
+| `DATABASE_URL`             | No                      | Server-only secrets                             |
+| `VERCEL_URL`               | No (injected by Vercel) | Preview deployment URL                          |
 
 ### Where to set them
 
@@ -85,18 +85,20 @@ Set the same variable value for both **Production** and **Preview** if you want 
 
 ### Recommended variables for this docs site
 
-| Name | Scope | Value |
-| --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Production | `https://docs.nextellar.dev` |
-| `NEXT_PUBLIC_SITE_URL` | Preview | Leave unset — the code should fall back to `VERCEL_URL` |
-| `NEXT_PUBLIC_ANALYTICS_ID` | All | Your analytics provider's public key |
+| Name                       | Scope      | Value                                                   |
+| -------------------------- | ---------- | ------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`     | Production | `https://docs.nextellar.dev`                            |
+| `NEXT_PUBLIC_SITE_URL`     | Preview    | Leave unset — the code should fall back to `VERCEL_URL` |
+| `NEXT_PUBLIC_ANALYTICS_ID` | All        | Your analytics provider's public key                    |
 
 `VERCEL_URL` is injected automatically for every deployment and reflects the current deployment's hostname. Use it as a fallback when building absolute URLs:
 
 ```ts
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000');
+  (process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : 'http://localhost:3000');
 ```
 
 ### Redeploy after changing env vars
@@ -120,7 +122,11 @@ Then in your root layout (`src/app/layout.tsx`):
 ```tsx
 import { Analytics } from '@vercel/analytics/next';
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en">
       <body>
@@ -161,7 +167,9 @@ Whichever you pick, load the script inside a client component and read the publi
 Guard analytics initialization so it does not fire during local development:
 
 ```tsx
-{process.env.NODE_ENV === 'production' && <Analytics />}
+{
+  process.env.NODE_ENV === 'production' && <Analytics />;
+}
 ```
 
 Otherwise your local browsing shows up in production dashboards.

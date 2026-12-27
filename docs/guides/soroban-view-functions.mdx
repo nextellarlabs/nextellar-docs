@@ -172,7 +172,13 @@ impl CounterContract {
 A client reads `get_counter` by simulating the invocation. No signature, no submission:
 
 ```javascript
-import { Contract, rpc, TransactionBuilder, Networks, Account } from '@stellar/stellar-sdk';
+import {
+  Contract,
+  rpc,
+  TransactionBuilder,
+  Networks,
+  Account,
+} from '@stellar/stellar-sdk';
 
 const server = new rpc.Server('https://soroban-testnet.stellar.org');
 const contract = new Contract('C...');

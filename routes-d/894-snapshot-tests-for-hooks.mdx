@@ -18,11 +18,11 @@ import { renderHook } from '@testing-library/react';
 
 Choose the matcher based on how the expected output should be maintained:
 
-| Matcher | Use it when |
-| --- | --- |
-| `toMatchSnapshot()` | The expected output is large enough to keep in a separate snapshot file, or several tests share the same snapshot workflow. |
-| `toMatchInlineSnapshot()` | The expected output is short and keeping it beside the test makes changes easy to review. |
-| `toEqual()` or focused matchers | The expected behavior is small and explicit assertions communicate it more clearly than a snapshot. |
+| Matcher                         | Use it when                                                                                                                 |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `toMatchSnapshot()`             | The expected output is large enough to keep in a separate snapshot file, or several tests share the same snapshot workflow. |
+| `toMatchInlineSnapshot()`       | The expected output is short and keeping it beside the test makes changes easy to review.                                   |
+| `toEqual()` or focused matchers | The expected behavior is small and explicit assertions communicate it more clearly than a snapshot.                         |
 
 Use the matcher conventions already established in the project. For Jest, snapshot matchers are also built in; use its configured test imports and runner instead of adding Vitest-specific setup.
 
@@ -37,7 +37,8 @@ import { useMemo } from 'react';
 
 function useValidationSummary(errors: Record<string, string>) {
   return useMemo(
-    () => Object.entries(errors).map(([field, message]) => `${field}: ${message}`),
+    () =>
+      Object.entries(errors).map(([field, message]) => `${field}: ${message}`),
     [errors]
   );
 }
