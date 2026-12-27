@@ -1,0 +1,173 @@
+---
+title: useSep10Auth
+description: Authenticate a Stellar account with an anchor using SEP-10 and manage the resulting JWT
+date: 2026-12-18
+---
+
+# useSep10Auth
+
+The `useSep10Auth` hook signs a user in to a Stellar anchor with [SEP-10](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0010.md) web authentication. It fetches a challenge transaction, verifies it, asks the wallet to sign it, and exchanges it for a JWT. Pass that JWT to [`useSep6`](/docs/hooks/use-sep6), [`useSep12Kyc`](/docs/hooks/use-sep12-kyc) or [`useSep24Interactive`](/docs/hooks/use-sep24-interactive).
+
+<Note>
+  **Ships in:** default
+  <br />
+  Source: `src/hooks/useSep10Auth.ts`
+</Note>
+
+## Features
+
+- **Verifies before signing**: checks the server signature, home domain, web auth domain, time bounds and client account before the wallet is opened.
+- **Endpoint discovery**: reads `WEB_AUTH_ENDPOINT` and `SIGNING_KEY` from the anchor's `stellar.toml` unless you pass both.
+- **JWT caching**: reuses an unexpired JWT, so calling `authenticate` again does not ask for another signature.
+- **Runs on demand**: nothing happens on mount, because authentication opens a wallet prompt.
+
+Only classic `G...` accounts are supported. Contract accounts (`C...`) use SEP-45 instead.
+
+## Basic Usage
+
+```tsx
+'use client';
+
+import { useWallet } from '@/contexts';
+import { useSep10Auth } from '@/hooks/useSep10Auth';
+
+export default function AnchorSignIn() {
+  const { publicKey } = useWallet();
+  const { authenticate, logout, isAuthenticated, account, loading, error } =
+    useSep10Auth({ homeDomain: 'testanchor.stellar.org' });
+
+  const signIn = async () => {
+    if (!publicKey) return;
+    try {
+      await authenticate(publicKey);
+    } catch {
+      // Also stored in `error`, which is rendered below.
+    }
+  };
+
+  if (isAuthenticated) {
+    return (
+      <div>
+        <p>Signed in as {account}</p>
+        <button onClick={logout}>Sign out</button>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <button onClick={() => void signIn()} disabled={!publicKey || loading}>
+        {loading ? 'Waiting for signature...' : 'Sign in to anchor'}
+      </button>
+      {error && <p role="alert">{error.message}</p>}
+    </div>
+  );
+}
+```
+
+## API Reference
+
+### Signature
+
+```typescript
+useSep10Auth(options: UseSep10AuthOptions): UseSep10AuthReturn
+```
+
+### Options
+
+| Option              | Type           | Default                                 | Description                                                                                    |
+| ------------------- | -------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `homeDomain`        | `string`       | Required                                | The anchor's home domain, for example `testanchor.stellar.org`.                                |
+| `authEndpoint`      | `string`       | `WEB_AUTH_ENDPOINT` from `stellar.toml` | SEP-10 endpoint. Used only when `serverSigningKey` is also set.                                |
+| `serverSigningKey`  | `string`       | `SIGNING_KEY` from `stellar.toml`       | Account that must have signed the challenge. Used only when `authEndpoint` is also set.        |
+| `networkPassphrase` | `string`       | `WalletProvider` network, then testnet  | Network passphrase used to verify and sign the challenge.                                      |
+| `signTransaction`   | `Sep10Signer`  | The connected wallet                    | Signs the challenge XDR and returns the signed XDR.                                            |
+| `clientDomain`      | `string`       | `undefined`                             | Client domain, for anchors that verify wallets.                                                |
+| `allowHttp`         | `boolean`      | `undefined`                             | Allows `stellar.toml` over plain HTTP. Use for local development only.                         |
+| `persist`           | `boolean`      | `true`                                  | Stores the JWT in `localStorage`. When `false`, it is kept in memory only.                     |
+| `fetchImpl`         | `typeof fetch` | Global `fetch`                          | Custom `fetch` for the challenge and token requests. `stellar.toml` discovery does not use it. |
+
+```typescript
+type Sep10Signer = (
+  transactionXdr: string,
+  opts: { address: string; networkPassphrase: string }
+) => Promise<string>;
+```
+
+### Return Value
+
+| Field             | Type                                                             | Description                                                                                      |
+| ----------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `authenticate`    | `(account: string, opts?: { memo?: string }) => Promise<string>` | Resolves with a JWT, from the cache when possible. `memo` identifies a user of a shared account. |
+| `logout`          | `() => void`                                                     | Clears the current JWT from memory and storage, and ignores any sign-in still in progress.       |
+| `token`           | `string \| null`                                                 | The current JWT, or `null` when there is none or it has expired.                                 |
+| `account`         | `string \| null`                                                 | The account the JWT is for.                                                                      |
+| `expiresAt`       | `number \| null`                                                 | Expiry in milliseconds since the epoch. Also `null` when the JWT has no `exp` claim.             |
+| `isAuthenticated` | `boolean`                                                        | `true` while an unexpired JWT is held.                                                           |
+| `loading`         | `boolean`                                                        | `true` from the challenge request until the JWT arrives, including the wallet prompt.            |
+| `error`           | `Error \| null`                                                  | The last sign-in error.                                                                          |
+
+## JWT Lifetime
+
+- A JWT is treated as expired 30 seconds before its `exp` claim, and `isAuthenticated` changes to `false` at that point without user action.
+- JWTs are cached separately for each home domain, account and memo.
+- The stored JWT is not loaded on mount. After a page reload, `token` is `null` until you call `authenticate`, which then returns the stored JWT without a wallet prompt.
+- `logout` removes only the JWT the hook currently holds. After a reload, a stored JWT stays in `localStorage` until it is loaded by `authenticate` and then cleared.
+- Switching wallet accounts does not clear the JWT. Compare `account` with the connected `publicKey` before using `token`.
+
+<Note type="warning">
+  Scripts running on your page can read `localStorage`. Set `persist: false` if
+  you prefer a new wallet signature after each reload over storing the JWT.
+</Note>
+
+## Errors
+
+`authenticate` **rejects** on failure and also stores the error in `error`. The next call clears it.
+
+| Situation                                          | Error message                                                                                   |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `stellar.toml` has no `WEB_AUTH_ENDPOINT`          | `discoverSep10Endpoint: "<domain>" stellar.toml is missing WEB_AUTH_ENDPOINT.`                  |
+| `stellar.toml` has no `SIGNING_KEY`                | `discoverSep10Endpoint: "<domain>" stellar.toml is missing SIGNING_KEY.`                        |
+| Anchor rejects the challenge request               | `fetchSep10Challenge: server rejected the challenge request: <reason>`                          |
+| Challenge response has no transaction              | `fetchSep10Challenge: response is missing "transaction".`                                       |
+| Anchor and app use different networks              | `useSep10Auth: the anchor signed the challenge for "<network>", but this app uses "<network>".` |
+| Challenge is for another account                   | `verifySep10Challenge: challenge is for <account>, not the requested account <account>.`        |
+| Anchor rejects the signed challenge                | `submitSep10Challenge: server rejected the signed challenge: <reason>`                          |
+| Token response has no token                        | `submitSep10Challenge: response is missing "token".`                                            |
+| Other failed challenge checks, or a wallet refusal | The message from the Stellar SDK or the wallet                                                  |
+
+## Examples
+
+### Get a JWT just before a request
+
+Use the value `authenticate` returns. `token` from the current render can be missing or expired.
+
+```tsx
+const auth = useSep10Auth({ homeDomain: 'testanchor.stellar.org' });
+const sep24 = useSep24Interactive();
+
+async function deposit(publicKey: string, transferServer: string) {
+  const authToken = await auth.authenticate(publicKey);
+  await sep24.start({
+    transferServer,
+    kind: 'deposit',
+    authToken,
+    assetCode: 'USDC',
+    account: publicKey,
+    mode: 'iframe',
+  });
+}
+```
+
+### Authenticate a user of a shared account
+
+```tsx
+const jwt = await authenticate(publicKey, { memo: '12345' });
+```
+
+## Related
+
+- [`useSep6`](/docs/hooks/use-sep6): non-interactive deposits and withdrawals
+- [`useSep12Kyc`](/docs/hooks/use-sep12-kyc): submit customer information
+- [`useSep24Interactive`](/docs/hooks/use-sep24-interactive): anchor-hosted deposits and withdrawals
+- [Hook Reference & Edge Cases](/docs/hooks/hook-reference-edge-cases)

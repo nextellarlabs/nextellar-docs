@@ -14,11 +14,11 @@ Detailed reference for all command-line options available in Nextellar CLI.
 
 Generate a TypeScript project (default).
 
-````bash
+```bash
 nextellar my-app --typescript
 # or
 nextellar my-app -t
-```css
+```
 
 **Default:** `true`
 **Type:** Boolean
@@ -32,7 +32,7 @@ Generate a JavaScript project.
 nextellar my-app --javascript
 # or
 nextellar my-app -j
-```css
+```
 
 **Default:** `false`
 **Type:** Boolean
@@ -48,7 +48,7 @@ Override the default Horizon endpoint.
 
 ```bash
 nextellar my-app --horizon-url https://horizon.stellar.org
-```css
+```
 
 **Default:** `https://horizon-testnet.stellar.org`
 **Type:** String (URL)
@@ -66,7 +66,7 @@ Override the default Soroban RPC endpoint.
 
 ```bash
 nextellar my-app --soroban-url https://soroban-rpc.stellar.org
-```css
+```
 
 **Default:** `https://soroban-testnet.stellar.org`
 **Type:** String (URL)
@@ -87,7 +87,7 @@ Specify which wallet adapters to include.
 nextellar my-app --wallets freighter,xbull,ledger
 # or
 nextellar my-app -w freighter,albedo
-````
+```
 
 **Default:** `freighter,albedo,lobstr`
 **Type:** Comma-separated string
@@ -103,7 +103,7 @@ nextellar my-app -w freighter,albedo
 
 **Examples:**
 
-````bash
+```bash
 # Only Freighter
 nextellar my-app --wallets freighter
 
@@ -112,7 +112,7 @@ nextellar my-app --wallets freighter,xbull,ledger
 
 # All supported wallets
 nextellar my-app --wallets freighter,albedo,lobstr,xbull,ledger
-```css
+```
 
 ## Installation Options
 
@@ -122,7 +122,7 @@ Skip automatic dependency installation.
 
 ```bash
 nextellar my-app --skip-install
-````
+```
 
 **Default:** `false`
 **Type:** Boolean
@@ -134,10 +134,10 @@ nextellar my-app --skip-install
 
 **After Skipping:**
 
-````bash
+```bash
 cd my-app
 npm install  # or yarn install, pnpm install
-```css
+```
 
 ### --package-manager
 
@@ -145,7 +145,7 @@ Choose which package manager to use.
 
 ```bash
 nextellar my-app --package-manager pnpm
-```css
+```
 
 **Default:** Auto-detected
 **Type:** String
@@ -164,7 +164,7 @@ Set installation timeout in milliseconds.
 
 ```bash
 nextellar my-app --install-timeout 3600000
-```css
+```
 
 **Default:** `1200000` (20 minutes)
 **Type:** Number (milliseconds)
@@ -194,7 +194,7 @@ Skip prompts and use default values.
 nextellar my-app --defaults
 # or
 nextellar my-app -d
-```css
+```
 
 **Default:** `false`
 **Type:** Boolean
@@ -212,29 +212,52 @@ nextellar my-app -d
 
 The following options apply to the `nextellar add` command:
 
-### --list, -l
+### --list
 
-List all available features that can be added to the project.
+List every feature that can be added to the project. The CLI groups the output into two sections — `Hooks & providers:` and `UI components:` — so it is clear which entries are logic and providers and which are UI widgets.
 
 ```bash
 nextellar add --list
-# or
-nextellar add -l
-````
+```
+
+Output starts with an `Available features:` header and lists each feature id followed by a short description. A group is printed only when it has at least one feature:
+
+```text
+Available features:
+
+Hooks & providers:
+  wallet                   Wallet connection: WalletProvider, WalletConnectButton, stellar-wallet-kit, useStellarWallet
+  balances                 Account balances: useStellarBalances hook
+  payments                 Send payments: useStellarPayment hook
+  history                  Transaction history: useTransactionHistory hook
+  trustlines               Trust lines: useTrustlines hook
+  defi                     DEX / order book: useOfferBook and useTrustlines
+  contracts                Soroban contracts: useSorobanContract, useSorobanEvents
+  contract-event-history   Historical Soroban contract events with pagination: useContractEventHistory hook
+
+UI components:
+  network-switcher         NetworkSwitcher component (testnet/mainnet toggle)
+  balance-display          BalanceDisplay component (renders useStellarBalances)
+  send-form                SendForm component (renders useStellarPayment)
+  receive-form             ReceiveForm component (QR code + address display for incoming payments)
+  transaction-list         TransactionList component (renders useTransactionHistory)
+  contract-call            ContractCallForm + ContractCallPreview components (build, simulate, and submit a Soroban contract call)
+  components               All Nextellar UI components and the hooks they render
+```
+
+Pass any listed id to `nextellar add` to install it along with its dependencies. See [Add Command Feature Catalog](/docs/cli/add-feature-catalog) for what each feature installs.
 
 **Type:** Boolean
 **Status:** Supported
 
 ---
 
-### --force, -f
+### --force
 
 Force addition of a feature, overwriting existing files without prompting.
 
 ```bash
 nextellar add freighter --force
-# or
-nextellar add freighter -f
 ```
 
 **Default:** `false`
@@ -299,11 +322,11 @@ nextellar deploy --dry-run
 
 Display CLI version.
 
-````bash
+```bash
 nextellar --version
 # or
 nextellar -v
-```css
+```
 
 **Output:** Version number (e.g., `1.0.4`)
 
@@ -315,7 +338,7 @@ Display help information.
 nextellar --help
 # or
 nextellar -h
-````
+```
 
 **Output:** Complete usage guide with all options
 
@@ -397,11 +420,11 @@ nextellar my-dapp-2024
 
 **Invalid:**
 
-````bash
+```bash
 nextellar "my app"        # Spaces not allowed
 nextellar my@app          # Special characters not allowed
 nextellar ../my-app       # Path traversal not allowed
-```bash
+```
 
 ### URLs
 
@@ -419,5 +442,8 @@ nextellar ../my-app       # Path traversal not allowed
 
 - [CLI Commands](/docs/cli/commands) - Command reference
 - [Configuration](/docs/cli/configuration) - Project configuration
-- [Troubleshooting](/docs/troubleshooting/installation-issues) - Common issues
-````
+- [Troubleshooting](/docs/troubleshooting/common-error-messages) - Common issues
+
+```
+
+```

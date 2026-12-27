@@ -1,0 +1,138 @@
+---
+title: Bundler Choices Deep Dive
+description: Compare webpack, Turbopack, Vite, and related bundlers for Nextellar apps and the docs site, including the current choice and the tradeoffs that drove it.
+date: 2026-12-19
+---
+
+# Bundler Choices Deep Dive
+
+Nextellar scaffolds Next.js + Stellar dApps, and this documentation site is itself a Next.js app. Bundler choice affects local startup time, production output, wallet SDK compatibility, and how custom Node polyfills behave.
+
+This page compares the realistic candidates and records the current choice.
+
+See also: [Contributing](/docs/guides/contributing), [Performance Budget Guide](/docs/guides/performance-budget-guide), [Project Structure](/docs/getting-started/project-structure).
+
+---
+
+## What a bundler does in this project
+
+A bundler:
+
+- Resolves TypeScript, MDX, CSS, and wallet SDK imports into browser and server graphs
+- Splits client and server code for the Next.js App Router
+- Applies environment replacement (`NEXT_PUBLIC_*`)
+- Optionally analyzes bundle size for Stellar SDK + wallet kit weight
+
+Wallet libraries and `@stellar/stellar-sdk` are sensitive to how Node builtins (`crypto`, `buffer`, `stream`) are polyfilled. A bundler change is never "just faster compiles" for this stack.
+
+---
+
+## Candidates
+
+### Turbopack (current Next.js default)
+
+**Strengths**
+
+- Default in Next.js 16 for `next dev` and increasingly for `next build`
+- Fast refresh on large route trees
+- First-party support from the Next.js team, which matters because Nextellar is a Next.js CLI
+
+**Tradeoffs**
+
+- Some webpack-only plugins and custom `webpack()` hooks do not apply
+- Ecosystem examples for Stellar dApps still often assume webpack
+- Debugging a Turbopack-only failure can require falling back to `--webpack`
+
+### webpack
+
+**Strengths**
+
+- Mature plugin ecosystem (`webpack-bundle-analyzer`, custom fallbacks)
+- Predictable polyfill configuration for Stellar SDK
+- Widely documented in existing Nextellar and Stellar examples
+
+**Tradeoffs**
+
+- Slower cold starts and rebuilds than Turbopack on large apps
+- Next.js treats webpack as the compatibility path, not the future default
+- Extra config surface (`config.cache`, fallbacks) that scaffolded apps must keep in sync
+
+### Vite / Rollup
+
+**Strengths**
+
+- Excellent DX for plain React SPAs
+- Fast HMR and a simple plugin model
+
+**Tradeoffs**
+
+- Nextellar's value is Next.js App Router scaffolding, not a Vite SPA
+- Switching the docs site or CLI templates to Vite would drop server components, route handlers, and the current deploy story
+- Not a candidate unless Nextellar adds a separate non-Next template
+
+### esbuild / Parcel / Rspack
+
+**Strengths**
+
+- Very fast transforms; Rspack is webpack-compatible in many cases
+
+**Tradeoffs**
+
+- Not the bundler Next.js uses as the supported application pipeline
+- Adopting them would mean fighting the framework rather than configuring it
+- Useful as internal tools (for example a one-off script bundler), not as the app bundler
+
+---
+
+## Tradeoffs in this project context
+
+| Concern                               | Turbopack                       | webpack                   | Vite                       |
+| ------------------------------------- | ------------------------------- | ------------------------- | -------------------------- |
+| Matches Nextellar templates           | Yes                             | Compatibility path        | No                         |
+| Dev speed on docs + dApp routes       | Strong                          | Adequate                  | Strong, wrong framework    |
+| Stellar SDK polyfills                 | Improving; verify each SDK bump | Well understood           | Possible, but custom       |
+| Custom webpack hooks in `next.config` | Ignored unless `--webpack`      | Applied                   | N/A                        |
+| Bundle analysis                       | Use Next.js / Turbopack tooling | `webpack-bundle-analyzer` | `rollup-plugin-visualizer` |
+| Contributor familiarity               | Growing                         | Highest today             | High outside Next.js       |
+
+The docs site currently sets `turbopack: {}` in `next.config.ts` and keeps a small `webpack()` hook that disables cache when someone runs with `--webpack`. That split is intentional: default to Turbopack, keep a documented escape hatch.
+
+Scaffolded Nextellar apps should follow the same rule unless a wallet or SDK issue is proven to be Turbopack-specific.
+
+---
+
+## Current choice and rationale
+
+**Current choice:** Turbopack as the default Next.js bundler, with webpack retained as a compatibility fallback.
+
+**Rationale:**
+
+1. Nextellar generates Next.js apps. The supported bundler is the one Next.js ships.
+2. The docs site already runs Next.js 16, where Turbopack is the default.
+3. webpack remains available for analyzing bundles and for isolating Turbopack-only bugs.
+4. Vite would optimize a different product (SPA) than the one Nextellar ships.
+
+Revisit this choice if a supported wallet kit cannot load under Turbopack, or if production `next build` output diverges from webpack in a way that breaks signing or RPC calls.
+
+---
+
+## How to evaluate a bundler change
+
+Before switching a template or the docs site:
+
+1. `pnpm dev` and `pnpm build` both succeed.
+2. Wallet connect, sign, and submit work on testnet.
+3. `@stellar/stellar-sdk` imports do not pull Node builtins into the client graph unexpectedly.
+4. Bundle size stays within the [performance budget](/docs/guides/performance-budget-guide).
+5. Docs MDX pages still render, including custom components.
+
+Record the Next.js version, bundler flag, and SDK versions in the PR. A bundler change without those notes is not reviewable.
+
+---
+
+## Practical guidance
+
+- Prefer framework defaults. Do not add a second bundler to a Nextellar app without a measured reason.
+- If a library README says "edit `webpack.config.js`", translate that into `next.config.ts` and test both Turbopack and `--webpack`.
+- Use bundle analysis when adding wallet kits or charting libraries; those dominate client weight more often than the bundler itself.
+- Keep polyfill and alias config in one place so scaffolded apps do not drift from the docs site.

@@ -1,0 +1,139 @@
+---
+title: ContractEventFeed
+description: Live, virtualized feed of decoded Soroban contract events shipped in the default Nextellar template
+date: 2026-12-17
+---
+
+# ContractEventFeed
+
+`ContractEventFeed` is a live feed of decoded Soroban contract events. It merges real-time polling (`useSorobanEvents`) with cursor-based historical pagination (`useContractEventHistory`), deduplicates events by id, and renders them newest-ledger-first in a virtualized scroll viewport. Users can pause or resume polling, refresh manually, filter by topic with quick-filter pills or a search box, and page back through history with a "load more" footer.
+
+The component ships in the **default** template only (`src/components/ContractEventFeed.tsx`); it is not included in the `full` or `js-template` scaffolds. It works with or without an `I18nProvider`: when the provider is present, strings come from the `contractEventFeed` locale namespace; otherwise built-in English strings are used.
+
+## Basic Usage
+
+```tsx
+import ContractEventFeed from '@/components/ContractEventFeed';
+
+export default function EventsPage() {
+  return (
+    <ContractEventFeed contractId="CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4" />
+  );
+}
+```
+
+Only `contractId` is required. Polling starts automatically every 10 seconds, and historical events load alongside the live stream.
+
+## Props
+
+| Prop             | Type                                   | Default | Description                                                                 |
+| ---------------- | -------------------------------------- | ------- | --------------------------------------------------------------------------- |
+| `contractId`     | `string`                               | -       | Soroban contract address to stream and paginate events for. Required.       |
+| `sorobanRpc`     | `string`                               | -       | Soroban RPC endpoint URL passed to both hooks.                              |
+| `startLedger`    | `number`                               | -       | Starting ledger for historical pagination (`useContractEventHistory`).      |
+| `fromCursor`     | `string`                               | -       | Starting cursor for live polling (`useSorobanEvents`).                      |
+| `pollIntervalMs` | `number \| null`                       | `10000` | Polling interval in milliseconds. Pass `null` to disable live polling.      |
+| `topics`         | `string[][]`                           | -       | RPC-level XDR topic filters passed to both hooks.                           |
+| `limit`          | `number`                               | `100`   | Maximum number of events per RPC page.                                      |
+| `height`         | `number`                               | `480`   | Height of the virtualized scroll viewport in pixels.                        |
+| `itemHeight`     | `number`                               | `116`   | Fixed row height in pixels used for virtualization math.                    |
+| `overscan`       | `number`                               | `5`     | Extra rows rendered above and below the viewport.                           |
+| `onEventSelect`  | `(event: DecodedContractEvent) => void` | -      | Called when a user clicks an event row or activates it with Enter/Space.    |
+| `className`      | `string`                               | `''`    | Extra CSS classes applied to the root section.                              |
+| `events`         | `SorobanEvent[]`                       | -       | Controlled events override; pauses RPC polling and renders these directly.  |
+| `loading`        | `boolean`                              | -       | Loading override for controlled previews.                                   |
+| `error`          | `Error \| null`                        | -       | Error override for controlled previews.                                     |
+| `isRecovering`   | `boolean`                              | -       | Recovering-state override for controlled previews.                          |
+
+The `onEventSelect` callback receives a `DecodedContractEvent`: the `raw` `SorobanEvent`, its `decodedTopics` and `decodedValue` as display strings, and a `decodeFailed` flag that is `true` when XDR decoding failed and raw values are shown instead.
+
+## Handling Selection
+
+```tsx
+import ContractEventFeed, {
+  type DecodedContractEvent,
+} from '@/components/ContractEventFeed';
+
+export default function EventsPage() {
+  const handleSelect = (event: DecodedContractEvent) => {
+    console.log(event.raw.txHash, event.decodedTopics, event.decodedValue);
+  };
+
+  return (
+    <ContractEventFeed
+      contractId="CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4"
+      pollIntervalMs={5000}
+      height={600}
+      onEventSelect={handleSelect}
+    />
+  );
+}
+```
+
+Rows only become interactive (clickable and keyboard-focusable) when `onEventSelect` is provided.
+
+## Pausing Live Polling
+
+Pass `pollIntervalMs={null}` to render history without live updates. The feed starts in the paused state, and the header badge shows "Paused" instead of "Live"; users can still resume polling from the header button.
+
+```tsx
+<ContractEventFeed contractId="CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4" pollIntervalMs={null} />
+```
+
+## Controlled Preview
+
+For Storybook or static previews, pass `events` directly. RPC polling is paused, the pagination footer is hidden, and `loading`, `error`, and `isRecovering` can be forced to preview each state:
+
+```tsx
+import ContractEventFeed from '@/components/ContractEventFeed';
+import type { SorobanEvent } from '@/hooks/useSorobanEvents';
+
+const sample: SorobanEvent[] = [
+  {
+    id: '0000000001-0000000001',
+    type: 'contract',
+    ledger: 123456,
+    ledgerClosedAt: '2026-12-17T00:00:00Z',
+    contractId: 'CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4',
+    topic: ['transfer'],
+    value: '1000',
+    txHash: 'abc123def456abc123def456abc123def456abc123def456abc123def456abcd',
+    inSuccessfulContractCall: true,
+  },
+];
+
+export default function Preview() {
+  return (
+    <ContractEventFeed
+      contractId="CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4"
+      events={sample}
+    />
+  );
+}
+```
+
+## States
+
+| State      | What renders                                                                 |
+| ---------- | ---------------------------------------------------------------------------- |
+| Loading    | Spinner with skeleton rows while the first page loads and no events exist yet. |
+| Error      | Red alert with the error message and a retry button that refreshes polling.  |
+| Recovering | Amber status banner while the live hook recovers from a dropped connection.  |
+| Empty      | Dashed placeholder when no events exist for the contract.                    |
+| Filtered   | Dashed placeholder when events exist but none match the topic filter/search. |
+| Paused     | Gray "Paused" badge; polling stops until the user resumes it.                |
+| Live       | Pulsing green "Live" badge with the current event count.                     |
+
+Each event row shows its decoded topics, a success/failed badge from `inSuccessfulContractCall`, the decoded value (with a "raw" marker when decoding failed), the ledger number, a truncated transaction hash, and the ledger close time. The footer offers "load more" for historical pages until history is exhausted.
+
+## Accessibility
+
+- The root is a labelled `section` region, and the list uses `role="feed"` with `aria-busy` while loading and `aria-posinset`/`aria-setsize` on each row.
+- Loading and recovering states are announced with `role="status"` and `aria-live="polite"`; errors use `role="alert"`.
+- The topic search input and filter pill group have accessible labels, and pills expose `aria-pressed`.
+- Interactive rows are focusable and activate with Enter or Space when `onEventSelect` is set.
+- Decorative icons and the live dot are hidden from assistive technology with `aria-hidden`.
+
+## Related
+
+- [WalletConnectButton](/docs/components/connect-wallet-button) - Wallet connection button

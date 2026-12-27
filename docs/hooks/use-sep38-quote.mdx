@@ -1,0 +1,267 @@
+---
+title: useSep38Quote
+description: Request SEP-38 indicative prices and firm, expiring quotes from an anchor's quote server
+date: 2026-12-18
+---
+
+# useSep38Quote
+
+The `useSep38Quote` hook requests prices from an anchor's [SEP-38](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0038.md) quote server. It can fetch an **indicative** price (`GET /price`, informational only) or a **firm** quote (`POST /quote`, binding until it expires and referenced by `id` in a later SEP-6 or SEP-31 transaction).
+
+<Note>
+  **Ships in:** default, defi, js-template
+  <br />
+  Source: `src/hooks/useSep38Quote.ts` (`.js` in js-template), built on
+  `src/lib/sep38.ts`
+</Note>
+
+## Features
+
+- **On demand only**: nothing is fetched on mount or on render. A request is made only when you call `getIndicativePrice` or `getFirmQuote`, because quote requests cost the anchor resources and a firm quote should never be requested by accident.
+- **Indicative and firm kinds**: results carry `kind: 'indicative'` or `kind: 'firm'` so the two cannot be confused.
+- **Race-safe**: if a newer request starts before an older one finishes, the older result is not written to `quote`, `error` or `loading`.
+- **Expiry from the anchor**: a firm quote's `expiresAt` is taken from the anchor's `expires_at` as-is. It is never invented or extended on the client.
+- **Pluggable fetch**: pass `fetchImpl` to mock the quote server in tests.
+
+## Basic Usage
+
+```tsx
+'use client';
+
+import { useSep38Quote } from '@/hooks/useSep38Quote';
+
+const QUOTE_SERVER = 'https://anchor.example.com/sep38';
+const USDC =
+  'stellar:USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN';
+
+export default function PricePreview() {
+  const { getIndicativePrice, quote, loading, error } = useSep38Quote();
+
+  async function check() {
+    try {
+      await getIndicativePrice({
+        quoteServer: QUOTE_SERVER,
+        sellAsset: 'iso4217:USD',
+        buyAsset: USDC,
+        sellAmount: '100',
+        context: 'sep6',
+      });
+    } catch {
+      // The error is also available as `error`.
+    }
+  }
+
+  return (
+    <div>
+      <button onClick={check} disabled={loading}>
+        {loading ? 'Checking...' : 'Check price'}
+      </button>
+      {quote && (
+        <p>
+          {quote.sellAmount} USD buys {quote.buyAmount} USDC (price{' '}
+          {quote.price})
+        </p>
+      )}
+      {error && <p role="alert">{error.message}</p>}
+    </div>
+  );
+}
+```
+
+## API Reference
+
+### Signature
+
+```typescript
+useSep38Quote(opts?: UseSep38QuoteOptions): UseSep38QuoteReturn
+```
+
+### Options
+
+```typescript
+interface UseSep38QuoteOptions {
+  fetchImpl?: typeof fetch;
+}
+```
+
+| Option      | Type           | Default | Description                                        |
+| ----------- | -------------- | ------- | -------------------------------------------------- |
+| `fetchImpl` | `typeof fetch` | `fetch` | Custom `fetch` used for every quote server request |
+
+### Return Value
+
+```typescript
+interface UseSep38QuoteReturn {
+  getIndicativePrice: (
+    params: Sep38QuoteParams
+  ) => Promise<Sep38IndicativePrice>;
+  getFirmQuote: (
+    params: Sep38QuoteParams & { authToken: string; expireAfter?: string }
+  ) => Promise<Sep38FirmQuote>;
+  quote: Sep38IndicativePrice | Sep38FirmQuote | undefined;
+  loading: boolean;
+  error: Error | null;
+  isExpired: boolean;
+  reset: () => void;
+}
+```
+
+| Field                | Description                                                                                                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `getIndicativePrice` | Requests a non-binding price with `GET {quoteServer}/price`. Resolves with the price and stores it in `quote`.                                                                                   |
+| `getFirmQuote`       | Requests a binding quote with `POST {quoteServer}/quote`, authorized by a SEP-10 token. Resolves with the quote and stores it in `quote`.                                                        |
+| `quote`              | The most recent result from either function, or `undefined`.                                                                                                                                     |
+| `loading`            | `true` while the latest request is in progress.                                                                                                                                                  |
+| `error`              | The error from the latest request, or `null`.                                                                                                                                                    |
+| `isExpired`          | `true` when `quote` is a firm quote whose `expiresAt` has passed. Always `false` for an indicative price.                                                                                        |
+| `reset`              | Clears `quote` and `error`, and makes any in-flight request's result be ignored. It does not reset `loading`: if a request is in flight, `loading` stays `true` until the next request finishes. |
+
+### Request parameters
+
+```typescript
+interface Sep38QuoteParams {
+  quoteServer: string;
+  sellAsset: Sep38Asset;
+  buyAsset: Sep38Asset;
+  /** Exactly one of sellAmount/buyAmount is required. */
+  sellAmount?: string;
+  buyAmount?: string;
+  context: 'sep6' | 'sep31';
+}
+
+type Sep38Asset = string; // SEP-38 "<scheme>:<identifier>" form
+```
+
+| Parameter     | Type                | Description                                                                                                                              |
+| ------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `quoteServer` | `string`            | The anchor's `ANCHOR_QUOTE_SERVER` URL. A trailing `/` is removed.                                                                       |
+| `sellAsset`   | `string`            | Asset you sell, for example `iso4217:USD` or `stellar:USDC:G...`                                                                         |
+| `buyAsset`    | `string`            | Asset you buy, in the same format                                                                                                        |
+| `sellAmount`  | `string`            | Amount of `sellAsset` to sell. Provide this **or** `buyAmount`.                                                                          |
+| `buyAmount`   | `string`            | Amount of `buyAsset` to buy. Provide this **or** `sellAmount`.                                                                           |
+| `context`     | `'sep6' \| 'sep31'` | The SEP the quote will be used with                                                                                                      |
+| `authToken`   | `string`            | `getFirmQuote` only. SEP-10 JWT, sent as `Authorization: Bearer <authToken>`.                                                            |
+| `expireAfter` | `string`            | `getFirmQuote` only, optional. ISO 8601 time you would like the quote to stay valid until. The anchor may return an earlier `expiresAt`. |
+
+### Types
+
+```typescript
+interface Sep38IndicativePrice {
+  kind: 'indicative';
+  sellAsset: string;
+  buyAsset: string;
+  /** Units of sellAsset for one unit of buyAsset. */
+  price: string;
+  sellAmount: string;
+  buyAmount: string;
+}
+
+interface Sep38FirmQuote {
+  kind: 'firm';
+  /** Quote ID, referenced by the transaction that executes it. */
+  id: string;
+  /** ISO 8601 time after which the quote is no longer valid. */
+  expiresAt: string;
+  sellAsset: string;
+  buyAsset: string;
+  price: string;
+  sellAmount: string;
+  buyAmount: string;
+}
+```
+
+For an indicative price, `sellAsset` and `buyAsset` echo your request. For a firm quote, they come from the anchor's response.
+
+<Note type="warning">
+  `isExpired` is recalculated only when `quote` changes. It does not switch to
+  `true` on its own when `expiresAt` passes while the component sits idle.
+  Before using a firm quote, compare `expiresAt` with the current time yourself,
+  or re-render on a timer (see the countdown example below).
+</Note>
+
+## Errors
+
+Both request functions **throw**, so wrap them in `try`/`catch`. The error is also stored in `error`, unless a newer request or `reset()` has happened since. Errors from the quote server are `Sep38Error` instances with an optional `status`.
+
+| Message                                                                          | Cause                                                                                                      |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `fetchSep38IndicativePrice: exactly one of sellAmount or buyAmount is required.` | Neither `sellAmount` nor `buyAmount` was passed to `getIndicativePrice`                                    |
+| `fetchSep38FirmQuote: exactly one of sellAmount or buyAmount is required.`       | The same, for `getFirmQuote`                                                                               |
+| `SEP-38 request to "<url>" failed: <reason>`                                     | Network failure: the request never got a response                                                          |
+| `SEP-38 request failed (<status>): <body>`                                       | Non-2xx response. `error.status` holds the HTTP status (for example `401` for a missing or expired token). |
+| `SEP-38 response from "<url>" was not valid JSON: <reason>`                      | The response body could not be parsed                                                                      |
+| `fetchSep38FirmQuote: server response is missing required expires_at.`           | A firm quote response without `expires_at` is rejected                                                     |
+
+The amount check only fails when **both** amounts are missing. If you pass both, the request is sent and the anchor decides how to respond.
+
+## Examples
+
+### Request a firm quote and show a countdown
+
+```tsx
+const { getFirmQuote, quote, loading, error } = useSep38Quote();
+const [now, setNow] = useState(Date.now());
+
+useEffect(() => {
+  const id = setInterval(() => setNow(Date.now()), 1000);
+  return () => clearInterval(id);
+}, []);
+
+async function lockPrice(jwt: string) {
+  try {
+    const firm = await getFirmQuote({
+      quoteServer: QUOTE_SERVER,
+      sellAsset: 'iso4217:USD',
+      buyAsset: USDC,
+      sellAmount: '100',
+      context: 'sep6',
+      authToken: jwt,
+    });
+    console.log('Use quote id', firm.id, 'in the SEP-6 request');
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+const secondsLeft =
+  quote?.kind === 'firm'
+    ? Math.max(
+        0,
+        Math.floor((new Date(quote.expiresAt).getTime() - now) / 1000)
+      )
+    : null;
+
+{
+  secondsLeft !== null &&
+    (secondsLeft > 0 ? `Expires in ${secondsLeft}s` : 'Quote expired');
+}
+```
+
+### Clear a quote when inputs change
+
+```tsx
+const { quote, reset } = useSep38Quote();
+
+useEffect(() => {
+  // A quote for the old amount no longer applies.
+  reset();
+}, [amount, reset]);
+```
+
+### Find the quote server
+
+The hook needs the quote server URL. `src/lib/sep38.ts` also exports `discoverSep38QuoteServer`, which reads `ANCHOR_QUOTE_SERVER` from an anchor's `stellar.toml`:
+
+```tsx
+import { discoverSep38QuoteServer } from '@/lib/sep38';
+
+const quoteServer = await discoverSep38QuoteServer('anchor.example.com');
+// Throws if stellar.toml has no ANCHOR_QUOTE_SERVER.
+```
+
+## Related
+
+- [SEP-38: Anchor RFQ API](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0038.md)
+- [Anchor onboarding and KYC](/docs/guides/anchor-onboarding-kyc): SEP-10 authentication and anchor flows
+- [Fiat on-ramp tutorial](/docs/guides/fiat-onramp-tutorial)
+- [Hook error handling](/docs/guides/hook-error-handling)
